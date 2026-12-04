@@ -33,7 +33,11 @@ uv run python scripts/phase1_plot_overview.py
 uv run python scripts/phase2_fetch_epoch_astrometry.py
 uv run python scripts/phase2_run_bootstrap_vetting.py
 
-# 6. Run automated physics, cohort, archive, and JAX bootstrap verification tests
+# 6. Run Phase 3 multi-wavelength UV-IR SED fetch + M1/M2 covariance & SED vetting
+uv run python scripts/phase3_fetch_sed_photometry.py
+uv run python scripts/phase3_run_sed_vetting.py
+
+# 7. Run automated physics, cohort, archive, JAX bootstrap, and SED verification tests
 uv run pytest -v
 ```
 
@@ -41,7 +45,7 @@ uv run pytest -v
 - [x] **Phase 0:** Environment & 10-Star Ground-Truth Calibration Suite (`BH21`, `BH6`, `BH10`, `BH11`, `BH4`, `5476577876477650944`, and Appendix A/B + stripped-star + eclipsing impostors)
 - [x] **Phase 1:** Server-Side ESA Gaia DR4 ADQL Archive Mining (`WD`, `sdB`, and `M-dwarf` cohorts)
 - [x] **Phase 2:** Raw Transit Astrometry & 500x `JAX` Bootstrap Reliability Gate
-- [ ] **Phase 3:** Host Mass (`M1`), Dark-Companion Mass (`M2`) & Multi-Wavelength SED Vetting
+- [x] **Phase 3:** Host Mass (`M1`), Dark-Companion Mass (`M2`) & Multi-Wavelength SED Vetting
 - [ ] **Phase 4:** Time-Domain Light Curves (`Gaia`, `TESS`, `ZTF`, `Rubin` brokers), RVS & X-Ray Vetting
 - [ ] **Phase 5:** `gemini-decision-1` Rubric Triage, Parallel Literature Dossiers & Curated Dataset Viewer
 - [ ] **Phase 6:** Machine-Readable Catalog, Research Note & `citation-checker` Audit
