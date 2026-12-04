@@ -29,14 +29,18 @@ uv run python scripts/phase0_build_calibration_suite.py
 uv run python scripts/phase1_mine_candidates.py
 uv run python scripts/phase1_plot_overview.py
 
-# 5. Run automated physics, cohort, and archive verification tests
+# 5. Run Phase 2 DataLink epoch-astrometry fetch + 22-thread JAX 500x bootstrap vetting
+uv run python scripts/phase2_fetch_epoch_astrometry.py
+uv run python scripts/phase2_run_bootstrap_vetting.py
+
+# 6. Run automated physics, cohort, archive, and JAX bootstrap verification tests
 uv run pytest -v
 ```
 
 ## Pipeline Status
 - [x] **Phase 0:** Environment & 10-Star Ground-Truth Calibration Suite (`BH21`, `BH6`, `BH10`, `BH11`, `BH4`, `5476577876477650944`, and Appendix A/B + stripped-star + eclipsing impostors)
 - [x] **Phase 1:** Server-Side ESA Gaia DR4 ADQL Archive Mining (`WD`, `sdB`, and `M-dwarf` cohorts)
-- [ ] **Phase 2:** Raw Transit Astrometry & 500x `JAX` Bootstrap Reliability Gate
+- [x] **Phase 2:** Raw Transit Astrometry & 500x `JAX` Bootstrap Reliability Gate
 - [ ] **Phase 3:** Host Mass (`M1`), Dark-Companion Mass (`M2`) & Multi-Wavelength SED Vetting
 - [ ] **Phase 4:** Time-Domain Light Curves (`Gaia`, `TESS`, `ZTF`, `Rubin` brokers), RVS & X-Ray Vetting
 - [ ] **Phase 5:** `gemini-decision-1` Rubric Triage, Parallel Literature Dossiers & Curated Dataset Viewer

@@ -1,0 +1,36 @@
+{
+  "runtime_seconds": 1331.95,
+  "entered_phase2_total": 119,
+  "published_solid_bhs_passed": 3,
+  "published_solid_bhs_total_in_sample": 3,
+  "novel_entered_total": 116,
+  "novel_rejected_total": 60,
+  "novel_rejection_flag_counts": {
+    "bootstrap_failed_astrometric": 51,
+    "poorly_constrained_orbit": 0,
+    "scanangle_beat_period": 9,
+    "extreme_eccentricity": 0,
+    "sb1_missing_implied_astrometry": 8,
+    "crowded_or_multipeak_blend": 1,
+    "bhoi_refuted": 4,
+    "known_eclipsing_binary": 0
+  },
+  "novel_survivors_total": 56,
+  "novel_survivors_by_cohort": {
+    "M_dwarf": 37,
+    "WD": 12,
+    "sdB": 7
+  },
+  "novel_survivors_by_regime": {
+    "massive_wd_or_ns_boundary": 29,
+    "neutron_star_regime": 18,
+    "neutron_star_or_double_wd_regime": 5,
+    "mass_gap_bh_regime": 3,
+    "stellar_bh_regime": 1
+  },
+  "novel_survivors_by_solution_type": {
+    "Orbital": 47,
+    "SB1": 7,
+    "OrbitalAlternative": 2
+  }
+}
