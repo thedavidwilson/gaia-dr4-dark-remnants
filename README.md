@@ -4,19 +4,40 @@ Hunting dormant neutron stars (`1.35–2.5 M☉`) and lower-mass-gap black holes
 
 ## Quick Links
 - **Research Plan:** `docs/RESEARCH-PLAN.md`
-- **Project Rules:** `AGENTS.md`
+- **Project Rules & Scientific Standards:** `AGENTS.md`
+- **Gaia DR4 Schema Summary:** `docs/gaia_dr4_schema_summary.json`
 
 ## Laptop Hardware Target
 - **CPU:** 22 logical threads (`x86_64` Windows) — vectorized CPU `JAX` execution
 - **RAM:** 68 GB physical memory
-- **Storage:** `< 2 GB` local Apache Parquet cache in `data/`
+- **Storage:** `< 2 GB` local Apache Parquet cache in `data/` (git-ignored; reproducible from scripts)
 - **Python Manager:** `uv` (`Python 3.12`)
 
+## Reproducing Phase 0
+
+```powershell
+# 1. Install locked Python 3.12 environment
+uv sync
+
+# 2. Fetch live Gaia DR4 table schemas + 126-row official BH reference table
+uv run python scripts/phase0_fetch_schema_and_bh.py
+
+# 3. Build 10-star Ground-Truth Calibration Suite from live Gaia DR4 tables
+uv run python scripts/phase0_build_calibration_suite.py
+
+# 4. Run automated physics & archive verification tests
+uv run pytest -v
+```
+
 ## Pipeline Status
-- [ ] **Phase 0:** Environment & 10-Star Ground-Truth Calibration Suite (`BH21`, `BH6`, `BH10`, known NSs, and Appendix A/B impostors)
+- [x] **Phase 0:** Environment & 10-Star Ground-Truth Calibration Suite (`BH21`, `BH6`, `BH10`, `BH11`, `BH4`, `5476577876477650944`, and Appendix A/B + stripped-star + eclipsing impostors)
 - [ ] **Phase 1:** Server-Side ESA Gaia DR4 ADQL Archive Mining (`WD`, `sdB`, and `M-dwarf` cohorts)
 - [ ] **Phase 2:** Raw Transit Astrometry & 500x `JAX` Bootstrap Reliability Gate
 - [ ] **Phase 3:** Host Mass (`M1`), Dark-Companion Mass (`M2`) & Multi-Wavelength SED Vetting
 - [ ] **Phase 4:** Time-Domain Light Curves (`Gaia`, `TESS`, `ZTF`, `Rubin` brokers), RVS & X-Ray Vetting
 - [ ] **Phase 5:** `gemini-decision-1` Rubric Triage, Parallel Literature Dossiers & Curated Dataset Viewer
 - [ ] **Phase 6:** Machine-Readable Catalog, Research Note & `citation-checker` Audit
+
+## License
+- **Pipeline Code (`src/`, `scripts/`, `tests/`):** MIT License
+- **Catalog Tables (`results/`), Figures (`figures/`), and Documentation (`docs/`):** CC-BY-4.0
