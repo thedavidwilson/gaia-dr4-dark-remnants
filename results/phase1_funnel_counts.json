@@ -1,0 +1,47 @@
+{
+  "stage1a_all_sky_high_fm_rows": {
+    "main_astro": 12130,
+    "main_sb1": 7756,
+    "supp_astro": 215,
+    "supp_sb1": 0
+  },
+  "stage1a_unique_high_fm_stars": 17172,
+  "stage1b_faint_bounding_box_stars": 5447,
+  "cohort_counts_before_mass_cut": {
+    "other": 4586,
+    "M_dwarf": 789,
+    "WD": 51,
+    "sdB": 21
+  },
+  "track_a_m2_ge_120_total": 119,
+  "track_a_by_cohort": {
+    "M_dwarf": 90,
+    "WD": 19,
+    "sdB": 10
+  },
+  "track_a_by_solution_type": {
+    "Orbital": 100,
+    "SB1": 15,
+    "OrbitalAlternative": 4
+  },
+  "track_a_by_regime": {
+    "massive_wd_or_ns_boundary": 48,
+    "neutron_star_regime": 45,
+    "mass_gap_bh_regime": 10,
+    "stellar_bh_regime": 8,
+    "neutron_star_or_double_wd_regime": 8
+  },
+  "unvetted_novel_standard_pre_phase2": 98,
+  "unvetted_novel_standard_by_cohort": {
+    "M_dwarf": 72,
+    "WD": 18,
+    "sdB": 8
+  },
+  "unvetted_novel_standard_by_regime": {
+    "massive_wd_or_ns_boundary": 47,
+    "neutron_star_regime": 37,
+    "neutron_star_or_double_wd_regime": 8,
+    "mass_gap_bh_regime": 4,
+    "stellar_bh_regime": 2
+  }
+}

@@ -47,11 +47,16 @@ def run_adql(
     for attempt in range(5):
         try:
             resp = requests.post(sync_url, data=payload, timeout=timeout)
-            if resp.status_code in {429, 500, 502, 503, 504}:
+            if resp.status_code in {408, 429, 500, 502, 503, 504}:
                 wait_s = 2.0 * (2**attempt)
                 print(f"   [Gaia TAP HTTP {resp.status_code}; retrying in {wait_s:.0f}s...]")
                 time.sleep(wait_s)
                 continue
+            if resp.status_code == 400:
+                raise requests.HTTPError(
+                    f"400 Bad Request from Gaia TAP: {resp.text[-1200:]}",
+                    response=resp,
+                )
             resp.raise_for_status()
             break
         except requests.HTTPError:
@@ -67,6 +72,13 @@ def run_adql(
         resp.raise_for_status()
 
     vot = parse_votable(io.BytesIO(resp.content))
+    for resource in vot.resources:
+        for info in resource.infos:
+            if info.name == "QUERY_STATUS" and str(info.value).upper() == "OVERFLOW":
+                raise RuntimeError(
+                    f"Gaia TAP query hit MAXREC overflow (maxrec={maxrec})! "
+                    "Increase maxrec or tighten server-side ADQL filters so no candidates are truncated."
+                )
     table = vot.get_first_table().to_table(use_names_over_ids=True)
     table.convert_bytestring_to_unicode()
 

@@ -25,13 +25,17 @@ uv run python scripts/phase0_fetch_schema_and_bh.py
 # 3. Build 10-star Ground-Truth Calibration Suite from live Gaia DR4 tables
 uv run python scripts/phase0_build_calibration_suite.py
 
-# 4. Run automated physics & archive verification tests
+# 4. Run Phase 1 server-side ADQL candidate mining + overview plot
+uv run python scripts/phase1_mine_candidates.py
+uv run python scripts/phase1_plot_overview.py
+
+# 5. Run automated physics, cohort, and archive verification tests
 uv run pytest -v
 ```
 
 ## Pipeline Status
 - [x] **Phase 0:** Environment & 10-Star Ground-Truth Calibration Suite (`BH21`, `BH6`, `BH10`, `BH11`, `BH4`, `5476577876477650944`, and Appendix A/B + stripped-star + eclipsing impostors)
-- [ ] **Phase 1:** Server-Side ESA Gaia DR4 ADQL Archive Mining (`WD`, `sdB`, and `M-dwarf` cohorts)
+- [x] **Phase 1:** Server-Side ESA Gaia DR4 ADQL Archive Mining (`WD`, `sdB`, and `M-dwarf` cohorts)
 - [ ] **Phase 2:** Raw Transit Astrometry & 500x `JAX` Bootstrap Reliability Gate
 - [ ] **Phase 3:** Host Mass (`M1`), Dark-Companion Mass (`M2`) & Multi-Wavelength SED Vetting
 - [ ] **Phase 4:** Time-Domain Light Curves (`Gaia`, `TESS`, `ZTF`, `Rubin` brokers), RVS & X-Ray Vetting
