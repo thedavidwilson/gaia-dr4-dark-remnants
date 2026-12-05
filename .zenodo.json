@@ -1,0 +1,22 @@
+{
+  "title": "Dormant Neutron Stars and Mass-Gap Black Hole Candidates Around Faint Hosts in ESA Gaia Data Release 4",
+  "upload_type": "dataset",
+  "publication_date": "2026-12-04",
+  "creators": [
+    {
+      "name": "Wilson, David"
+    }
+  ],
+  "description": "VO-compliant catalog (FITS, VOTable, CSV, Parquet) and reproducible Python/JAX vetting pipeline for 45 dormant compact-remnant binary candidates (39 new Gaia DR4 orbital discoveries; 5 Gold, 23 Silver, 17 Uncertain) orbiting white dwarfs, hot subdwarfs, and low-mass M dwarfs in ESA Gaia Data Release 4.",
+  "access_right": "open",
+  "license": "CC-BY-4.0",
+  "keywords": [
+    "Gaia DR4",
+    "neutron stars",
+    "black holes",
+    "white dwarfs",
+    "hot subdwarfs",
+    "M dwarfs",
+    "astrometric binaries"
+  ]
+}

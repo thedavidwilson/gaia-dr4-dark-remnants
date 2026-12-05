@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "Dormant Neutron Stars and Mass-Gap Black Hole Candidates Around Faint Hosts in ESA Gaia Data Release 4: Catalog & Vetting Pipeline"
+message: "If you use this catalog or software pipeline in your research, please cite it using the metadata below."
+type: dataset
+authors:
+  - given-names: David
+    family-names: Wilson
+date-released: "2026-12-04"
+version: "1.0.0"
+license: CC-BY-4.0
+license-url: "https://creativecommons.org/licenses/by/4.0/"
+repository-code: "https://github.com/thedavidwilson/gaia-dr4-dark-remnants"
+keywords:
+  - "Gaia Data Release 4"
+  - "astrometric binaries"
+  - "neutron stars"
+  - "stellar-mass black holes"
+  - "white dwarfs"
+  - "hot subdwarfs"
+  - "M dwarfs"
+abstract: >-
+  Machine-readable IVOA-compliant catalog (FITS, VOTable, CSV, Parquet) and
+  22-thread JAX + multi-survey vetting pipeline for 45 dormant neutron-star and
+  lower-mass-gap black-hole candidates orbiting white dwarfs, hot subdwarfs
+  (sdB), and low-mass M dwarfs discovered in ESA Gaia Data Release 4.

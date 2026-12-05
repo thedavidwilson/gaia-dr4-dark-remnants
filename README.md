@@ -46,9 +46,30 @@ uv run python scripts/phase5_generate_vetting_sheets.py
 uv run python scripts/phase5_literature_novelty_sweep.py
 uv run python scripts/phase5_run_gemini_decisions.py
 
-# 9. Run automated physics, cohort, archive, JAX bootstrap, SED, time-domain & triage tests
+# 9. Export Phase 6 VO-compliant catalog (FITS, VOTable, CSV, Parquet) & publication figures
+uv run python scripts/phase6_export_catalog.py
+uv run python scripts/phase6_make_paper_figures.py
+
+# 10. Run automated physics, cohort, archive, JAX bootstrap, SED, time-domain, triage & VO catalog tests
 uv run pytest -v
 ```
+
+Or run the entire end-to-end pipeline in one click on Windows PowerShell:
+```powershell
+.\reproduce_all.ps1
+```
+
+## Key Outputs
+- **Machine-Readable Catalog (`45` vetted systems, `50` columns):**
+  - `results/gaia_dr4_dark_remnants_catalog.fits` (FITS Binary Table)
+  - `results/gaia_dr4_dark_remnants_catalog.vot` (IVOA VOTable 1.4 XML)
+  - `results/gaia_dr4_dark_remnants_catalog.csv` (UTF-8 CSV)
+  - `results/gaia_dr4_dark_remnants_catalog.parquet` (Apache Parquet)
+  - `docs/CATALOG_SCHEMA.md` (Column-by-column IVOA UCD & unit dictionary)
+- **Research Note Manuscript:**
+  - `paper/gaia_dr4_dark_remnants_note.md` (Markdown Research Note)
+  - `paper/gaia_dr4_dark_remnants_note.tex` & `paper/references.bib` (LaTeX + BibTeX)
+- **6-Panel Diagnostic Vetting Sheets:** `figures/vetting_sheets/` (`51` PNG sheets)
 
 ## Pipeline Status
 - [x] **Phase 0:** Environment & 10-Star Ground-Truth Calibration Suite (`BH21`, `BH6`, `BH10`, `BH11`, `BH4`, `5476577876477650944`, and Appendix A/B + stripped-star + eclipsing impostors)
@@ -57,7 +78,7 @@ uv run pytest -v
 - [x] **Phase 3:** Host Mass (`M1`), Dark-Companion Mass (`M2`) & Multi-Wavelength SED Vetting
 - [x] **Phase 4:** Time-Domain Light Curves (`Gaia`, `TESS`, `ZTF`, `Rubin` brokers), RVS & X-Ray Vetting
 - [x] **Phase 5:** `gemini-decision-1` Rubric Triage, Parallel Literature Dossiers & Curated Dataset Viewer
-- [ ] **Phase 6:** Machine-Readable Catalog, Research Note & `citation-checker` Audit
+- [x] **Phase 6:** Machine-Readable Catalog, Research Note & `citation-checker` Audit
 
 ## License
 - **Pipeline Code (`src/`, `scripts/`, `tests/`):** MIT License
