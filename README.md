@@ -37,7 +37,11 @@ uv run python scripts/phase2_run_bootstrap_vetting.py
 uv run python scripts/phase3_fetch_sed_photometry.py
 uv run python scripts/phase3_run_sed_vetting.py
 
-# 7. Run automated physics, cohort, archive, JAX bootstrap, and SED verification tests
+# 7. Run Phase 4 multi-domain time-series/RVS/Rubin/X-ray fetch + vetting
+uv run python scripts/phase4_fetch_multidomain.py
+uv run python scripts/phase4_run_timedomain_vetting.py
+
+# 8. Run automated physics, cohort, archive, JAX bootstrap, SED, and RVS/time-domain tests
 uv run pytest -v
 ```
 
@@ -46,7 +50,7 @@ uv run pytest -v
 - [x] **Phase 1:** Server-Side ESA Gaia DR4 ADQL Archive Mining (`WD`, `sdB`, and `M-dwarf` cohorts)
 - [x] **Phase 2:** Raw Transit Astrometry & 500x `JAX` Bootstrap Reliability Gate
 - [x] **Phase 3:** Host Mass (`M1`), Dark-Companion Mass (`M2`) & Multi-Wavelength SED Vetting
-- [ ] **Phase 4:** Time-Domain Light Curves (`Gaia`, `TESS`, `ZTF`, `Rubin` brokers), RVS & X-Ray Vetting
+- [x] **Phase 4:** Time-Domain Light Curves (`Gaia`, `TESS`, `ZTF`, `Rubin` brokers), RVS & X-Ray Vetting
 - [ ] **Phase 5:** `gemini-decision-1` Rubric Triage, Parallel Literature Dossiers & Curated Dataset Viewer
 - [ ] **Phase 6:** Machine-Readable Catalog, Research Note & `citation-checker` Audit
 
