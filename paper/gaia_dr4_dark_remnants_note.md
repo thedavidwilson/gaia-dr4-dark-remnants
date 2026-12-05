@@ -97,9 +97,11 @@ Decisive verification is immediately achievable with existing facilities:
 
 ---
 
-## Data and Software Availability
+## Data, Software, Validation, and Generative AI Disclosure
 
-The complete 45-system IVOA-compliant catalog (`FITS`, `VOTable`, `CSV`, `Parquet`), 51 six-panel diagnostic vetting sheets, data dictionary, and 22-thread `Python`/`JAX` pipeline are archived in the project repository (`https://github.com/thedavidwilson/gaia-dr4-dark-remnants`, currently private pending manuscript submission; CC-BY-4.0 / MIT licenses). This work made use of ESA *Gaia* DR4 TAP and DataLink, Pitt-Google BigQuery (`pitt-alert-broker`), Fink, ALeRCE, MAST (`GALEX`, `TESS`), Caltech IRSA (`2MASS`, `WISE`), Harvard CfA VizieR, and `SIMBAD`.
+The complete 45-system IVOA-compliant catalog (`FITS`, `VOTable`, `CSV`, `Parquet`), 51 six-panel diagnostic vetting sheets, data dictionary, and 22-thread `Python`/`JAX` pipeline are archived in the project repository (`https://github.com/thedavidwilson/gaia-dr4-dark-remnants`, currently private pending manuscript submission; CC-BY-4.0 / MIT licenses). This work made use of ESA *Gaia* DR4 TAP and DataLink, Pitt-Google BigQuery (`pitt-alert-broker`), Fink, ALeRCE, MAST (`GALEX`, `TESS`), Caltech IRSA (`2MASS`, `WISE`), Harvard CfA VizieR, and `SIMBAD`. Software: `Python 3.12`, `JAX`, `NumPy`, `SciPy`, `Astropy`, `Matplotlib`, `pytest`.
+
+**Validation & Generative AI Disclosure (OJAp and AAS Journals Policy Compliance):** During the preparation of this work, the author used Google Antigravity powered by Google Gemini models to assist with pipeline software engineering (`Python`/`JAX` implementation and `Matplotlib` visualization scripts), archival literature synthesis, and manuscript drafting and editing, as well as Google's calibrated non-generative `gemini-decision-1` model (`0` generative output tokens) for secondary multimodal rubric triage of standardized candidate diagnostic sheets. No generative model was used to compute orbital solutions, stellar masses, or statistical posteriors. All numerical calculations, figures, catalog values, and bibliographic citations were independently validated via 24 deterministic `pytest` unit tests against analytic Kepler/Thiele-Innes/SED identities, pre-unblinding verification on the 10-star *Gaia* DR4 Ground-Truth Calibration Suite (`2.01–2.93` on positive controls vs. `0.06–0.21` `Reject` on negative impostors), and CrossRef/OpenAlex + primary full-text PDF audits. The author reviewed, verified, and edited all text, code, figures, and catalog data, and takes full responsibility for the content of this publication.
 
 ---
 

@@ -1,0 +1,50 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+% Research Notes of the AAS (RNAAS) Compliant Short Communication Edition:
+% - Abstract <= 150 words
+% - Total manuscript <= 1,500 words (including title, abstract, caption, disclosures, and references)
+% - Exactly 1 figure (0 tables), per strict RNAAS single-display-item limit
+
+\title{\textbf{Forty-Five Dormant Neutron-Star and Mass-Gap Black-Hole Binary Candidates Around Faint Hosts in \textit{Gaia} DR4}}
+\author{David Wilson (Independent Researcher)}
+\date{December 4, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Astrometric searches for dormant neutron stars ($1.38\text{--}2.50\,M_\odot$) and lower-mass-gap black holes ($2.50\text{--}5.00\,M_\odot$) around solar-type stars suffer from degeneracy with unresolved main-sequence twin binaries. White dwarfs (WDs), hot subdwarfs ($\mathrm{sdB/sdO}$), and low-mass M dwarfs ($M_1 < 0.60\,M_\odot$) eliminate main-sequence impostors because any $\ge 1.2\,M_\odot$ hydrogen-burning companion outshines the host across optical--infrared bands. Querying all $5{,}942{,}108$ orbits in ESA \textit{Gaia} Data Release 4 (\texttt{gaiadr4.nss\_two\_body\_orbit}) through a six-stage calibration-locked pipeline---combining 500$\times$ blind \texttt{JAX} transit-astrometry bootstrapping, 15-band UV--IR spectral energy distributions with full covariance propagation, single-epoch RVS vetting, and Rubin/ZTF/TESS/X-ray checks---yields $45$ vetted astrometric binaries ($30$ M dwarfs, $9$ WDs, $6$ $\mathrm{sdB}$ stars), including $39$ new \textit{Gaia} DR4 orbital discoveries and $28$ systems ($5$ Gold, $23$ Silver) with $M_2 \ge 1.38\,M_\odot$. We release an IVOA-compliant catalog with spectroscopic ($K_1 = 11\text{--}51\,\mathrm{km\,s^{-1}}$) and R{\o}mer delay predictions.
+\end{abstract}
+
+\section{Introduction \& Calibration-Locked Vetting}
+\textit{Gaia} astrometry has revealed wide compact-object binaries \citep{Shahaf2023,ElBadry2024,GaiaDR4BH2026}, yet solar-type hosts permit unresolved main-sequence (MS) twins to mimic $1.4\text{--}2.5\,M_\odot$ dark companions. Faint WDs \citep{GentileFusillo2021}, hot subdwarfs \citep{Culpan2022,Geier2023}, and low-mass M dwarfs \citep{Mann2019} act as natural astrophysical darkrooms that exclude luminous MS secondaries, while direct ADQL checks show \texttt{gaiadr4.nss\_masses} omits $\mathrm{sdB}$ hosts and mismodels low-mass He WDs.
+
+We locked all selection gates beforehand on 10 \textit{Gaia} DR4 benchmark systems from \citet{GaiaDR4BH2026} (6 positive controls including \texttt{Gaia BH21}, \texttt{BH6}, \texttt{BH10}, and \texttt{BH4}; 4 negative astrometric, RVS, SED, and eclipsing impostors):
+\begin{enumerate}
+  \item \textbf{ADQL Mining:} Applying zero-point parallax offsets \citep{Lindegren2021}, $\varpi/\sigma_\varpi \ge 5$, $\mathrm{significance} \ge 5$, $\mathrm{TUWE} < 2.5$, faint-host CMD cuts, and zero-light $M_2 \ge 1.20\,M_\odot$ selected $116$ novel candidates from $5{,}942{,}108$ orbits.
+  \item \textbf{500$\times$ \texttt{JAX} Transit Bootstrap:} Blind 1,600-frequency variable-projection refits across $9{,}932$ DataLink FOV transits plus Phase-Distance Correlation scan-angle checks \citep{Binnenfeld2024} rejected $60$ wide \texttt{SB1} artifacts and multimodal solutions, leaving $56$ survivors.
+  \item \textbf{15-Band UV--IR SEDs:} Modeling \texttt{GALEX}--\texttt{WISE} photometry with \citet{Mann2019} $M_{K_S}$--mass relations, \citet{Bedard2020} WD cooling sequences, and $M_1 = 0.45 \pm 0.10\,M_\odot$ $\mathrm{sdB}$ priors across $25{,}000$ covariance-propagated draws ruled out single and twin MS companions at $\ge 3\sigma$, rejecting two IR-excess composites and three boundary drops to leave $51$ survivors.
+  \item \textbf{Multi-Domain Vetting:} Checking $1{,}200$ single-epoch RVS velocities, Rubin LSST alerts (Pitt-Google BigQuery and Fink), ZTF, TESS, and X-ray/pulsar archives unmasked $6$ low-S/N M-dwarf \texttt{SB1} artifacts, leaving $45$ clean astrometric binaries ($39$ absent from \texttt{gaiadr3.nss\_two\_body\_orbit}; Figure~\ref{fig:summary}).
+\end{enumerate}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/paper_fig1_discovery_funnel_and_orbits.png}
+  \caption{Left: Six-stage \textit{Gaia} DR4 faint-host vetting funnel ($5{,}942{,}108 \to 45$ clean survivors; $28$ Gold+Silver with $M_2 \ge 1.38\,M_\odot$). Right: Orbital period vs.\ full-covariance dark companion mass $M_2$ across low-mass M dwarfs ($n=30$), WDs ($n=9$), and $\mathrm{sdB}$ stars ($n=6$) alongside published faint-host \textit{Gaia} BHs.}
+  \label{fig:summary}
+\end{figure}
+
+\section{Key Discoveries \& Follow-Up}
+Composing deterministic gate rules with calibrated \texttt{gemini-decision-1} diagnostic scoring yields $5$ Gold M-dwarf candidates ($P(M_2 \ge 1.38\,M_\odot) \ge 0.90$, bootstrap unimodality $\ge 0.90$), $23$ Silver systems ($M_{2,\mathrm{med}} \ge 1.38\,M_\odot$, including all WD hosts capped due to close double-WD inner-binary degeneracy), and $17$ Uncertain boundary systems ($1.20 \le M_{2,\mathrm{med}} < 1.38\,M_\odot$). Highlights include new lower-mass-gap M-dwarf binary \texttt{3529448096281322368} ($P = 677.7\,\mathrm{d}$, $M_2 = 2.71^{+0.91}_{-0.63}\,M_\odot$, twin-MS rejected at $1{,}382\sigma$), nearby WDs \texttt{SDSS J103912.92+173913.4} ($151\,\mathrm{pc}$, $M_2 = 1.74\,M_\odot$) and \texttt{GALEX J060042.6-293040} ($83.4\,\mathrm{pc}$, $M_2 = 1.57\,M_\odot$), and five new wide $\mathrm{sdB}$ binaries led by \texttt{PG 0812+482} ($M_2 = 1.43\,M_\odot$), expanding the wide $\mathrm{sdB}$ + compact-remnant sample of \citet{Geier2023} sixfold. Multi-epoch spectroscopy ($K_{1,\mathrm{pred}} = 11\text{--}51\,\mathrm{km\,s^{-1}}$), \textit{HST} far-UV imaging, and radio pulsar searches can test the sole remaining twin-WD inner-binary alternative.
+
+\section*{Acknowledgments \& AI Disclosure}
+Based on ESA \textit{Gaia} DR4, Pitt-Google BigQuery, Fink, ALeRCE, MAST, IRSA, VizieR, and \texttt{SIMBAD}. During the preparation of this work, the author used Google Antigravity (Gemini models) to assist with \texttt{Python}/\texttt{JAX} analysis and plotting code, literature synthesis, and manuscript drafting, and \texttt{gemini-decision-1} for secondary triage calibrated on 10 \textit{Gaia} DR4 benchmarks; all physical calculations, 24 \texttt{pytest} checks, figures, and references were deterministically computed and human-verified by the author, who takes full responsibility for this publication.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}
