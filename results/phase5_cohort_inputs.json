@@ -1,0 +1,202 @@
+{
+  "cohorts": [
+    {
+      "cohort": "M_dwarf",
+      "n_vetted": 30,
+      "n_new_dr4": 27,
+      "period_range_d": "18.0-1981.4",
+      "ecc_median": 0.58,
+      "m2_range_msun": "1.24-2.71",
+      "n_m2_gt_1p38": 20,
+      "top_5_candidates": [
+        {
+          "source_id": 3529448096281322368,
+          "distance_pc": 819.0688174970039,
+          "period": 677.7391441209595,
+          "eccentricity": 0.38380151831726533,
+          "m1_sed_msun": 0.5494191688073228,
+          "m2_sed_med_msun": 2.709908079336262,
+          "prob_m2_gt_1p38": 0.99716,
+          "discovery_status": "NEW_GaiaDR4_Discovery",
+          "simbad_main_id": ""
+        },
+        {
+          "source_id": 5476577876477650944,
+          "distance_pc": 210.15521970018756,
+          "period": 101.18265910795698,
+          "eccentricity": 0.282027736342444,
+          "m1_sed_msun": 0.1794323347690742,
+          "m2_sed_med_msun": 2.6837506506334234,
+          "prob_m2_gt_1p38": 0.98384,
+          "discovery_status": "GaiaDR4_BHOI_Level2(Gaia-BHOI-099)",
+          "simbad_main_id": ""
+        },
+        {
+          "source_id": 900892175138865280,
+          "distance_pc": 884.724684754176,
+          "period": 1221.0004190220484,
+          "eccentricity": 0.7778059103710098,
+          "m1_sed_msun": 0.5383304242841828,
+          "m2_sed_med_msun": 2.4706337408369476,
+          "prob_m2_gt_1p38": 0.95748,
+          "discovery_status": "NEW_GaiaDR4_Discovery",
+          "simbad_main_id": ""
+        },
+        {
+          "source_id": 2820326936759269760,
+          "distance_pc": 457.192638028658,
+          "period": 1047.564024257755,
+          "eccentricity": 0.5009389436687749,
+          "m1_sed_msun": 0.32705183681458877,
+          "m2_sed_med_msun": 2.0022548803723828,
+          "prob_m2_gt_1p38": 0.95972,
+          "discovery_status": "NEW_GaiaDR4_Discovery",
+          "simbad_main_id": ""
+        },
+        {
+          "source_id": 3953192181044704896,
+          "distance_pc": 866.7948012305616,
+          "period": 1226.8737278512726,
+          "eccentricity": 0.14853987636452645,
+          "m1_sed_msun": 0.5044145869014601,
+          "m2_sed_med_msun": 1.9973122712261522,
+          "prob_m2_gt_1p38": 0.92788,
+          "discovery_status": "NEW_GaiaDR4_Discovery",
+          "simbad_main_id": ""
+        }
+      ]
+    },
+    {
+      "cohort": "WD",
+      "n_vetted": 9,
+      "n_new_dr4": 7,
+      "period_range_d": "17.3-951.4",
+      "ecc_median": 0.12,
+      "m2_range_msun": "1.23-1.73",
+      "n_m2_gt_1p38": 7,
+      "top_5_candidates": [
+        {
+          "source_id": 3985781052856829440,
+          "distance_pc": 150.7003914405175,
+          "period": 719.4540195705924,
+          "eccentricity": 0.09936490432955289,
+          "m1_sed_msun": 0.511546243488673,
+          "m2_sed_med_msun": 1.7349618419558583,
+          "prob_m2_gt_1p38": 0.965,
+          "discovery_status": "NEW_GaiaDR4_Discovery",
+          "simbad_main_id": "SDSS J103912.92+173913.4"
+        },
+        {
+          "source_id": 2909342818326298112,
+          "distance_pc": 83.40598506180731,
+          "period": 920.7717819893141,
+          "eccentricity": 0.06067188311625898,
+          "m1_sed_msun": 0.9204255855899367,
+          "m2_sed_med_msun": 1.571414302079734,
+          "prob_m2_gt_1p38": 0.99996,
+          "discovery_status": "Known_GaiaDR3_NSS(Orbital)",
+          "simbad_main_id": "GALEX J060042.6-293040"
+        },
+        {
+          "source_id": 4480561186576873856,
+          "distance_pc": 120.08961714959459,
+          "period": 245.71501102161818,
+          "eccentricity": 0.3793355492558339,
+          "m1_sed_msun": 1.0576466699023435,
+          "m2_sed_med_msun": 1.5677942464214574,
+          "prob_m2_gt_1p38": 0.91612,
+          "discovery_status": "NEW_GaiaDR4_Discovery",
+          "simbad_main_id": "Gaia DR3 4480561186576873856"
+        },
+        {
+          "source_id": 2882030708973014016,
+          "distance_pc": 129.01305866184265,
+          "period": 272.2983780711294,
+          "eccentricity": 0.3753265490135294,
+          "m1_sed_msun": 0.9932432294654071,
+          "m2_sed_med_msun": 1.5340938911094355,
+          "prob_m2_gt_1p38": 0.66072,
+          "discovery_status": "NEW_GaiaDR4_Discovery",
+          "simbad_main_id": "Gaia DR3 2882030708973014016"
+        },
+        {
+          "source_id": 6432302833928230912,
+          "distance_pc": 454.2587708673382,
+          "period": 899.0290162635215,
+          "eccentricity": 0.1840987794097003,
+          "m1_sed_msun": 0.648637243003166,
+          "m2_sed_med_msun": 1.4446771109091812,
+          "prob_m2_gt_1p38": 0.5468,
+          "discovery_status": "NEW_GaiaDR4_Discovery",
+          "simbad_main_id": "Gaia DR3 6432302833928230912"
+        }
+      ]
+    },
+    {
+      "cohort": "sdB",
+      "n_vetted": 6,
+      "n_new_dr4": 5,
+      "period_range_d": "1003.9-1467.0",
+      "ecc_median": 0.07,
+      "m2_range_msun": "1.24-1.43",
+      "n_m2_gt_1p38": 1,
+      "top_5_candidates": [
+        {
+          "source_id": 931348922106072704,
+          "distance_pc": 1300.0400092180867,
+          "period": 1003.8923500060658,
+          "eccentricity": 0.0398376246634932,
+          "m1_sed_msun": 0.45,
+          "m2_sed_med_msun": 1.4288528283290653,
+          "prob_m2_gt_1p38": 0.62384,
+          "discovery_status": "NEW_GaiaDR4_Discovery",
+          "simbad_main_id": "PG 0812+482"
+        },
+        {
+          "source_id": 4128534564505282816,
+          "distance_pc": 918.2770087667795,
+          "period": 1192.9317412316022,
+          "eccentricity": 0.03518482859436338,
+          "m1_sed_msun": 0.45,
+          "m2_sed_med_msun": 1.3402187685927638,
+          "prob_m2_gt_1p38": 0.37844,
+          "discovery_status": "NEW_GaiaDR4_Discovery",
+          "simbad_main_id": "Gaia DR3 4128534564505282816"
+        },
+        {
+          "source_id": 5342704677904582912,
+          "distance_pc": 1833.3555678127361,
+          "period": 1207.3604268651202,
+          "eccentricity": 0.10519422198163542,
+          "m1_sed_msun": 0.45,
+          "m2_sed_med_msun": 1.2954390550387451,
+          "prob_m2_gt_1p38": 0.35568,
+          "discovery_status": "NEW_GaiaDR4_Discovery",
+          "simbad_main_id": ""
+        },
+        {
+          "source_id": 6458289756891994240,
+          "distance_pc": 849.056127455562,
+          "period": 1339.2881314588462,
+          "eccentricity": 0.1100958174700996,
+          "m1_sed_msun": 0.45,
+          "m2_sed_med_msun": 1.254950037120586,
+          "prob_m2_gt_1p38": 0.1232,
+          "discovery_status": "NEW_GaiaDR4_Discovery",
+          "simbad_main_id": "EC 21292-5934"
+        },
+        {
+          "source_id": 3649963989549165440,
+          "distance_pc": 728.5899179532468,
+          "period": 1137.896820620173,
+          "eccentricity": 0.013296824248753959,
+          "m1_sed_msun": 0.45,
+          "m2_sed_med_msun": 1.2391702675083098,
+          "prob_m2_gt_1p38": 0.09284,
+          "discovery_status": "Known_GaiaDR3_NSS(Orbital)",
+          "simbad_main_id": "BPS BS 16981-0016"
+        }
+      ]
+    }
+  ]
+}

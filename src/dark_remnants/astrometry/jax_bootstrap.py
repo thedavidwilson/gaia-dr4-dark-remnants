@@ -292,25 +292,43 @@ def run_bootstrap_astrometry_vetting(
     boot_weights[:, :n_tr] = counts_with_orig * base_inv_var[None, :]
 
     # Stage 1: Blind 1600-frequency circular variable-projection periodogram
+    # Evaluate in static chunks of BOOT_CHUNK=64 so peak XLA buffer is <2.0 GB instead of >16 GB,
+    # while keeping static shape (64, MAX_TRANSITS) so JAX compiles only ONCE!
+    BOOT_CHUNK = 64
+    n_total = n_boot + 1
     freqs_blind, df_step = build_blind_frequency_grid(published_period_d)
     periods_blind = 1.0 / freqs_blind  # shape (1600,)
 
-    chi2_circ = np.asarray(
-        _eval_circular_period_grid_padded(
-            jnp.asarray(t_pad),
-            jnp.asarray(tau_pad),
-            jnp.asarray(sin_pad),
-            jnp.asarray(cos_pad),
-            jnp.asarray(plx_pad),
-            jnp.asarray(w_pad),
-            jnp.asarray(boot_weights),
-            jnp.asarray(periods_blind),
+    j_t = jnp.asarray(t_pad)
+    j_tau = jnp.asarray(tau_pad)
+    j_sin = jnp.asarray(sin_pad)
+    j_cos = jnp.asarray(cos_pad)
+    j_plx = jnp.asarray(plx_pad)
+    j_w = jnp.asarray(w_pad)
+    j_per = jnp.asarray(periods_blind)
+
+    chi2_chunks: list[np.ndarray] = []
+    for start in range(0, n_total, BOOT_CHUNK):
+        end = min(start + BOOT_CHUNK, n_total)
+        bw_chunk = np.zeros((BOOT_CHUNK, MAX_TRANSITS), dtype=np.float64)
+        bw_chunk[: end - start] = boot_weights[start:end]
+        c_chunk = np.asarray(
+            _eval_circular_period_grid_padded(
+                j_t,
+                j_tau,
+                j_sin,
+                j_cos,
+                j_plx,
+                j_w,
+                jnp.asarray(bw_chunk),
+                j_per,
+            )
         )
-    )  # (n_boot + 1, 1600)
+        chi2_chunks.append(c_chunk[: end - start])
+    chi2_circ = np.vstack(chi2_chunks)  # (n_boot + 1, 1600)
 
     # Stage 2: Symmetric local refinement around each bootstrap draw's top 4 blind peaks!
     # Every candidate peak gets the exact same 4-point sub-frequency bracket (4 peaks x 4 = 16 periods)
-    n_total = n_boot + 1
     cand_p_per_boot = np.zeros((n_total, 16), dtype=np.float64)
     sub_offsets = np.array([-0.6 * df_step, -0.2 * df_step, 0.2 * df_step, 0.6 * df_step])
 
@@ -331,19 +349,37 @@ def run_bootstrap_astrometry_vetting(
 
     ecc_grid = np.array([0.0, 0.15, 0.32, 0.50, 0.68, 0.84], dtype=np.float64)
     m0_grid = np.linspace(0.0, 2.0 * np.pi, 6, endpoint=False, dtype=np.float64)
+    j_ecc = jnp.asarray(ecc_grid)
+    j_m0 = jnp.asarray(m0_grid)
 
-    p_best, a0_best, e_best, plx_best, chi2_best = _vmap_refine_across_boots(
-        jnp.asarray(t_pad),
-        jnp.asarray(tau_pad),
-        jnp.asarray(sin_pad),
-        jnp.asarray(cos_pad),
-        jnp.asarray(plx_pad),
-        jnp.asarray(w_pad),
-        jnp.asarray(boot_weights),
-        jnp.asarray(cand_p_per_boot),
-        jnp.asarray(ecc_grid),
-        jnp.asarray(m0_grid),
-    )
+    p_chunks, a0_chunks, plx_chunks, chi2_b_chunks = [], [], [], []
+    for start in range(0, n_total, BOOT_CHUNK):
+        end = min(start + BOOT_CHUNK, n_total)
+        bw_chunk = np.zeros((BOOT_CHUNK, MAX_TRANSITS), dtype=np.float64)
+        cp_chunk = np.ones((BOOT_CHUNK, 16), dtype=np.float64) * 100.0
+        bw_chunk[: end - start] = boot_weights[start:end]
+        cp_chunk[: end - start] = cand_p_per_boot[start:end]
+        pb, ab, _eb, plxb, cb = _vmap_refine_across_boots(
+            j_t,
+            j_tau,
+            j_sin,
+            j_cos,
+            j_plx,
+            j_w,
+            jnp.asarray(bw_chunk),
+            jnp.asarray(cp_chunk),
+            j_ecc,
+            j_m0,
+        )
+        p_chunks.append(np.asarray(pb)[: end - start])
+        a0_chunks.append(np.asarray(ab)[: end - start])
+        plx_chunks.append(np.asarray(plxb)[: end - start])
+        chi2_b_chunks.append(np.asarray(cb)[: end - start])
+
+    p_best = np.concatenate(p_chunks)
+    a0_best = np.concatenate(a0_chunks)
+    plx_best = np.concatenate(plx_chunks)
+    chi2_best = np.concatenate(chi2_b_chunks)
 
     p_arr = np.asarray(p_best)[1:]
     a0_arr = np.asarray(a0_best)[1:]

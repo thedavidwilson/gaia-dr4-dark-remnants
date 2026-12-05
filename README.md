@@ -41,7 +41,12 @@ uv run python scripts/phase3_run_sed_vetting.py
 uv run python scripts/phase4_fetch_multidomain.py
 uv run python scripts/phase4_run_timedomain_vetting.py
 
-# 8. Run automated physics, cohort, archive, JAX bootstrap, SED, and RVS/time-domain tests
+# 8. Run Phase 5 6-panel vetting sheets, literature novelty sweep & gemini-decision-1 triage
+uv run python scripts/phase5_generate_vetting_sheets.py
+uv run python scripts/phase5_literature_novelty_sweep.py
+uv run python scripts/phase5_run_gemini_decisions.py
+
+# 9. Run automated physics, cohort, archive, JAX bootstrap, SED, time-domain & triage tests
 uv run pytest -v
 ```
 
@@ -51,7 +56,7 @@ uv run pytest -v
 - [x] **Phase 2:** Raw Transit Astrometry & 500x `JAX` Bootstrap Reliability Gate
 - [x] **Phase 3:** Host Mass (`M1`), Dark-Companion Mass (`M2`) & Multi-Wavelength SED Vetting
 - [x] **Phase 4:** Time-Domain Light Curves (`Gaia`, `TESS`, `ZTF`, `Rubin` brokers), RVS & X-Ray Vetting
-- [ ] **Phase 5:** `gemini-decision-1` Rubric Triage, Parallel Literature Dossiers & Curated Dataset Viewer
+- [x] **Phase 5:** `gemini-decision-1` Rubric Triage, Parallel Literature Dossiers & Curated Dataset Viewer
 - [ ] **Phase 6:** Machine-Readable Catalog, Research Note & `citation-checker` Audit
 
 ## License

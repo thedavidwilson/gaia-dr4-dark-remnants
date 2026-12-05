@@ -1,0 +1,95 @@
+{
+  "type": "object",
+  "properties": {
+    "Rank": {
+      "type": "integer",
+      "title": "Rank"
+    },
+    "Gaia_DR4_ID": {
+      "type": "string",
+      "title": "Gaia DR4 source_id"
+    },
+    "Tier": {
+      "type": "string",
+      "title": "Catalog Tier",
+      "enum": [
+        "Gold",
+        "Silver",
+        "Uncertain"
+      ]
+    },
+    "Discovery_Status": {
+      "type": "string",
+      "title": "Discovery Status"
+    },
+    "Cohort": {
+      "type": "string",
+      "title": "Host Cohort",
+      "enum": [
+        "M_dwarf",
+        "WD",
+        "sdB"
+      ]
+    },
+    "Remnant_Regime": {
+      "type": "string",
+      "title": "Mass Regime"
+    },
+    "Dist_pc": {
+      "type": "number",
+      "title": "Dist [pc]"
+    },
+    "G_mag": {
+      "type": "number",
+      "title": "G [mag]"
+    },
+    "Period_d": {
+      "type": "number",
+      "title": "Period [d]"
+    },
+    "a0_mas": {
+      "type": "number",
+      "title": "a0 [mas]"
+    },
+    "Boot_Unimodal": {
+      "type": "number",
+      "title": "500x Boot Unimodality"
+    },
+    "M1_Msun": {
+      "type": "string",
+      "title": "Host M1 [M\u2609]"
+    },
+    "M2_Med_Msun": {
+      "type": "number",
+      "title": "Dark M2 [M\u2609]"
+    },
+    "M2_68pct_CI": {
+      "type": "string",
+      "title": "M2 68% CI [M\u2609]"
+    },
+    "P_gt_1p38_Chandra": {
+      "type": "number",
+      "title": "P(M2 \u2265 1.38 M\u2609)"
+    },
+    "Twin_SED_Sigma": {
+      "type": "number",
+      "title": "Twin-MS Excess [\u03c3]"
+    },
+    "Gemini_Decision_Score": {
+      "type": "number",
+      "title": "gemini-decision-1 [0\u20133]"
+    },
+    "Gemini_Confidence": {
+      "type": "number",
+      "title": "Decision Confidence"
+    },
+    "SIMBAD_ID": {
+      "type": "string",
+      "title": "SIMBAD ID"
+    },
+    "Astrophysical_Note": {
+      "type": "string",
+      "title": "Astrophysical Degeneracy Note"
+    }
+  }
+}

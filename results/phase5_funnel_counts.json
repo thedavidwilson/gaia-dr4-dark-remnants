@@ -1,0 +1,31 @@
+{
+  "runtime_seconds": 76.42,
+  "total_vetted_candidates": 45,
+  "tiers": {
+    "Silver": 23,
+    "Uncertain": 17,
+    "Gold": 5
+  },
+  "discovery_status": {
+    "NEW_GaiaDR4_Discovery": 39,
+    "Known_GaiaDR3_NSS(Orbital)": 5,
+    "GaiaDR4_BHOI_Level2(Gaia-BHOI-099)": 1
+  },
+  "cohorts_by_tier": {
+    "Gold": {
+      "M_dwarf": 5
+    },
+    "Silver": {
+      "M_dwarf": 15,
+      "WD": 7,
+      "sdB": 1
+    },
+    "Uncertain": {
+      "M_dwarf": 10,
+      "sdB": 5,
+      "WD": 2
+    }
+  },
+  "calibration_positive_min_score": 2.015,
+  "calibration_negative_max_score": 0.215
+}
