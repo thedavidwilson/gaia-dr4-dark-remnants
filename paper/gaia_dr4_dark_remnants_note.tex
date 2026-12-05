@@ -38,10 +38,10 @@ Every filtering gate was locked beforehand against a 10-star Calibration Suite d
 \subsection{Server-Side ADQL Archive Mining}
 We queried all $5{,}942{,}108$ rows in \texttt{gaiadr4.nss\_two\_body\_orbit}, applying zero-point parallax corrections following \citet{Lindegren2021} with a $0.015\,\mathrm{mas}$ systematic uncertainty floor. Requiring $\varpi_{\mathrm{corr}}/\sigma_\varpi \ge 5$, $\mathrm{significance} \ge 5$, $\mathrm{TUWE} < 2.5$, dereddened WD/$\mathrm{sdB}$/M-dwarf CMD membership, zero-light $M_2 \ge 1.20\,M_\odot$, and non-alias scan-angle metrics reduced $17{,}172$ sky-wide high-mass-function binaries to $861$ faint-host orbits, $3$ published faint-host \textit{Gaia} BHs, and $116$ novel candidates ($13$ WD, $9$ $\mathrm{sdB}$, $94$ M-dwarf systems).
 
-\subsection{Raw Transit Astrometry \& 500$\times$ \texttt{JAX} Bootstrap}
+\subsection{Raw Transit Astrometry \& \texorpdfstring{500$\times$ \texttt{JAX}}{500x JAX} Bootstrap}
 We retrieved $9{,}932$ clean field-of-view (FOV) along-scan transits via ESA DataLink across $125$ benchmark and candidate stars and ran 500 blind multinomial bootstrap refits over a uniform $1{,}600$-frequency circular variable-projection periodogram ($12.5 \le P \le 4{,}800\,\mathrm{d}$) followed by eccentric Thiele-Innes refinement in 64-bit \texttt{JAX}. We also evaluated circular Phase-Distance Correlation (PDC) scan-angle independence tests based on the PDC framework \citep{Binnenfeld2024} and $2.5^{\prime\prime}$ neighbor crowding cuts. All positive astrometric controls passed ($99.6\text{--}100\%$ unimodality), negative control \texttt{2143673707068703744} was rejected ($75.6\%$ unimodality), and $60/116$ novel candidates (chiefly wide \texttt{SB1}-only solutions lacking predicted epoch astrometric wobble) were eliminated, leaving $56$ novel survivors.
 
-\subsection{15-Band UV--IR SED \& Full-Covariance $M_2$}
+\subsection{15-Band UV--IR SED \& Full-Covariance \texorpdfstring{$M_2$}{M2}}
 Proper-motion-propagated 15-band UV--optical--IR SEDs (\texttt{GALEX}, \textit{Gaia} DR4 + synthetic \texttt{ugriz}, \texttt{Pan-STARRS1}, \texttt{SkyMapper} DR4, \texttt{2MASS}, and \texttt{AllWISE}/\texttt{CatWISE2020}, plus $5\sigma$ upper limits) were modeled using cohort-appropriate stellar physics: the empirical $0.075\text{--}0.70\,M_\odot$ $M_{K_S}$--mass relation of \citet{Mann2019} ($\sim 2\text{--}3\%$ empirical precision) for M dwarfs; finite-temperature white dwarf cooling models \citep{Bedard2020} cross-checked with \textit{Gaia} atmospheric catalogs \citep{GentileFusillo2021} for WDs (recovering $M_1 = 0.39 \pm 0.08\,M_\odot$ and $M_2 = 10.28\,M_\odot$ on \texttt{Gaia BH21}, consistent with $0.37 \pm 0.03\,M_\odot$ and $10.24\,M_\odot$ in \citealt{GaiaDR4BH2026}); and an adopted core-helium-burning prior $M_1 = 0.45 \pm 0.10\,M_\odot$ alongside a $0.25 \pm 0.06\,M_\odot$ stripped-envelope check for $\mathrm{sdB}$ stars. Propagating exact $(\varpi, P, a_0)$ covariances from \texttt{gaiadr4.nss\_two\_body\_orbit} across $25{,}000$ Monte Carlo draws and requiring $\ge 3\sigma$ rejection of both single and twin ($M_2/2 + M_2/2$) main-sequence secondaries rejected \texttt{HIP 15429} ($-5.2\sigma$), two composite IR-excess binaries (\texttt{3214320405835578240} at $18.8\sigma$; \texttt{639171814606295424} at $5.2\sigma$), and three sub-$1.20\,M_\odot$ boundary drops, leaving $51$ novel survivors.
 
 \subsection{Time-Domain, Single-Epoch RVS \& X-Ray Vetting}
@@ -58,16 +58,16 @@ Analyzing $1{,}200$ DataLink single-epoch RVS radial velocities, Southern \texti
 Cross-matching against \texttt{gaiadr3.nss\_two\_body\_orbit}, \texttt{gaiadr4.bh\_two\_body\_orbit}, \texttt{SIMBAD}, \citet{Shahaf2023}, and \citet{Culpan2022} shows that $39/45$ ($86.7\%$) are brand-new orbital discoveries in \textit{Gaia} DR4, $5$ are known DR3 orbits (including two in \citealt{Shahaf2023} and \texttt{BPS BS 16981-0016} of \citealt{Geier2023}), and $1$ (\texttt{5476577876477650944}) is Level-2 candidate \texttt{Gaia-BHOI-099}. Composing deterministic gate rules with multimodal rubric scoring (\texttt{gemini-decision-1}) assigns $5$ candidates to \textbf{Gold} ($P(M_2 \ge 1.38\,M_\odot) \ge 0.90$, bootstrap unimodality $\ge 0.90$, non-WD host), $23$ to \textbf{Silver} ($M_{2,\mathrm{med}} \ge 1.38\,M_\odot$, including all super-Chandrasekhar WD-host binaries), and $17$ to \textbf{Uncertain} ($1.20 \le M_{2,\mathrm{med}} < 1.38\,M_\odot$).
 
 \subsection{Validation of Deterministic Physics \& AI-Assisted Triage}
-To guarantee full scientific reproducibility and eliminate generative artifacts, we enforced four independent validation layers: (1) all astrometric mass functions, 64-bit \texttt{JAX} Kepler/Thiele-Innes bootstrap refits, 15-band SED $\chi^2$ models, covariance Monte Carlo posteriors, and $K_1$/R{\o}mer predictions are computed strictly by deterministic numerical code validated by 24 automated \texttt{pytest} unit tests against analytic orbital and stellar-model identities; (2) all vetting thresholds were fixed prior to unblinding using the 10-star Calibration Suite; (3) \texttt{gemini-decision-1} (`0` generative output tokens) was restricted to secondary visual/JSON rubric triage and verified on Calibration Suite controls before scoring candidates ($\text{score} = 2.01\text{--}2.93$ on positive controls vs.\ $0.06\text{--}0.21$ \texttt{Reject} on negative impostors); and (4) every bibliographic reference, DOI, and attributed citation was verified against CrossRef, OpenAlex, and primary full-text PDFs.
+To guarantee full scientific reproducibility and eliminate generative artifacts, we enforced four independent validation layers: (1) all astrometric mass functions, 64-bit \texttt{JAX} Kepler/Thiele-Innes bootstrap refits, 15-band SED $\chi^2$ models, covariance Monte Carlo posteriors, and $K_1$/R{\o}mer predictions are computed strictly by deterministic numerical code validated by 24 automated \texttt{pytest} unit tests against analytic orbital and stellar-model identities; (2) all vetting thresholds were fixed prior to unblinding using the 10-star Calibration Suite; (3) \texttt{gemini-decision-1} (zero generative output tokens) was restricted to secondary visual/JSON rubric triage and verified on Calibration Suite controls before scoring candidates ($\text{score} = 2.01\text{--}2.93$ on positive controls vs.\ $0.06\text{--}0.21$ \texttt{Reject} on negative impostors); and (4) every bibliographic reference, DOI, and attributed citation was verified against CrossRef, OpenAlex, and primary full-text PDFs.
 
 \begin{table*}[t]
   \centering
   \caption{Top 12 Vetted Faint-Host Dark-Remnant Candidates in ESA \textit{Gaia} DR4 (All 5 Gold Systems and Representative Silver Systems Across Cohorts). Full 45-row machine-readable catalog is provided in supplementary files.}
   \label{tab:top12}
-  \footnotesize
+  \resizebox{\textwidth}{!}{%
   \begin{tabular}{r l l l l r r r r r c c r r}
     \toprule
-    Rank & \textit{Gaia} DR4 \texttt{source\_id} & Tier & Cohort & Status & $d$ [pc] & $G$ & $P$ [d] & $a_0$ [mas] & $e$ & $M_1$ [$M_\odot$] & $M_2$ (68\% CI) [$M_\odot$] & $P(\ge 1.38)$ & $K_{1,\mathrm{pred}}$ \\
+    Rank & \textit{Gaia} DR4 \texttt{source\_id} & Tier & Cohort & Status & $d$ [pc] & $G$ & $P$ [d] & $a_0$ [mas] & $e$ & $M_1$ [$M_\odot$] & $M_2$ (68\% CI) [$M_\odot$] & $P(\ge 1.38)$ & $K_{1,\mathrm{pred}}$ [km/s] \\
     \midrule
     1  & \texttt{3529448096281322368} & Gold   & \texttt{M\_dwarf} & New DR4  & 819  & 18.11 & 677.7  & 2.27  & 0.38 & $0.55\pm0.04$ & $2.71\;[2.08,\,3.62]$ & 0.997 & 23.8 \\
     2  & \texttt{5476577876477650944} & Gold   & \texttt{M\_dwarf} & BHOI-099 & 210  & 19.08 & 101.2  & 2.69  & 0.28 & $0.18\pm0.03$ & $2.68\;[1.99,\,3.56]$ & 0.984 & 36.1 \\
@@ -82,7 +82,8 @@ To guarantee full scientific reproducibility and eliminate generative artifacts,
     11 & \texttt{45715567475322496}   & Silver & \texttt{M\_dwarf} & New DR4  & 166  & 17.84 & 819.2  & 10.74 & 0.78 & $0.26\pm0.02$ & $1.54\;[1.31,\,1.81]$ & 0.749 & 34.6 \\
     24 & \texttt{931348922106072704}  & Silver & \texttt{sdB}      & New DR4  & 1300 & 15.18 & 1003.9 & 1.42  & 0.04 & $0.45\pm0.10$ & $1.43\;[1.27,\,1.60]$ & 0.624 & 17.1 \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table*}
 
 \section{Results \& Follow-Up Roadmap}
