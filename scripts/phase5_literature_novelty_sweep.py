@@ -1,6 +1,6 @@
 """Phase 5 Step B: Cross-match all 45 Phase 4 novel survivors against:
 1. Official ESA Gaia DR3 Non-Single-Star orbital catalog (gaiadr3.nss_two_body_orbit) to determine
-   which candidates are brand-new Gaia DR4 orbital discoveries ("NEW_IN_DR4") vs. previously in DR3.
+   which candidates have no previously published orbit ("NEW_IN_DR4") vs. a prior DR3 orbit.
 2. Published Gaia DR3 Neutron-Star / Compact-Object & Hot-Subdwarf catalogs via Harvard CfA VizieR
    (El-Badry et al. 2024 OJAp 21-NS catalog J/OJAp/7/58, Shahaf et al. 2023 J/MNRAS/518/2991,
    Culpan et al. 2022 sdB catalog J/A+A/662/A40) + SIMBAD object identifications.

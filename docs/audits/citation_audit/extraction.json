@@ -1,0 +1,885 @@
+{
+  "references": [
+    {
+      "id": "ref-1",
+      "title": "On the Spectral Evolution of Hot White Dwarf Stars. I. A Detailed Model Atmosphere Analysis of Hot White Dwarfs from SDSS DR12",
+      "authors": [
+        [
+          "A.",
+          "Bédard",
+          "person"
+        ],
+        [
+          "P.",
+          "Bergeron",
+          "person"
+        ],
+        [
+          "P.",
+          "Brassard",
+          "person"
+        ],
+        [
+          "G.",
+          "Fontaine",
+          "person"
+        ]
+      ],
+      "guessed_type": "paper",
+      "year": "2020",
+      "journal": "The Astrophysical Journal",
+      "volume": "901",
+      "pages": "93",
+      "doi": "10.3847/1538-4357/abafbe"
+    },
+    {
+      "id": "ref-2",
+      "title": "Adaptation of the phase distance correlation periodogram to account for measurement uncertainties",
+      "authors": [
+        [
+          "A.",
+          "Binnenfeld",
+          "person"
+        ],
+        [
+          "S.",
+          "Shahaf",
+          "person"
+        ],
+        [
+          "S.",
+          "Zucker",
+          "person"
+        ]
+      ],
+      "guessed_type": "paper",
+      "year": "2024",
+      "journal": "Astronomy & Astrophysics",
+      "volume": "686",
+      "pages": "A192",
+      "doi": "10.1051/0004-6361/202347764"
+    },
+    {
+      "id": "ref-3",
+      "title": "The population of hot subdwarf stars studied with Gaia — IV. Catalogues of hot subluminous stars based on Gaia EDR3",
+      "authors": [
+        [
+          "R.",
+          "Culpan",
+          "person"
+        ],
+        [
+          "S.",
+          "Geier",
+          "person"
+        ],
+        [
+          "N.",
+          "Reindl",
+          "person"
+        ],
+        [
+          "I.",
+          "Pelisoli",
+          "person"
+        ],
+        [
+          "N.",
+          "Gentile Fusillo",
+          "person"
+        ],
+        [
+          "A.",
+          "Vorontseva",
+          "person"
+        ]
+      ],
+      "guessed_type": "paper",
+      "year": "2022",
+      "journal": "Astronomy & Astrophysics",
+      "volume": "662",
+      "pages": "A40",
+      "doi": "10.1051/0004-6361/202243337"
+    },
+    {
+      "id": "ref-4",
+      "title": "A population of neutron star candidates in wide orbits from Gaia astrometry",
+      "authors": [
+        [
+          "K.",
+          "El-Badry",
+          "person"
+        ],
+        [
+          "H.-W.",
+          "Rix",
+          "person"
+        ],
+        [
+          "D. W.",
+          "Latham",
+          "person"
+        ],
+        [
+          "",
+          "",
+          "et al."
+        ]
+      ],
+      "guessed_type": "paper",
+      "year": "2024",
+      "journal": "The Open Journal of Astrophysics",
+      "volume": "7",
+      "pages": "58",
+      "doi": "10.33232/001c.121261"
+    },
+    {
+      "id": "ref-5",
+      "title": "Gaia Data Release 4: Dormant black holes discovered in binaries",
+      "authors": [
+        [
+          "",
+          "Gaia Collaboration",
+          "organization"
+        ],
+        [
+          "T.",
+          "Mazeh",
+          "person"
+        ],
+        [
+          "P.",
+          "Panuzzo",
+          "person"
+        ],
+        [
+          "B.",
+          "Holl",
+          "person"
+        ],
+        [
+          "K.",
+          "El-Badry",
+          "person"
+        ],
+        [
+          "",
+          "",
+          "et al."
+        ]
+      ],
+      "guessed_type": "paper",
+      "year": "2026",
+      "journal": "Astronomy & Astrophysics",
+      "doi": "10.1051/0004-6361/202662927"
+    },
+    {
+      "id": "ref-6",
+      "title": "The first massive compact companion in a wide orbit around a hot subdwarf star",
+      "authors": [
+        [
+          "S.",
+          "Geier",
+          "person"
+        ],
+        [
+          "M.",
+          "Dorsch",
+          "person"
+        ],
+        [
+          "H.",
+          "Dawson",
+          "person"
+        ],
+        [
+          "I.",
+          "Pelisoli",
+          "person"
+        ],
+        [
+          "J.",
+          "Munday",
+          "person"
+        ],
+        [
+          "T. R.",
+          "Marsh",
+          "person"
+        ],
+        [
+          "V.",
+          "Schaffenroth",
+          "person"
+        ],
+        [
+          "U.",
+          "Heber",
+          "person"
+        ]
+      ],
+      "guessed_type": "paper",
+      "year": "2023",
+      "journal": "Astronomy & Astrophysics",
+      "volume": "677",
+      "pages": "A11",
+      "doi": "10.1051/0004-6361/202346407"
+    },
+    {
+      "id": "ref-7",
+      "title": "A catalogue of white dwarfs in Gaia EDR3",
+      "authors": [
+        [
+          "N. P.",
+          "Gentile Fusillo",
+          "person"
+        ],
+        [
+          "P.-E.",
+          "Tremblay",
+          "person"
+        ],
+        [
+          "E.",
+          "Cukanovaite",
+          "person"
+        ],
+        [
+          "",
+          "",
+          "et al."
+        ]
+      ],
+      "guessed_type": "paper",
+      "year": "2021",
+      "journal": "Monthly Notices of the Royal Astronomical Society",
+      "volume": "508",
+      "pages": "3877-3896",
+      "doi": "10.1093/mnras/stab2672"
+    },
+    {
+      "id": "ref-8",
+      "title": "Gaia Early Data Release 3: Parallax bias versus magnitude, colour, and position",
+      "authors": [
+        [
+          "L.",
+          "Lindegren",
+          "person"
+        ],
+        [
+          "U.",
+          "Bastian",
+          "person"
+        ],
+        [
+          "M.",
+          "Biermann",
+          "person"
+        ],
+        [
+          "",
+          "",
+          "et al."
+        ]
+      ],
+      "guessed_type": "paper",
+      "year": "2021",
+      "journal": "Astronomy & Astrophysics",
+      "volume": "649",
+      "pages": "A4",
+      "doi": "10.1051/0004-6361/202039653"
+    },
+    {
+      "id": "ref-9",
+      "title": "How to Constrain Your M Dwarf. II. The Mass–Luminosity–Metallicity Relation from 0.075 to 0.70 Solar Masses",
+      "authors": [
+        [
+          "A. W.",
+          "Mann",
+          "person"
+        ],
+        [
+          "T.",
+          "Dupuy",
+          "person"
+        ],
+        [
+          "A. L.",
+          "Kraus",
+          "person"
+        ],
+        [
+          "",
+          "",
+          "et al."
+        ]
+      ],
+      "guessed_type": "paper",
+      "year": "2019",
+      "journal": "The Astrophysical Journal",
+      "volume": "871",
+      "pages": "63",
+      "doi": "10.3847/1538-4357/aaf3bc"
+    },
+    {
+      "id": "ref-10",
+      "title": "Triage of the Gaia DR3 astrometric orbits – I. A sample of binaries with probable compact companions",
+      "authors": [
+        [
+          "S.",
+          "Shahaf",
+          "person"
+        ],
+        [
+          "D.",
+          "Bashi",
+          "person"
+        ],
+        [
+          "T.",
+          "Mazeh",
+          "person"
+        ],
+        [
+          "S.",
+          "Faigler",
+          "person"
+        ],
+        [
+          "F.",
+          "Arenou",
+          "person"
+        ],
+        [
+          "K.",
+          "El-Badry",
+          "person"
+        ],
+        [
+          "H.-W.",
+          "Rix",
+          "person"
+        ]
+      ],
+      "guessed_type": "paper",
+      "year": "2023",
+      "journal": "Monthly Notices of the Royal Astronomical Society",
+      "volume": "518",
+      "pages": "2991-3003",
+      "doi": "10.1093/mnras/stac3290"
+    }
+  ],
+  "citations": [
+    {
+      "attributed_points": [
+        {
+          "text": "Gaia Data Release 3 (DR3) data is used.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "Astrometric mass-ratio triage is applied to Gaia DR3 astrometric orbits.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "Probable compact-object binaries among luminous stellar pairs are identified.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-10"
+      ],
+      "snippets": [
+        "Using *Gaia* Data Release 3 (DR3), Shahaf et al. (2023) applied astrometric mass-ratio triage to the DR3 astrometric orbits to identify probable compact-object binaries among luminous stellar pairs"
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "Gaia Data Release 3 (DR3) data is used.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "21 astrometric binaries with dark neutron-star candidate companions in wide orbits are assembled.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "The 21 astrometric binaries are confirmed with multi-epoch radial velocities.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-4"
+      ],
+      "snippets": [
+        "Using *Gaia* Data Release 3 (DR3), Shahaf et al. (2023) applied astrometric mass-ratio triage to the DR3 astrometric orbits to identify probable compact-object binaries among luminous stellar pairs, and El-Badry et al. (2024) assembled 21 astrometric binaries with dark neutron-star candidate companions in wide orbits, confirmed with multi-epoch radial velocities."
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "Gaia Data Release 4 (DR4) data is used.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "Dormant black holes in binaries with solar-type hosts are reported.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "Dormant black holes in binaries with evolved hosts are reported.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "Gaia Data Release 4 (DR4) spans 66 months.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": false,
+          "snippet_index": 0
+        },
+        {
+          "text": "Gaia DR4 includes epoch transit astrometry that extends orbital sensitivity to periods P >= 1,000 days.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": false,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-5"
+      ],
+      "snippets": [
+        "*Gaia* Data Release 4 (DR4) spans 66 months and includes epoch transit astrometry, which extends orbital sensitivity to $P \\gtrsim 1{,}000\\,\\mathrm{d}$; from it, Gaia Collaboration, Mazeh et al. (2026) reported dormant black holes in binaries with both solar-type and evolved hosts."
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "The Gaia white dwarf (WD) locus is defined or cataloged.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "Cooling degenerate white dwarf remnants in the Gaia WD locus typically have absolute magnitudes M_G approximately 10-15 mag.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": false,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-7"
+      ],
+      "snippets": [
+        "Cooling degenerate remnants selected from the *Gaia* WD locus (Gentile Fusillo et al. 2021) typically have $M_G \\approx 10\\text{--}15\\,\\mathrm{mag}$"
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "Hot subdwarf (sdB/sdO) stars are cataloged with Gaia.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "Hot subdwarfs (sdB/sdO) are core helium-burning subluminous stars with masses M_1 approximately 0.45 M_sun.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": false,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-3"
+      ],
+      "snippets": [
+        "Core helium-burning subluminous stars ($M_1 \\approx 0.45\\,M_\\odot$), cataloged with *Gaia* by Culpan et al. (2022)"
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "BPS BS 16981-0016 is reported as a wide hot subdwarf B binary with a massive compact companion.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "BPS BS 16981-0016 is reported as the first wide hot subdwarf B binary with a massive compact companion.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "BPS BS 16981-0016 was found in Gaia DR3.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-6"
+      ],
+      "snippets": [
+        "Before *Gaia* DR4, Geier et al. (2023) reported `BPS BS 16981-0016` as the first wide hot subdwarf B binary with a massive compact companion, found in *Gaia* DR3."
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "The standard Gaia DR4 binary mass table (gaiadr4.nss_masses) gives no luminous-star mass for the hot subdwarf Gaia BH6.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "The standard Gaia DR4 binary mass table (gaiadr4.nss_masses) gives no luminous-star mass for the hot subdwarf Gaia BH10.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "The standard Gaia DR4 binary mass table (gaiadr4.nss_masses) relies on main-sequence mass-luminosity relations.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": false,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-5"
+      ],
+      "snippets": [
+        "The standard *Gaia* DR4 binary mass table (`gaiadr4.nss_masses`) relies on main-sequence mass-luminosity relations. Gaia Collaboration, Mazeh et al. (2026) note that it gives no luminous-star mass for the hot subdwarfs `Gaia BH6` and `Gaia BH10`"
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "Gaia BH21 is included in Gaia DR4.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "Gaia BH6 is included in Gaia DR4.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "Gaia BH10 is included in Gaia DR4.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "Gaia BH11 is included in Gaia DR4.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "Gaia BH4 is included in Gaia DR4.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "The Level-2 candidate 5476577876477650944 is included in Gaia DR4.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "The multimodal orbit 2143673707068703744 is included in Gaia DR4.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "The face-on RVS amplitude mismatch system 4254464831022874240 is included in Gaia DR4.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "The stripped-star plus luminous Be binary HIP 15429 is included in Gaia DR4.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "The eclipsing binary 5606657871648966016 is included in Gaia DR4.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-5"
+      ],
+      "snippets": [
+        "a 10-star *Gaia* DR4 Calibration Suite drawn from Gaia Collaboration, Mazeh et al. (2026): six positive controls (`Gaia BH21`, `Gaia BH6`, `Gaia BH10`, `Gaia BH11`, `Gaia BH4`, and the Level-2 candidate `5476577876477650944`) and four negative controls (multimodal orbit `2143673707068703744`, face-on RVS amplitude mismatch `4254464831022874240`, stripped-star + luminous Be binary `HIP 15429`, and eclipsing binary `5606657871648966016`)."
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "There is a magnitude- and color-dependent parallax zero-point offset correction for Gaia parallaxes.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-8"
+      ],
+      "snippets": [
+        "corrected parallaxes for the magnitude- and color-dependent zero-point offset of Lindegren et al. (2021)"
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "There is a Phase-Distance Correlation (PDC) statistic.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-2"
+      ],
+      "snippets": [
+        "We also computed the circular Phase-Distance Correlation (PDC) statistic, adapted from Binnenfeld et al. (2024)"
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "There is an empirical 2MASS M_{K_S}-mass relation for low-mass M dwarfs.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "The empirical 2MASS M_{K_S}-mass relation is calibrated from 0.075 to 0.70 M_sun.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "The empirical 2MASS M_{K_S}-mass relation has an intrinsic scatter of approximately 2%.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "The empirical 2MASS M_{K_S}-mass relation has a total uncertainty of approximately 2-3% over most of its range, rising above 3% near its edges.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-9"
+      ],
+      "snippets": [
+        "The empirical 2MASS $M_{K_S}$–mass relation of Mann et al. (2019), calibrated from $0.075$ to $0.70\\,M_\\odot$ with an intrinsic scatter of $\\sim 2\\%$ (total uncertainty $\\approx 2\\text{--}3\\%$ over most of the range, rising above $3\\%$ near its edges)"
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "Finite-temperature carbon-oxygen white dwarf cooling sequences are provided.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "The cooling sequences can be extended to helium-core low-mass white dwarfs.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": false,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-1"
+      ],
+      "snippets": [
+        "Finite-temperature carbon-oxygen cooling sequences from Bédard et al. (2020) extended to helium-core low-mass WDs"
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "White dwarf atmospheric fits are provided.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-7"
+      ],
+      "snippets": [
+        "cross-checked against atmospheric fits from Gentile Fusillo et al. (2021)."
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "For Gaia BH21, a host mass M_1 = 0.37 +/- 0.03 M_sun is published.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "For Gaia BH21, a companion mass M_2 = 10.24 M_sun is published.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-5"
+      ],
+      "snippets": [
+        "On `Gaia BH21`, this gives $M_1 = 0.39 \\pm 0.08\\,M_\\odot$ and $M_2 = 10.28^{+0.81}_{-0.75}\\,M_\\odot$, consistent with the published $0.37 \\pm 0.03\\,M_\\odot$ and $10.24\\,M_\\odot$ of Gaia Collaboration, Mazeh et al. (2026)."
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "A catalog of Gaia binary orbit candidates is provided.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-10"
+      ],
+      "snippets": [
+        "Cross-matching the $45$ candidates against `gaiadr3.nss_two_body_orbit`, `gaiadr4.bh_two_body_orbit`, `SIMBAD`, Shahaf et al. (2023)"
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "A hot-subdwarf catalog is provided.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-3"
+      ],
+      "snippets": [
+        "and the hot-subdwarf catalog of Culpan et al. (2022)"
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "A triage catalog of Gaia DR3 astrometric orbits is provided.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-10"
+      ],
+      "snippets": [
+        "$5$ have *Gaia* DR3 astrometric orbits (two of them in the triage catalog of Shahaf et al. 2023"
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "The prototype hot subdwarf B (sdB) binary BPS BS 16981-0016 is reported.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        },
+        {
+          "text": "BPS BS 16981-0016 has a Gaia DR3 astrometric orbit.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": false,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-6"
+      ],
+      "snippets": [
+        "$5$ have *Gaia* DR3 astrometric orbits (two of them in the triage catalog of Shahaf et al. 2023, plus the prototype `sdB` binary `BPS BS 16981-0016` of Geier et al. 2023)"
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "Solar-host Gaia DR3 neutron-star candidates have eccentric orbits.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-4"
+      ],
+      "snippets": [
+        "similar to the eccentric orbits of the solar-host *Gaia* DR3 neutron-star candidates of El-Badry et al. (2024)."
+      ]
+    },
+    {
+      "attributed_points": [
+        {
+          "text": "One confirmed wide hot subdwarf B (sdB) binary with a candidate compact companion is reported.",
+          "directly_verifiable": true,
+          "unambiguously_attributed": true,
+          "snippet_index": 0
+        }
+      ],
+      "reference_ids": [
+        "ref-6"
+      ],
+      "snippets": [
+        "This raises the number of wide $\\mathrm{sdB}$ binaries with candidate compact companions from the one confirmed system of Geier et al. (2023) to six."
+      ]
+    }
+  ],
+  "general_context": [
+    "ESA: European Space Agency",
+    "DR3: Gaia Data Release 3",
+    "DR4: Gaia Data Release 4",
+    "WDs: White Dwarfs",
+    "sdB/sdO: hot subdwarfs",
+    "SED: spectral energy distribution",
+    "RVS: Radial Velocity Spectrometer",
+    "FOV: field-of-view",
+    "PDC: Phase-Distance Correlation",
+    "SB1: single-lined spectroscopic",
+    "dormant neutron stars",
+    "lower-mass-gap black hole candidates",
+    "low-mass M dwarfs",
+    "astrometric binaries",
+    "compact remnants"
+  ]
+}

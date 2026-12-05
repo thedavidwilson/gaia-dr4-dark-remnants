@@ -22,4 +22,4 @@ abstract: >-
   Machine-readable IVOA-compliant catalog (FITS, VOTable, CSV, Parquet) and
   22-thread JAX + multi-survey vetting pipeline for 45 dormant neutron-star and
   lower-mass-gap black-hole candidates orbiting white dwarfs, hot subdwarfs
-  (sdB), and low-mass M dwarfs discovered in ESA Gaia Data Release 4.
+  (sdB), and low-mass M dwarfs identified in ESA Gaia Data Release 4.

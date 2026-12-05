@@ -1,0 +1,914 @@
+[
+  {
+    "ref_id": "ref-1",
+    "status": "CORRECT",
+    "matched_source": "openalex",
+    "matched_fields": {
+      "title": {
+        "match": "yes",
+        "extracted": "On the Spectral Evolution of Hot White Dwarf Stars. I. A Detailed Model Atmosphere Analysis of Hot White Dwarfs from SDSS DR12",
+        "found": "On the Spectral Evolution of Hot White Dwarf Stars. I. A Detailed Model Atmosphere Analysis of Hot White Dwarfs from SDSS DR12"
+      },
+      "authors": {
+        "match": "yes",
+        "extracted": [
+          [
+            "A.",
+            "Bédard",
+            "person"
+          ],
+          [
+            "P.",
+            "Bergeron",
+            "person"
+          ],
+          [
+            "P.",
+            "Brassard",
+            "person"
+          ],
+          [
+            "G.",
+            "Fontaine",
+            "person"
+          ]
+        ],
+        "found": [
+          "Antoine Bédard",
+          "P. Bergeron",
+          "P. Brassard",
+          "G. Fontaine"
+        ]
+      },
+      "year": {
+        "match": "yes",
+        "extracted": "2020",
+        "found": "2020"
+      },
+      "journal": {
+        "match": "yes",
+        "extracted": "The Astrophysical Journal",
+        "found": "The Astrophysical Journal"
+      },
+      "pages": {
+        "match": "yes",
+        "extracted": "93",
+        "found": "93"
+      },
+      "doi": {
+        "match": "yes",
+        "extracted": "10.3847/1538-4357/abafbe",
+        "found": "10.3847/1538-4357/abafbe"
+      }
+    },
+    "discrepancies": [],
+    "openalex_id": "W3049166091",
+    "crossref_doi": "10.3847/1538-4357/abafbe",
+    "arxiv_id": null,
+    "source_urls": [
+      "https://openalex.org/W3049166091"
+    ],
+    "fulltext_source": "arxiv",
+    "fulltext_url": "https://arxiv.org/pdf/2008.07469.pdf"
+  },
+  {
+    "ref_id": "ref-2",
+    "status": "CORRECT",
+    "matched_source": "openalex",
+    "matched_fields": {
+      "title": {
+        "match": "yes",
+        "extracted": "Adaptation of the phase distance correlation periodogram to account for measurement uncertainties",
+        "found": "Adaptation of the phase distance correlation periodogram to account for measurement uncertainties"
+      },
+      "authors": {
+        "match": "yes",
+        "extracted": [
+          [
+            "A.",
+            "Binnenfeld",
+            "person"
+          ],
+          [
+            "S.",
+            "Shahaf",
+            "person"
+          ],
+          [
+            "S.",
+            "Zucker",
+            "person"
+          ]
+        ],
+        "found": [
+          "A. Binnenfeld",
+          "S. Shahaf",
+          "S. Zucker"
+        ]
+      },
+      "year": {
+        "match": "yes",
+        "extracted": "2024",
+        "found": "2024"
+      },
+      "journal": {
+        "match": "yes",
+        "extracted": "Astronomy & Astrophysics",
+        "found": "Astronomy and Astrophysics"
+      },
+      "pages": {
+        "match": "yes",
+        "extracted": "A192",
+        "found": "A192"
+      },
+      "doi": {
+        "match": "yes",
+        "extracted": "10.1051/0004-6361/202347764",
+        "found": "10.1051/0004-6361/202347764"
+      }
+    },
+    "discrepancies": [],
+    "openalex_id": "W4393968547",
+    "crossref_doi": "10.1051/0004-6361/202347764",
+    "arxiv_id": null,
+    "source_urls": [
+      "https://openalex.org/W4393968547"
+    ],
+    "fulltext_source": "arxiv",
+    "fulltext_url": "https://arxiv.org/pdf/2404.02506.pdf"
+  },
+  {
+    "ref_id": "ref-3",
+    "status": "CORRECT",
+    "matched_source": "openalex",
+    "matched_fields": {
+      "title": {
+        "match": "yes",
+        "extracted": "The population of hot subdwarf stars studied with Gaia — IV. Catalogues of hot subluminous stars based on Gaia EDR3",
+        "found": "The population of hot subdwarf stars studied with Gaia: IV. Catalogues of hot subluminous stars based on Gaia EDR3"
+      },
+      "authors": {
+        "match": "yes",
+        "extracted": [
+          [
+            "R.",
+            "Culpan",
+            "person"
+          ],
+          [
+            "S.",
+            "Geier",
+            "person"
+          ],
+          [
+            "N.",
+            "Reindl",
+            "person"
+          ],
+          [
+            "I.",
+            "Pelisoli",
+            "person"
+          ],
+          [
+            "N.",
+            "Gentile Fusillo",
+            "person"
+          ],
+          [
+            "A.",
+            "Vorontseva",
+            "person"
+          ]
+        ],
+        "found": [
+          "R. Culpan",
+          "Sven Geier",
+          "Nicole Reindl",
+          "Ingrid Pelisoli",
+          "N. P. Gentile Fusillo",
+          "A. Vorontseva"
+        ]
+      },
+      "year": {
+        "match": "yes",
+        "extracted": "2022",
+        "found": "2022"
+      },
+      "journal": {
+        "match": "yes",
+        "extracted": "Astronomy & Astrophysics",
+        "found": "Astronomy and Astrophysics"
+      },
+      "pages": {
+        "match": "yes",
+        "extracted": "A40",
+        "found": "A40"
+      },
+      "doi": {
+        "match": "yes",
+        "extracted": "10.1051/0004-6361/202243337",
+        "found": "10.1051/0004-6361/202243337"
+      }
+    },
+    "discrepancies": [],
+    "openalex_id": "W4220717301",
+    "crossref_doi": "10.1051/0004-6361/202243337",
+    "arxiv_id": null,
+    "source_urls": [
+      "https://openalex.org/W4220717301"
+    ],
+    "fulltext_source": "arxiv",
+    "fulltext_url": "https://arxiv.org/pdf/2203.07938.pdf"
+  },
+  {
+    "ref_id": "ref-4",
+    "status": "CORRECT",
+    "matched_source": "openalex",
+    "matched_fields": {
+      "title": {
+        "match": "yes",
+        "extracted": "A population of neutron star candidates in wide orbits from Gaia astrometry",
+        "found": "A population of neutron star candidates in wide orbits from Gaia astrometry"
+      },
+      "authors": {
+        "match": "yes",
+        "extracted": [
+          [
+            "K.",
+            "El-Badry",
+            "person"
+          ],
+          [
+            "H.-W.",
+            "Rix",
+            "person"
+          ],
+          [
+            "D. W.",
+            "Latham",
+            "person"
+          ],
+          [
+            "",
+            "",
+            "et al."
+          ]
+        ],
+        "found": [
+          "Kareem El-Badry",
+          "Hans‐Walter Rix",
+          "David W. Latham",
+          "S. Shahaf",
+          "T. Mazeh",
+          "Allyson Bieryla",
+          "Lars A. Buchhave",
+          "R. Andrae",
+          "Natsuko Yamaguchi",
+          "Howard T. Isaacson",
+          "Andrew W. Howard",
+          "Alessandro Savino",
+          "Ilya Vyacheslavovich Ilyin"
+        ]
+      },
+      "year": {
+        "match": "yes",
+        "extracted": "2024",
+        "found": "2024"
+      },
+      "journal": {
+        "match": "yes",
+        "extracted": "The Open Journal of Astrophysics",
+        "found": "The Open Journal of Astrophysics"
+      },
+      "pages": {
+        "match": "n/a",
+        "extracted": "58",
+        "found": null
+      },
+      "doi": {
+        "match": "yes",
+        "extracted": "10.33232/001c.121261",
+        "found": "10.33232/001c.121261"
+      }
+    },
+    "discrepancies": [],
+    "openalex_id": "W4396601044",
+    "crossref_doi": "10.33232/001c.121261",
+    "arxiv_id": null,
+    "source_urls": [
+      "https://openalex.org/W4396601044"
+    ],
+    "fulltext_source": "arxiv",
+    "fulltext_url": "https://arxiv.org/pdf/2405.00089.pdf"
+  },
+  {
+    "ref_id": "ref-5",
+    "status": "CORRECT",
+    "matched_source": "openalex",
+    "matched_fields": {
+      "title": {
+        "match": "yes",
+        "extracted": "Gaia Data Release 4: Dormant black holes discovered in binaries",
+        "found": "Gaia Data Release 4: Dormant black holes discovered in binaries"
+      },
+      "authors": {
+        "match": "yes",
+        "extracted": [
+          [
+            "",
+            "Gaia Collaboration",
+            "organization"
+          ],
+          [
+            "T.",
+            "Mazeh",
+            "person"
+          ],
+          [
+            "P.",
+            "Panuzzo",
+            "person"
+          ],
+          [
+            "B.",
+            "Holl",
+            "person"
+          ],
+          [
+            "K.",
+            "El-Badry",
+            "person"
+          ],
+          [
+            "",
+            "",
+            "et al."
+          ]
+        ],
+        "found": [
+          "T. Mazeh",
+          "P. Panuzzo",
+          "B. Holl",
+          "Kareem El-Badry",
+          "C. Babusiaux",
+          "U. Bastian",
+          "A. Binnenfeld",
+          "L. Eyer",
+          "A. Jorissen",
+          "S. Shahaf",
+          "Hans‐Walter Rix",
+          "F. Arenou",
+          "Dolev Bashi",
+          "K. Dsilva",
+          "N. Leclerc",
+          "L. Mahy",
+          "A. Mora",
+          "O. Orenstein",
+          "G. M. Seabroke",
+          "Ł. Wyrzykowski",
+          "A. G. A. Brown",
+          "Antonella Vallenari",
+          "J. Sahlmann",
+          "Jos H. J. de Bruijne",
+          "T. Prusti",
+          "J. Bakker",
+          "A. Barbier",
+          "M. Biermann",
+          "O. L. Creevey",
+          "Christine Ducourant",
+          "Dafydd Wyn Evans",
+          "C. Jordi",
+          "S. A. Klioner",
+          "U. Lammers",
+          "L. Lindegren",
+          "X. Luri",
+          "F. Mignard",
+          "Sofia Randich",
+          "P. Sartoretti",
+          "R. Smiljanić",
+          "P. Tanga",
+          "D. Teyssier",
+          "N. A. Walton",
+          "C. Aerts",
+          "C. A. L. Bailer‐Jones",
+          "M. Cropper",
+          "R. Drimmel",
+          "A. Hutton",
+          "F. A. Jansen",
+          "David Katz",
+          "M. G. Lattanzi",
+          "C. Nicolas",
+          "Caroline Soubiran",
+          "Frédéric Thévenin",
+          "Floor van Leeuwen",
+          "R. Andrae",
+          "M. Audard",
+          "R. Blomme",
+          "J. Castañeda",
+          "F. De Angeli",
+          "C. Fabricius",
+          "M. Fouesneau",
+          "Y. Frémat",
+          "L. Galluccio",
+          "A. Guerrier",
+          "U. Heiter",
+          "E. Masana",
+          "R. Messineo",
+          "K. Nienartowicz",
+          "F. Pailler",
+          "W. Roux",
+          "R. Sordo",
+          "G. Gracia-Abril",
+          "J. Portell",
+          "M. Altmann",
+          "K. Benson",
+          "J. Berthier",
+          "P. W. Burgess",
+          "D. Busonero",
+          "G. Busso",
+          "H. Cánovas",
+          "J. M. Carrasco",
+          "B. Carry",
+          "A. Cellino",
+          "N. Cheek",
+          "G. Clementini",
+          "Y. Damerdji",
+          "M. Davidson",
+          "P. de Teodoro",
+          "L. Delchambre",
+          "Aldo Dell’Oro",
+          "E. Fraile",
+          "D. Garabato",
+          "Pedro García-Lario",
+          "N. Garralda Torres",
+          "P. Gavras",
+          "R. Haigron",
+          "N. C. Hambly",
+          "Diana L. Harrison",
+          "D. Hatzidimitriou"
+        ]
+      },
+      "year": {
+        "match": "yes",
+        "extracted": "2026",
+        "found": "2026"
+      },
+      "journal": {
+        "match": "yes",
+        "extracted": "Astronomy & Astrophysics",
+        "found": "Astronomy and Astrophysics"
+      },
+      "pages": {
+        "match": "n/a",
+        "extracted": null,
+        "found": null
+      },
+      "doi": {
+        "match": "yes",
+        "extracted": "10.1051/0004-6361/202662927",
+        "found": "10.1051/0004-6361/202662927"
+      }
+    },
+    "discrepancies": [],
+    "openalex_id": "W7241973465",
+    "crossref_doi": "10.1051/0004-6361/202662927",
+    "arxiv_id": null,
+    "source_urls": [
+      "https://openalex.org/W7241973465"
+    ],
+    "fulltext_source": "arxiv",
+    "fulltext_url": "https://arxiv.org/pdf/2612.04279.pdf"
+  },
+  {
+    "ref_id": "ref-6",
+    "status": "CORRECT",
+    "matched_source": "openalex",
+    "matched_fields": {
+      "title": {
+        "match": "yes",
+        "extracted": "The first massive compact companion in a wide orbit around a hot subdwarf star",
+        "found": "The first massive compact companion in a wide orbit around a hot subdwarf star"
+      },
+      "authors": {
+        "match": "yes",
+        "extracted": [
+          [
+            "S.",
+            "Geier",
+            "person"
+          ],
+          [
+            "M.",
+            "Dorsch",
+            "person"
+          ],
+          [
+            "H.",
+            "Dawson",
+            "person"
+          ],
+          [
+            "I.",
+            "Pelisoli",
+            "person"
+          ],
+          [
+            "J.",
+            "Munday",
+            "person"
+          ],
+          [
+            "T. R.",
+            "Marsh",
+            "person"
+          ],
+          [
+            "V.",
+            "Schaffenroth",
+            "person"
+          ],
+          [
+            "U.",
+            "Heber",
+            "person"
+          ]
+        ],
+        "found": [
+          "Sven Geier",
+          "M. Dorsch",
+          "Harry Dawson",
+          "Ingrid Pelisoli",
+          "James Munday",
+          "Thomas R. Marsh",
+          "V. Schaffenroth",
+          "U. Heber"
+        ]
+      },
+      "year": {
+        "match": "yes",
+        "extracted": "2023",
+        "found": "2023"
+      },
+      "journal": {
+        "match": "yes",
+        "extracted": "Astronomy & Astrophysics",
+        "found": "Astronomy and Astrophysics"
+      },
+      "pages": {
+        "match": "yes",
+        "extracted": "A11",
+        "found": "A11"
+      },
+      "doi": {
+        "match": "yes",
+        "extracted": "10.1051/0004-6361/202346407",
+        "found": "10.1051/0004-6361/202346407"
+      }
+    },
+    "discrepancies": [],
+    "openalex_id": "W4384662699",
+    "crossref_doi": "10.1051/0004-6361/202346407",
+    "arxiv_id": null,
+    "source_urls": [
+      "https://openalex.org/W4384662699"
+    ],
+    "fulltext_source": "openalex",
+    "fulltext_url": null
+  },
+  {
+    "ref_id": "ref-7",
+    "status": "CORRECT",
+    "matched_source": "openalex",
+    "matched_fields": {
+      "title": {
+        "match": "yes",
+        "extracted": "A catalogue of white dwarfs in Gaia EDR3",
+        "found": "A catalogue of white dwarfs in Gaia EDR3"
+      },
+      "authors": {
+        "match": "yes",
+        "extracted": [
+          [
+            "N. P.",
+            "Gentile Fusillo",
+            "person"
+          ],
+          [
+            "P.-E.",
+            "Tremblay",
+            "person"
+          ],
+          [
+            "E.",
+            "Cukanovaite",
+            "person"
+          ],
+          [
+            "",
+            "",
+            "et al."
+          ]
+        ],
+        "found": [
+          "N. P. Gentile Fusillo",
+          "Pier-Emmanuel Tremblay",
+          "Elena Cukanovaite",
+          "A. Vorontseva",
+          "Rosine Lallement",
+          "Mark Hollands",
+          "Boris T. Gänsicke",
+          "Kevin B. Burdge",
+          "J McCleery",
+          "Stefan Jordan"
+        ]
+      },
+      "year": {
+        "match": "yes",
+        "extracted": "2021",
+        "found": "2021"
+      },
+      "journal": {
+        "match": "yes",
+        "extracted": "Monthly Notices of the Royal Astronomical Society",
+        "found": "Monthly Notices of the Royal Astronomical Society"
+      },
+      "pages": {
+        "match": "yes",
+        "extracted": "3877-3896",
+        "found": "3877-3896"
+      },
+      "doi": {
+        "match": "yes",
+        "extracted": "10.1093/mnras/stab2672",
+        "found": "10.1093/mnras/stab2672"
+      }
+    },
+    "discrepancies": [],
+    "openalex_id": "W3166651772",
+    "crossref_doi": "10.1093/mnras/stab2672",
+    "arxiv_id": "2106.07669",
+    "source_urls": [
+      "https://openalex.org/W3166651772"
+    ],
+    "fulltext_source": "arxiv",
+    "fulltext_url": "https://arxiv.org/pdf/2106.07669.pdf"
+  },
+  {
+    "ref_id": "ref-8",
+    "status": "CORRECT",
+    "matched_source": "openalex",
+    "matched_fields": {
+      "title": {
+        "match": "yes",
+        "extracted": "Gaia Early Data Release 3: Parallax bias versus magnitude, colour, and position",
+        "found": "Gaia Early Data Release 3: Parallax bias versus magnitude, colour, and position"
+      },
+      "authors": {
+        "match": "yes",
+        "extracted": [
+          [
+            "L.",
+            "Lindegren",
+            "person"
+          ],
+          [
+            "U.",
+            "Bastian",
+            "person"
+          ],
+          [
+            "M.",
+            "Biermann",
+            "person"
+          ],
+          [
+            "",
+            "",
+            "et al."
+          ]
+        ],
+        "found": [
+          "L. Lindegren",
+          "U. Bastian",
+          "M. Biermann",
+          "A. Bombrun",
+          "A. de Torres",
+          "E. Gerlach",
+          "R. Geyer",
+          "Jesús Hernández",
+          "T. Hilger",
+          "D. Hobbs",
+          "S. A. Klioner",
+          "Uwe Lammers",
+          "P. J. McMillan",
+          "M. Ramos-Lerate",
+          "Hagen Steidelmüller",
+          "C. A. Stephenson",
+          "Floor van Leeuwen"
+        ]
+      },
+      "year": {
+        "match": "yes",
+        "extracted": "2021",
+        "found": "2021"
+      },
+      "journal": {
+        "match": "yes",
+        "extracted": "Astronomy & Astrophysics",
+        "found": "Astronomy and Astrophysics"
+      },
+      "pages": {
+        "match": "yes",
+        "extracted": "A4",
+        "found": "A4"
+      },
+      "doi": {
+        "match": "yes",
+        "extracted": "10.1051/0004-6361/202039653",
+        "found": "10.1051/0004-6361/202039653"
+      }
+    },
+    "discrepancies": [],
+    "openalex_id": "W3114792974",
+    "crossref_doi": "10.1051/0004-6361/202039653",
+    "arxiv_id": "2012.01742",
+    "source_urls": [
+      "https://openalex.org/W3114792974"
+    ],
+    "fulltext_source": "arxiv",
+    "fulltext_url": "https://arxiv.org/pdf/2012.01742.pdf"
+  },
+  {
+    "ref_id": "ref-9",
+    "status": "CORRECT",
+    "matched_source": "openalex",
+    "matched_fields": {
+      "title": {
+        "match": "yes",
+        "extracted": "How to Constrain Your M Dwarf. II. The Mass–Luminosity–Metallicity Relation from 0.075 to 0.70 Solar Masses",
+        "found": "How to Constrain Your M Dwarf. II. The Mass–Luminosity–Metallicity Relation from 0.075 to 0.70 Solar Masses"
+      },
+      "authors": {
+        "match": "yes",
+        "extracted": [
+          [
+            "A. W.",
+            "Mann",
+            "person"
+          ],
+          [
+            "T.",
+            "Dupuy",
+            "person"
+          ],
+          [
+            "A. L.",
+            "Kraus",
+            "person"
+          ],
+          [
+            "",
+            "",
+            "et al."
+          ]
+        ],
+        "found": [
+          "Andrew W. Mann",
+          "Trent J. Dupuy",
+          "Adam L. Kraus",
+          "Eric J. Gaidos",
+          "Megan Ansdell",
+          "Michael Ireland",
+          "Aaron C. Rizzuto",
+          "Chao-Ling Hung",
+          "Jason Dittmann",
+          "Samuel M. Factor",
+          "Gregory A. Feiden",
+          "Raquel A. Martinez",
+          "Dary A. Ruiz-Rodriguez",
+          "Pa Chia Thao"
+        ]
+      },
+      "year": {
+        "match": "yes",
+        "extracted": "2019",
+        "found": "2019"
+      },
+      "journal": {
+        "match": "yes",
+        "extracted": "The Astrophysical Journal",
+        "found": "The Astrophysical Journal"
+      },
+      "pages": {
+        "match": "yes",
+        "extracted": "63",
+        "found": "63"
+      },
+      "doi": {
+        "match": "yes",
+        "extracted": "10.3847/1538-4357/aaf3bc",
+        "found": "10.3847/1538-4357/aaf3bc"
+      }
+    },
+    "discrepancies": [],
+    "openalex_id": "W2901699697",
+    "crossref_doi": "10.3847/1538-4357/aaf3bc",
+    "arxiv_id": null,
+    "source_urls": [
+      "https://openalex.org/W2901699697"
+    ],
+    "fulltext_source": "arxiv",
+    "fulltext_url": "https://arxiv.org/pdf/1811.06938.pdf"
+  },
+  {
+    "ref_id": "ref-10",
+    "status": "CORRECT",
+    "matched_source": "openalex",
+    "matched_fields": {
+      "title": {
+        "match": "yes",
+        "extracted": "Triage of the Gaia DR3 astrometric orbits – I. A sample of binaries with probable compact companions",
+        "found": "Triage of the Gaia DR3 astrometric orbits – I. A sample of binaries with probable compact companions"
+      },
+      "authors": {
+        "match": "yes",
+        "extracted": [
+          [
+            "S.",
+            "Shahaf",
+            "person"
+          ],
+          [
+            "D.",
+            "Bashi",
+            "person"
+          ],
+          [
+            "T.",
+            "Mazeh",
+            "person"
+          ],
+          [
+            "S.",
+            "Faigler",
+            "person"
+          ],
+          [
+            "F.",
+            "Arenou",
+            "person"
+          ],
+          [
+            "K.",
+            "El-Badry",
+            "person"
+          ],
+          [
+            "H.-W.",
+            "Rix",
+            "person"
+          ]
+        ],
+        "found": [
+          "S. Shahaf",
+          "Dolev Bashi",
+          "T. Mazeh",
+          "S. Faigler",
+          "F. Arenou",
+          "Kareem El-Badry",
+          "Hans‐Walter Rix"
+        ]
+      },
+      "year": {
+        "match": "yes",
+        "extracted": "2023",
+        "found": "2022"
+      },
+      "journal": {
+        "match": "yes",
+        "extracted": "Monthly Notices of the Royal Astronomical Society",
+        "found": "Monthly Notices of the Royal Astronomical Society"
+      },
+      "pages": {
+        "match": "yes",
+        "extracted": "2991-3003",
+        "found": "2991-3003"
+      },
+      "doi": {
+        "match": "yes",
+        "extracted": "10.1093/mnras/stac3290",
+        "found": "10.1093/mnras/stac3290"
+      }
+    },
+    "discrepancies": [],
+    "openalex_id": "W4308843384",
+    "crossref_doi": "10.1093/mnras/stac3290",
+    "arxiv_id": null,
+    "source_urls": [
+      "https://openalex.org/W4308843384"
+    ],
+    "fulltext_source": "openalex",
+    "fulltext_url": null
+  }
+]

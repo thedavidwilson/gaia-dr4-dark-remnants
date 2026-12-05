@@ -153,6 +153,8 @@ Astrometry measures the **total dark mass**. It cannot tell whether that mass is
 | [`docs/RESEARCH-PLAN.md`](docs/RESEARCH-PLAN.md) | Original multi-phase architectural blueprint and calibration strategy |
 | [`docs/gaia_dr4_schema_summary.json`](docs/gaia_dr4_schema_summary.json) | Live ESA *Gaia* DR4 TAP table/column inventory captured in Phase 0 |
 | [`AGENTS.md`](AGENTS.md) | Project rules, scientific integrity standards, and reproducibility guardrails |
+| [`docs/audits/prose_audit_report.md`](docs/audits/prose_audit_report.md) | Prose and citation audit log: every factual correction and wording change made to the manuscripts, with verification results |
+| [`docs/audits/citation_audit/`](docs/audits/citation_audit/) | Raw citation-checker outputs (`extraction.json`, `verification.json`, `fact_check.json`) for the final manuscript |
 
 ### Interactive Explorer, Machine-Readable Catalogs & Visual Evidence
 
