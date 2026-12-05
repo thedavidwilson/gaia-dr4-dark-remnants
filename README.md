@@ -10,7 +10,7 @@ Hunting dormant neutron stars (`1.35–2.5 M☉`) and lower-mass-gap black holes
 ## Laptop Hardware Target
 - **CPU:** 22 logical threads (`x86_64` Windows) — vectorized CPU `JAX` execution
 - **RAM:** 68 GB physical memory
-- **Storage:** `< 2 GB` local Apache Parquet cache in `data/` (git-ignored; reproducible from scripts)
+- **Storage:** `3.8 MB` offline-ready Apache Parquet cache in `data/` (included in repo for instant offline reproduction & `pytest` execution)
 - **Python Manager:** `uv` (`Python 3.12`)
 
 ## Reproducing Phase 0
