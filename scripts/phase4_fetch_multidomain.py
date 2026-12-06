@@ -13,6 +13,7 @@ Never prints GOOGLE_CLOUD_PROJECT or any credential values.
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import argparse
 import io
 import json
 import os
@@ -450,6 +451,10 @@ def fetch_external_multidomain_for_star(row: dict[str, object]) -> tuple[dict[st
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Fetch Phase 4 multi-domain time-series & archival counterparts.")
+    parser.add_argument("--missing-only", action="store_true", help="Fetch only targets missing from cached phase4_multidomain_summary.parquet and append.")
+    args = parser.parse_args()
+
     t0 = time.perf_counter()
     load_dotenv(ROOT / ".env")
     proj = os.environ["GOOGLE_CLOUD_PROJECT"].strip()
@@ -460,90 +465,79 @@ def main() -> None:
     cal = pd.read_parquet(DATA_DIR / "phase0_calibration_suite.parquet")
     phot = pd.read_parquet(DATA_DIR / "phase3_sed_photometry.parquet")
 
-    # Unique target pool (51 Phase 3 novel survivors + 3 solid BHs + 6 Calibration benchmarks = 60 stars)
+    # Unique target pool (Phase 3 novel survivors + solid BHs + Calibration benchmarks)
     target_sids = sorted(
         set(p3_surv["source_id"].astype("int64"))
         | set(p3_solid["source_id"].astype("int64"))
         | set(cal["source_id"].astype("int64"))
     )
+    summary_cache_path = DATA_DIR / "phase4_multidomain_summary.parquet"
+    lc_cache_path = DATA_DIR / "phase4_lightcurve_epochs.parquet"
+    existing_md = pd.read_parquet(summary_cache_path) if (args.missing_only and summary_cache_path.exists()) else None
+    existing_lc = pd.read_parquet(lc_cache_path) if (args.missing_only and lc_cache_path.exists()) else None
+    if existing_md is not None:
+        existing_sids = set(existing_md["source_id"].astype("int64"))
+        target_sids = [s for s in target_sids if s not in existing_sids]
+        if not target_sids:
+            print(f"All targets already present in {summary_cache_path.name} ({len(existing_md)} rows).")
+            return
+        print(f"Incremental mode: fetching {len(target_sids)} missing Phase 4 targets (keeping {len(existing_md)} cached rows)...", flush=True)
+
     targets_df = phot[phot["source_id"].isin(target_sids)][["source_id", "ref_epoch", "ra", "dec", "pmra", "pmdec"]].copy().reset_index(drop=True)
     sid_csv = ",".join(str(int(s)) for s in target_sids)
     print(f"1. Querying ESA Gaia DR4 TAP variability & RVS summary tables for {len(targets_df)} targets...", flush=True)
 
-    flags_df = run_adql(
+    gaia_joined_df = run_adql(
         f"""
-        SELECT source_id, has_epoch_photometry, has_epoch_rv, has_rvs,
-               phot_variable_flag AS asf_phot_variable_flag,
-               phot_variable_score AS asf_phot_variable_score,
-               phot_variable_best_class AS asf_phot_variable_best_class
-        FROM gaiadr4.all_source_flags
-        WHERE source_id IN ({sid_csv})
-        """
+        SELECT asf.source_id, asf.has_epoch_photometry, asf.has_epoch_rv, asf.has_rvs,
+               asf.phot_variable_flag AS asf_phot_variable_flag,
+               asf.phot_variable_score AS asf_phot_variable_score,
+               asf.phot_variable_best_class AS asf_phot_variable_best_class,
+               vs.num_selected_g_fov, vs.min_mag_g_fov, vs.max_mag_g_fov, vs.median_mag_g_fov,
+               vs.range_mag_g_fov, vs.trimmed_range_mag_g_fov, vs.std_dev_mag_g_fov,
+               vs.skewness_mag_g_fov, vs.kurtosis_mag_g_fov, vs.iqr_mag_g_fov,
+               vs.std_dev_over_rms_err_mag_g_fov, vs.outlier_median_g_fov,
+               veb.frequency AS veb_frequency,
+               veb.derived_primary_ecl_depth, veb.derived_secondary_ecl_depth,
+               veb.geom_model_cosine_half_period_amplitude,
+               vcc.period AS vcc_period, vcc.mod_min_mass_ratio, vcc.mod_min_mass_ratio_three_sigma,
+               vfl.source_id AS vfl_source_id,
+               vrv.num_selected_rv, vrv.min_rv, vrv.max_rv, vrv.median_rv,
+               vrv.range_rv, vrv.trimmed_range_rv, vrv.std_dev_rv, vrv.std_dev_over_rms_err_rv,
+               asr.radial_velocity_single, asr.radial_velocity_single_error,
+               asr.rv_nb_transits AS asr_rv_nb_transits, asr.rv_chisq_pvalue,
+               asr.rv_renormalised_gof, asr.rv_template_vsini
+        FROM gaiadr4.all_source_flags AS asf
+        LEFT OUTER JOIN gaiadr4.vari_summary AS vs ON asf.source_id = vs.source_id
+        LEFT OUTER JOIN gaiadr4.vari_eclipsing_binary AS veb ON asf.source_id = veb.source_id
+        LEFT OUTER JOIN gaiadr4.vari_compact_companion AS vcc ON asf.source_id = vcc.source_id
+        LEFT OUTER JOIN gaiadr4.vari_flaring_star AS vfl ON asf.source_id = vfl.source_id
+        LEFT OUTER JOIN gaiadr4.vari_rad_vel_statistics AS vrv ON asf.source_id = vrv.source_id
+        LEFT OUTER JOIN gaiadr4.all_source_rvs AS asr ON asf.source_id = asr.source_id
+        WHERE asf.source_id IN ({sid_csv})
+        """,
+        timeout=60,
     )
+    gaia_joined_df["in_vari_flaring_star"] = gaia_joined_df.pop("vfl_source_id").notna()
+    flags_df = gaia_joined_df
+    vs_df = pd.DataFrame()
+    veb_df = pd.DataFrame()
+    vcc_df = pd.DataFrame()
+    vfl_df = pd.DataFrame()
+    vrv_df = pd.DataFrame()
+    asr_df = pd.DataFrame()
+    print(f"   Gaia DR4 joined variability/RVS query returned {len(gaia_joined_df)} rows.", flush=True)
 
-    vs_df = run_adql(
-        f"""
-        SELECT source_id, num_selected_g_fov, min_mag_g_fov, max_mag_g_fov, median_mag_g_fov,
-               range_mag_g_fov, trimmed_range_mag_g_fov, std_dev_mag_g_fov,
-               skewness_mag_g_fov, kurtosis_mag_g_fov, iqr_mag_g_fov,
-               std_dev_over_rms_err_mag_g_fov, outlier_median_g_fov
-        FROM gaiadr4.vari_summary
-        WHERE source_id IN ({sid_csv})
-        """
-    )
-
-    veb_df = run_adql(
-        f"""
-        SELECT source_id, frequency AS veb_frequency,
-               derived_primary_ecl_depth, derived_secondary_ecl_depth,
-               geom_model_cosine_half_period_amplitude
-        FROM gaiadr4.vari_eclipsing_binary
-        WHERE source_id IN ({sid_csv})
-        """
-    )
-
-    vcc_df = run_adql(
-        f"""
-        SELECT source_id, period AS vcc_period, mod_min_mass_ratio, mod_min_mass_ratio_three_sigma
-        FROM gaiadr4.vari_compact_companion
-        WHERE source_id IN ({sid_csv})
-        """
-    )
-
-    vfl_df = run_adql(f"SELECT source_id FROM gaiadr4.vari_flaring_star WHERE source_id IN ({sid_csv})")
-    if not vfl_df.empty:
-        vfl_df["in_vari_flaring_star"] = True
-    else:
-        vfl_df = pd.DataFrame({"source_id": pd.Series(dtype="int64"), "in_vari_flaring_star": pd.Series(dtype=bool)})
-
-    vrv_df = run_adql(
-        f"""
-        SELECT source_id, num_selected_rv, min_rv, max_rv, median_rv,
-               range_rv, trimmed_range_rv, std_dev_rv, std_dev_over_rms_err_rv
-        FROM gaiadr4.vari_rad_vel_statistics
-        WHERE source_id IN ({sid_csv})
-        """
-    )
-
-    asr_df = run_adql(
-        f"""
-        SELECT source_id, radial_velocity_single, radial_velocity_single_error,
-               rv_nb_transits AS asr_rv_nb_transits, rv_chisq_pvalue, rv_renormalised_gof,
-               rv_template_vsini
-        FROM gaiadr4.all_source_rvs
-        WHERE source_id IN ({sid_csv})
-        """
-    )
-
-    # 2. Fetch DataLink EPOCH_PARAMETERS_RVS_SINGLE for all stars with has_rvs > 0 (reuse cache if present)
+    # 2. Fetch DataLink EPOCH_PARAMETERS_RVS_SINGLE for stars with has_rvs > 0 (append in incremental mode)
     rvs_cache_path = DATA_DIR / "phase4_rvs_epochs.parquet"
-    if rvs_cache_path.exists():
+    if rvs_cache_path.exists() and existing_md is None:
         rvs_epochs_df = pd.read_parquet(rvs_cache_path)
         print(f"2. Reusing cached {len(rvs_epochs_df)} single-epoch RVS measurements across {rvs_epochs_df['source_id'].nunique()} stars.", flush=True)
     else:
+        existing_rvs = pd.read_parquet(rvs_cache_path) if rvs_cache_path.exists() else pd.DataFrame()
         rvs_targets = flags_df[(flags_df["has_epoch_rv"] == True) & (flags_df["has_rvs"].fillna(0).astype(int) > 0)]["source_id"].astype("int64").tolist()
         print(f"2. Downloading DataLink EPOCH_PARAMETERS_RVS_SINGLE for {len(rvs_targets)} stars with RVS transits...", flush=True)
-        rvs_frames: list[pd.DataFrame] = []
+        rvs_frames: list[pd.DataFrame] = [existing_rvs] if not existing_rvs.empty else []
         with ThreadPoolExecutor(max_workers=3) as pool:
             futs = {pool.submit(fetch_rvs_epochs_for_star, int(sid)): int(sid) for sid in rvs_targets}
             for fut in as_completed(futs):
@@ -580,13 +574,13 @@ def main() -> None:
 
     # Combine Rubin + ZTF external light curves
     ext_lc_df = pd.DataFrame(ext_lcs)
-    all_lc_parts = [d for d in (rubin_lc_df, ext_lc_df) if not d.empty]
+    all_lc_parts = [d for d in (existing_lc, rubin_lc_df, ext_lc_df) if d is not None and not d.empty]
     all_lc_df = (
         pd.concat(all_lc_parts, ignore_index=True)
         if all_lc_parts
         else pd.DataFrame(columns=["source_id", "survey", "band", "mjd", "mag", "mag_err"])
     )
-    save_parquet(all_lc_df, DATA_DIR / "phase4_lightcurve_epochs.parquet")
+    save_parquet(all_lc_df, lc_cache_path)
 
     # Add Rubin forced-photometry counts per star to summary
     rubin_counts = (
@@ -607,8 +601,10 @@ def main() -> None:
         md_df["rubin_pitt_n_epochs"] = 0
     else:
         md_df["rubin_pitt_n_epochs"] = md_df["rubin_pitt_n_epochs"].fillna(0).astype(int)
+    if existing_md is not None:
+        md_df = pd.concat([existing_md, md_df], ignore_index=True).drop_duplicates(subset=["source_id"], keep="first")
     md_df = md_df.sort_values("source_id").reset_index(drop=True)
-    save_parquet(md_df, DATA_DIR / "phase4_multidomain_summary.parquet")
+    save_parquet(md_df, summary_cache_path)
 
     elapsed = time.perf_counter() - t0
     print(f"\n5. Saved Phase 4 multi-domain summary ({len(md_df)} stars) in {elapsed:.1f}s!", flush=True)

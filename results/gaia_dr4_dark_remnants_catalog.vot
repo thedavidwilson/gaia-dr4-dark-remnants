@@ -24,6 +24,18 @@
      Novelty status vs. Gaia DR3 NSS and Gaia DR4 BHOI tables
     </DESCRIPTION>
    </FIELD>
+   <FIELD ID="catalog_origin" arraysize="18" datatype="unicodeChar" name="catalog_origin" ucd="meta.dataset">
+    <DESCRIPTION>
+     Gaia DR4 source table (nss_two_body_orbit vs.
+     nss_two_body_orbit_supp)
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="solution_type" arraysize="18" datatype="unicodeChar" name="solution_type" ucd="meta.code.class">
+    <DESCRIPTION>
+     Gaia DR4 NSS orbital solution type (Orbital or
+     OrbitalAlternative)
+    </DESCRIPTION>
+   </FIELD>
    <FIELD ID="cohort" arraysize="7" datatype="unicodeChar" name="cohort" ucd="src.class">
     <DESCRIPTION>
      Faint luminous host cohort (M_dwarf, WD, sdB)
@@ -56,12 +68,14 @@
    </FIELD>
    <FIELD ID="parallax_corr_mas" datatype="double" name="parallax_corr_mas" ucd="pos.parallax.trig" unit="mas">
     <DESCRIPTION>
-     Zero-point-corrected astrometric binary parallax
+     Zero-point-corrected astrometric binary parallax (DR4
+     tentative_parallax_bias subtracted)
     </DESCRIPTION>
    </FIELD>
    <FIELD ID="parallax_err_mas" datatype="double" name="parallax_err_mas" ucd="stat.error;pos.parallax.trig" unit="mas">
     <DESCRIPTION>
-     Total parallax uncertainty including 0.015 mas zero-point floor
+     Total parallax uncertainty including 0.007 mas (7 uas) DR4
+     systematic floor in quadrature
     </DESCRIPTION>
    </FIELD>
    <FIELD ID="distance_pc" datatype="double" name="distance_pc" ucd="pos.distance" unit="pc">
@@ -151,7 +165,8 @@
    </FIELD>
    <FIELD ID="pdc_pvalue" datatype="double" name="pdc_pvalue" ucd="stat.fit.goodness">
     <DESCRIPTION>
-     Phase-Distance Correlation scan-angle permutation p-value
+     Circular phase vs. scan-angle (2*psi) window-function PDC
+     permutation p-value
     </DESCRIPTION>
    </FIELD>
    <FIELD ID="m1_sed_msun" datatype="double" name="m1_sed_msun" ucd="phys.mass" unit="solMass">
@@ -200,21 +215,32 @@
      Posterior probability P(M2 &gt;= 2.50 Msun) in BH mass-gap regime
     </DESCRIPTION>
    </FIELD>
+   <FIELD ID="m2_edsd_med_msun" datatype="double" name="m2_edsd_med_msun" ucd="phys.mass" unit="solMass">
+    <DESCRIPTION>
+     EDSD Galactic-disk distance-prior sensitivity median M2
+    </DESCRIPTION>
+   </FIELD>
    <FIELD ID="n_sed_bands" datatype="int" name="n_sed_bands" ucd="meta.number">
     <DESCRIPTION>
      Number of detected UV-optical-IR SED bands (out of 15)
     </DESCRIPTION>
    </FIELD>
+   <FIELD ID="delta_mag_twin_max" datatype="double" name="delta_mag_twin_max" ucd="phot.mag;arith.diff" unit="mag">
+    <DESCRIPTION>
+     Maximum magnitude deficit 2.5 log10(F_twin / F_obs) ruling out
+     twin-MS companion
+    </DESCRIPTION>
+   </FIELD>
    <FIELD ID="twin_ms_excess_sigma" datatype="double" name="twin_ms_excess_sigma" ucd="stat.snr">
     <DESCRIPTION>
-     Rejection significance against a luminous twin-MS (M2/2 + M2/2)
-     model
+     Model-variance-bounded rejection significance against a luminous
+     twin-MS (M2/2 + M2/2) model
     </DESCRIPTION>
    </FIELD>
    <FIELD ID="ir_excess_sigma" datatype="double" name="ir_excess_sigma" ucd="stat.snr">
     <DESCRIPTION>
      Maximum infrared excess significance above single-host
-     photosphere
+     photosphere (NaN if no IR bands)
     </DESCRIPTION>
    </FIELD>
    <FIELD ID="k1_pred_kms" datatype="double" name="k1_pred_kms" ucd="spect.dopplerVeloc" unit="km.s**-1">
@@ -228,9 +254,20 @@
      Maximum edge-on (sin i = 1) host RV semi-amplitude K1_max
     </DESCRIPTION>
    </FIELD>
-   <FIELD ID="romer_delay_sec" datatype="double" name="romer_delay_sec" ucd="time.interval" unit="s">
+   <FIELD ID="romer_pulsar_proj_sec" datatype="double" name="romer_pulsar_proj_sec" ucd="time.interval" unit="s">
     <DESCRIPTION>
-     Predicted edge-on Rømer light-travel-time semi-amplitude
+     Projected dark-companion (pulsar) Rømer delay a2 * sin(i) / c
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="romer_pulsar_edgeon_sec" datatype="double" name="romer_pulsar_edgeon_sec" ucd="time.interval;stat.max" unit="s">
+    <DESCRIPTION>
+     Edge-on dark-companion (pulsar) Rømer delay a2 / c
+    </DESCRIPTION>
+   </FIELD>
+   <FIELD ID="romer_host_proj_sec" datatype="double" name="romer_host_proj_sec" ucd="time.interval" unit="s">
+    <DESCRIPTION>
+     Projected luminous-host Rømer delay a1 * sin(i) / c (for
+     pulsating WD/sdB timing)
     </DESCRIPTION>
    </FIELD>
    <FIELD ID="rel_sep_mas" datatype="double" name="rel_sep_mas" ucd="pos.angDistance" unit="mas">
@@ -265,6 +302,8 @@
       <TD>3529448096281322368</TD>
       <TD>Gold</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>mass_gap_bh_regime</TD>
       <TD>191.931446</TD>
@@ -272,7 +311,7 @@
       <TD>12:47:43.55</TD>
       <TD>-12:07:29.7</TD>
       <TD>1.2209</TD>
-      <TD>0.124</TD>
+      <TD>0.1242</TD>
       <TD>819.07</TD>
       <TD>18.114</TD>
       <TD>1.843</TD>
@@ -288,27 +327,31 @@
       <TD>0.887</TD>
       <TD>66</TD>
       <TD>1</TD>
-      <TD>677.59</TD>
-      <TD>2.24</TD>
+      <TD>677.521</TD>
+      <TD>2.2968</TD>
       <TD>0.01</TD>
       <TD>0.549</TD>
       <TD>0.042</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>1.8748</TD>
+      <TD>1.8741</TD>
       <TD>2.71</TD>
-      <TD>2.08</TD>
-      <TD>3.618</TD>
-      <TD>0.9972</TD>
-      <TD>0.6176</TD>
+      <TD>2.126</TD>
+      <TD>3.523</TD>
+      <TD>0.9986</TD>
+      <TD>0.6284</TD>
+      <TD>2.822</TD>
       <TD>12</TD>
-      <TD>1382</TD>
-      <TD>0</TD>
+      <TD>5.48</TD>
+      <TD>6.77</TD>
+      <TD>-0.27</TD>
       <TD>23.77</TD>
       <TD>32.36</TD>
-      <TD>928.9</TD>
+      <TD>138.4</TD>
+      <TD>188.3</TD>
+      <TD>682.5</TD>
       <TD>2.73</TD>
-      <TD>2.914</TD>
-      <TD>0.929</TD>
+      <TD>2.94</TD>
+      <TD>0.948</TD>
       <TD/>
       <TD>VLT/X-shooter or Gemini-S/GHOST</TD>
      </TR>
@@ -317,6 +360,8 @@
       <TD>5476577876477650944</TD>
       <TD>Gold</TD>
       <TD>GaiaDR4_BHOI_Level2(Gaia-BHOI-099)</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>mass_gap_bh_regime</TD>
       <TD>94.4832767</TD>
@@ -324,7 +369,7 @@
       <TD>06:17:55.99</TD>
       <TD>-64:52:24.9</TD>
       <TD>4.7584</TD>
-      <TD>0.1434</TD>
+      <TD>0.1436</TD>
       <TD>210.16</TD>
       <TD>19.082</TD>
       <TD>3.061</TD>
@@ -339,28 +384,32 @@
       <TD>9.57</TD>
       <TD>1.016</TD>
       <TD>68</TD>
-      <TD>0.92</TD>
-      <TD>101.428</TD>
-      <TD>2.6433</TD>
+      <TD>0.916</TD>
+      <TD>101.379</TD>
+      <TD>2.6842</TD>
       <TD>0.2359</TD>
       <TD>0.179</TD>
       <TD>0.025</TD>
       <TD>Mann+2019_WISE_MW1_proxy</TD>
-      <TD>2.3574</TD>
-      <TD>2.684</TD>
-      <TD>1.989</TD>
-      <TD>3.56</TD>
-      <TD>0.9838</TD>
-      <TD>0.5951</TD>
+      <TD>2.3516</TD>
+      <TD>2.677</TD>
+      <TD>1.959</TD>
+      <TD>3.604</TD>
+      <TD>0.98</TD>
+      <TD>0.589</TD>
+      <TD>2.711</TD>
       <TD>8</TD>
-      <TD>42895.3</TD>
-      <TD>0</TD>
-      <TD>36.07</TD>
-      <TD>63.39</TD>
-      <TD>282.2</TD>
+      <TD>9.43</TD>
+      <TD>6.7</TD>
+      <TD>-1.97</TD>
+      <TD>36.03</TD>
+      <TD>63.32</TD>
+      <TD>10.8</TD>
+      <TD>18.9</TD>
+      <TD>160.4</TD>
       <TD>2.87</TD>
-      <TD>2.922</TD>
-      <TD>0.932</TD>
+      <TD>2.871</TD>
+      <TD>0.889</TD>
       <TD/>
       <TD>VLT/X-shooter or Gemini-S/GHOST</TD>
      </TR>
@@ -369,6 +418,8 @@
       <TD>900892175138865280</TD>
       <TD>Gold</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>neutron_star_regime</TD>
       <TD>124.4437066</TD>
@@ -376,7 +427,7 @@
       <TD>08:17:46.49</TD>
       <TD>+31:12:32.4</TD>
       <TD>1.1303</TD>
-      <TD>0.1363</TD>
+      <TD>0.1364</TD>
       <TD>884.72</TD>
       <TD>18.207</TD>
       <TD>1.843</TD>
@@ -391,28 +442,32 @@
       <TD>9.28</TD>
       <TD>0.877</TD>
       <TD>53</TD>
-      <TD>0.96</TD>
-      <TD>1209.036</TD>
-      <TD>2.9058</TD>
+      <TD>0.974</TD>
+      <TD>1219.621</TD>
+      <TD>2.9947</TD>
       <TD>0.3688</TD>
       <TD>0.538</TD>
       <TD>0.048</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>1.6651</TD>
-      <TD>2.471</TD>
-      <TD>1.764</TD>
-      <TD>3.619</TD>
-      <TD>0.9575</TD>
-      <TD>0.4871</TD>
+      <TD>1.6813</TD>
+      <TD>2.484</TD>
+      <TD>1.685</TD>
+      <TD>3.78</TD>
+      <TD>0.9372</TD>
+      <TD>0.4938</TD>
+      <TD>2.759</TD>
       <TD>12</TD>
-      <TD>548.7</TD>
-      <TD>0</TD>
-      <TD>33.99</TD>
-      <TD>37.57</TD>
-      <TD>1322.5</TD>
+      <TD>4.09</TD>
+      <TD>6.91</TD>
+      <TD>-0.98</TD>
+      <TD>34.07</TD>
+      <TD>37.66</TD>
+      <TD>259.9</TD>
+      <TD>287.3</TD>
+      <TD>1199.3</TD>
       <TD>3.65</TD>
-      <TD>2.902</TD>
-      <TD>0.918</TD>
+      <TD>2.913</TD>
+      <TD>0.929</TD>
       <TD/>
       <TD>Keck/DEIMOS or Gemini/MAROON-X</TD>
      </TR>
@@ -421,6 +476,8 @@
       <TD>2820326936759269760</TD>
       <TD>Gold</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>neutron_star_regime</TD>
       <TD>355.2624743</TD>
@@ -428,7 +485,7 @@
       <TD>23:41:02.99</TD>
       <TD>+17:29:20.4</TD>
       <TD>2.1873</TD>
-      <TD>0.1615</TD>
+      <TD>0.1616</TD>
       <TD>457.19</TD>
       <TD>18.763</TD>
       <TD>2.255</TD>
@@ -444,27 +501,31 @@
       <TD>0.995</TD>
       <TD>56</TD>
       <TD>1</TD>
-      <TD>1056.114</TD>
-      <TD>5.0195</TD>
+      <TD>1050.239</TD>
+      <TD>4.989</TD>
       <TD>0.0233</TD>
       <TD>0.327</TD>
       <TD>0.038</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>1.4801</TD>
-      <TD>2.002</TD>
-      <TD>1.615</TD>
-      <TD>2.518</TD>
-      <TD>0.9597</TD>
-      <TD>0.1666</TD>
+      <TD>1.4836</TD>
+      <TD>2.007</TD>
+      <TD>1.563</TD>
+      <TD>2.607</TD>
+      <TD>0.9338</TD>
+      <TD>0.2005</TD>
+      <TD>2.104</TD>
       <TD>12</TD>
-      <TD>2156.8</TD>
-      <TD>0</TD>
-      <TD>15.33</TD>
-      <TD>27.6</TD>
-      <TD>1147.8</TD>
+      <TD>5.68</TD>
+      <TD>6.85</TD>
+      <TD>-2.25</TD>
+      <TD>15.34</TD>
+      <TD>27.63</TD>
+      <TD>104</TD>
+      <TD>187.3</TD>
+      <TD>638.1</TD>
       <TD>5.86</TD>
-      <TD>2.918</TD>
-      <TD>0.931</TD>
+      <TD>2.964</TD>
+      <TD>0.97</TD>
       <TD/>
       <TD>Keck/DEIMOS or Gemini/MAROON-X</TD>
      </TR>
@@ -473,6 +534,8 @@
       <TD>3953192181044704896</TD>
       <TD>Gold</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>neutron_star_regime</TD>
       <TD>185.0332311</TD>
@@ -480,7 +543,7 @@
       <TD>12:20:07.98</TD>
       <TD>+21:47:44.3</TD>
       <TD>1.1537</TD>
-      <TD>0.1345</TD>
+      <TD>0.1347</TD>
       <TD>866.79</TD>
       <TD>18.409</TD>
       <TD>1.904</TD>
@@ -496,35 +559,99 @@
       <TD>0.986</TD>
       <TD>52</TD>
       <TD>1</TD>
-      <TD>1254.446</TD>
-      <TD>2.8337</TD>
+      <TD>1246.166</TD>
+      <TD>2.8354</TD>
       <TD>0.299</TD>
       <TD>0.504</TD>
       <TD>0.049</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>1.2713</TD>
-      <TD>1.997</TD>
-      <TD>1.54</TD>
-      <TD>2.681</TD>
-      <TD>0.9279</TD>
-      <TD>0.2207</TD>
+      <TD>1.2708</TD>
+      <TD>1.993</TD>
+      <TD>1.498</TD>
+      <TD>2.76</TD>
+      <TD>0.9044</TD>
+      <TD>0.242</TD>
+      <TD>2.066</TD>
       <TD>12</TD>
-      <TD>283.8</TD>
-      <TD>0</TD>
-      <TD>17.99</TD>
-      <TD>21.8</TD>
-      <TD>1213</TD>
+      <TD>3.53</TD>
+      <TD>6.97</TD>
+      <TD>-1.71</TD>
+      <TD>17.98</TD>
+      <TD>21.78</TD>
+      <TD>253.1</TD>
+      <TD>306.7</TD>
+      <TD>1000.3</TD>
       <TD>3.51</TD>
-      <TD>2.926</TD>
+      <TD>2.933</TD>
       <TD>0.943</TD>
       <TD/>
       <TD>Keck/DEIMOS or Gemini/MAROON-X</TD>
      </TR>
      <TR>
       <TD>6</TD>
+      <TD>6480059498710590208</TD>
+      <TD>Silver</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>WD</TD>
+      <TD>neutron_star_or_double_wd_regime</TD>
+      <TD>316.4678659</TD>
+      <TD>-47.3065555</TD>
+      <TD>21:05:52.29</TD>
+      <TD>-47:18:23.6</TD>
+      <TD>4.7938</TD>
+      <TD>0.6109</TD>
+      <TD>208.6</TD>
+      <TD>20.421</TD>
+      <TD>0.032</TD>
+      <TD>13.825</TD>
+      <TD>1672.2426</TD>
+      <TD>154.7285</TD>
+      <TD>11.8143</TD>
+      <TD>1.2055</TD>
+      <TD>0.5175</TD>
+      <TD>0.134</TD>
+      <TD>69.46</TD>
+      <TD>9.8</TD>
+      <TD>0.915</TD>
+      <TD>56</TD>
+      <TD>0.818</TD>
+      <TD>1716.009</TD>
+      <TD>12.5111</TD>
+      <TD>0.0698</TD>
+      <TD>1.23</TD>
+      <TD>0.146</TD>
+      <TD>WD_SED_and_GF21_consensus</TD>
+      <TD>0.7192</TD>
+      <TD>1.896</TD>
+      <TD>1.492</TD>
+      <TD>2.493</TD>
+      <TD>0.908</TD>
+      <TD>0.1576</TD>
+      <TD>2.089</TD>
+      <TD>3</TD>
+      <TD>9.2</TD>
+      <TD>6.67</TD>
+      <TD>NaN</TD>
+      <TD>17.41</TD>
+      <TD>18.59</TD>
+      <TD>741.1</TD>
+      <TD>791.4</TD>
+      <TD>1142.8</TD>
+      <TD>19.48</TD>
+      <TD>2.027</TD>
+      <TD>0.906</TD>
+      <TD>Gaia DR3 6480059498710590208</TD>
+      <TD>VLT/X-shooter or Magellan/MagE</TD>
+     </TR>
+     <TR>
+      <TD>7</TD>
       <TD>3985781052856829440</TD>
       <TD>Silver</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>WD</TD>
       <TD>neutron_star_or_double_wd_regime</TD>
       <TD>159.804039</TD>
@@ -532,7 +659,7 @@
       <TD>10:39:12.97</TD>
       <TD>+17:39:13.6</TD>
       <TD>6.6357</TD>
-      <TD>0.3542</TD>
+      <TD>0.3543</TD>
       <TD>150.7</TD>
       <TD>19.119</TD>
       <TD>0.496</TD>
@@ -548,35 +675,41 @@
       <TD>0.886</TD>
       <TD>75</TD>
       <TD>0.996</TD>
-      <TD>716.344</TD>
-      <TD>10.6142</TD>
+      <TD>719.15</TD>
+      <TD>10.6158</TD>
       <TD>0.0033</TD>
-      <TD>0.512</TD>
-      <TD>0.069</TD>
+      <TD>0.491</TD>
+      <TD>0.082</TD>
       <TD>WD_SED_Bedard20_Althaus13</TD>
-      <TD>1.0374</TD>
-      <TD>1.735</TD>
-      <TD>1.528</TD>
-      <TD>1.988</TD>
-      <TD>0.965</TD>
-      <TD>0.0048</TD>
+      <TD>1.0409</TD>
+      <TD>1.726</TD>
+      <TD>1.543</TD>
+      <TD>1.94</TD>
+      <TD>0.9776</TD>
+      <TD>0.0018</TD>
+      <TD>1.755</TD>
       <TD>8</TD>
-      <TD>30590.3</TD>
+      <TD>9.13</TD>
+      <TD>6.67</TD>
       <TD>0.69</TD>
-      <TD>24.15</TD>
-      <TD>24.15</TD>
-      <TD>793.1</TD>
-      <TD>13.67</TD>
-      <TD>2.037</TD>
-      <TD>0.928</TD>
+      <TD>24.23</TD>
+      <TD>24.24</TD>
+      <TD>226.5</TD>
+      <TD>226.5</TD>
+      <TD>795.8</TD>
+      <TD>13.57</TD>
+      <TD>2.04</TD>
+      <TD>0.934</TD>
       <TD>SDSS J103912.92+173913.4</TD>
       <TD>Keck/LRIS or Gemini-N/GMOS</TD>
      </TR>
      <TR>
-      <TD>7</TD>
+      <TD>8</TD>
       <TD>4653340226178841600</TD>
       <TD>Silver</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>neutron_star_regime</TD>
       <TD>69.2660125</TD>
@@ -584,7 +717,7 @@
       <TD>04:37:03.84</TD>
       <TD>-71:08:24.8</TD>
       <TD>2.3409</TD>
-      <TD>0.0631</TD>
+      <TD>0.0634</TD>
       <TD>427.19</TD>
       <TD>17.838</TD>
       <TD>2.071</TD>
@@ -599,36 +732,42 @@
       <TD>6.6</TD>
       <TD>0.942</TD>
       <TD>70</TD>
-      <TD>0.84</TD>
-      <TD>108.926</TD>
-      <TD>1.0181</TD>
+      <TD>0.83</TD>
+      <TD>109.047</TD>
+      <TD>1.0686</TD>
       <TD>0.4817</TD>
       <TD>0.465</TD>
       <TD>0.018</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.9719</TD>
-      <TD>1.613</TD>
-      <TD>1.16</TD>
-      <TD>2.191</TD>
-      <TD>0.6866</TD>
-      <TD>0.0752</TD>
+      <TD>0.9739</TD>
+      <TD>1.614</TD>
+      <TD>1.145</TD>
+      <TD>2.216</TD>
+      <TD>0.6808</TD>
+      <TD>0.083</TD>
+      <TD>1.629</TD>
       <TD>11</TD>
-      <TD>85</TD>
-      <TD>0</TD>
-      <TD>50.57</TD>
-      <TD>50.92</TD>
-      <TD>220.8</TD>
+      <TD>2.35</TD>
+      <TD>6.96</TD>
+      <TD>-0.86</TD>
+      <TD>50.58</TD>
+      <TD>50.93</TD>
+      <TD>63.2</TD>
+      <TD>63.6</TD>
+      <TD>219.3</TD>
       <TD>1.33</TD>
-      <TD>1.979</TD>
-      <TD>0.81</TD>
+      <TD>1.803</TD>
+      <TD>0.709</TD>
       <TD/>
       <TD>VLT/X-shooter or Gemini-S/GHOST</TD>
      </TR>
      <TR>
-      <TD>8</TD>
+      <TD>9</TD>
       <TD>2909342818326298112</TD>
       <TD>Silver</TD>
       <TD>Known_GaiaDR3_NSS(Orbital)</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>WD</TD>
       <TD>neutron_star_or_double_wd_regime</TD>
       <TD>90.1779349</TD>
@@ -636,7 +775,7 @@
       <TD>06:00:42.70</TD>
       <TD>-29:30:42.0</TD>
       <TD>11.9895</TD>
-      <TD>0.0834</TD>
+      <TD>0.0837</TD>
       <TD>83.41</TD>
       <TD>18.382</TD>
       <TD>0.463</TD>
@@ -652,35 +791,41 @@
       <TD>0.952</TD>
       <TD>102</TD>
       <TD>1</TD>
-      <TD>928.841</TD>
-      <TD>18.9789</TD>
+      <TD>920.437</TD>
+      <TD>18.9757</TD>
       <TD>0.5482</TD>
-      <TD>0.92</TD>
-      <TD>0.058</TD>
+      <TD>0.923</TD>
+      <TD>0.061</TD>
       <TD>WD_SED_Bedard20_Althaus13</TD>
-      <TD>0.625</TD>
-      <TD>1.571</TD>
-      <TD>1.523</TD>
-      <TD>1.62</TD>
-      <TD>1</TD>
+      <TD>0.6248</TD>
+      <TD>1.573</TD>
+      <TD>1.525</TD>
+      <TD>1.621</TD>
+      <TD>0.9999</TD>
       <TD>0</TD>
+      <TD>1.574</TD>
       <TD>10</TD>
-      <TD>63855.6</TD>
+      <TD>10.11</TD>
+      <TD>6.67</TD>
       <TD>1.73</TD>
       <TD>17.08</TD>
       <TD>18.75</TD>
-      <TD>790.2</TD>
-      <TD>30.11</TD>
-      <TD>2.031</TD>
-      <TD>0.933</TD>
+      <TD>422.3</TD>
+      <TD>463.5</TD>
+      <TD>719.9</TD>
+      <TD>30.12</TD>
+      <TD>2.033</TD>
+      <TD>0.947</TD>
       <TD>GALEX J060042.6-293040</TD>
       <TD>VLT/X-shooter or Magellan/MagE</TD>
      </TR>
      <TR>
-      <TD>9</TD>
+      <TD>10</TD>
       <TD>4480561186576873856</TD>
       <TD>Silver</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>WD</TD>
       <TD>neutron_star_or_double_wd_regime</TD>
       <TD>278.8649935</TD>
@@ -688,7 +833,7 @@
       <TD>18:35:27.60</TD>
       <TD>+10:07:17.3</TD>
       <TD>8.3271</TD>
-      <TD>0.205</TD>
+      <TD>0.2052</TD>
       <TD>120.09</TD>
       <TD>19.098</TD>
       <TD>0.329</TD>
@@ -703,36 +848,42 @@
       <TD>20.89</TD>
       <TD>0.926</TD>
       <TD>111</TD>
-      <TD>0.986</TD>
-      <TD>245.66</TD>
-      <TD>5.1658</TD>
+      <TD>0.984</TD>
+      <TD>246.558</TD>
+      <TD>5.2417</TD>
       <TD>0.0033</TD>
-      <TD>1.058</TD>
-      <TD>0.054</TD>
+      <TD>1.064</TD>
+      <TD>0.057</TD>
       <TD>WD_SED_and_GF21_consensus</TD>
-      <TD>0.5587</TD>
-      <TD>1.568</TD>
-      <TD>1.43</TD>
-      <TD>1.719</TD>
-      <TD>0.9161</TD>
+      <TD>0.5593</TD>
+      <TD>1.572</TD>
+      <TD>1.441</TD>
+      <TD>1.714</TD>
+      <TD>0.9296</TD>
       <TD>0</TD>
+      <TD>1.577</TD>
       <TD>8</TD>
-      <TD>35609.8</TD>
-      <TD>0</TD>
+      <TD>8.97</TD>
+      <TD>6.67</TD>
+      <TD>NaN</TD>
       <TD>28.55</TD>
-      <TD>30.26</TD>
-      <TD>315.6</TD>
-      <TD>8.82</TD>
-      <TD>2.074</TD>
-      <TD>0.895</TD>
+      <TD>30.27</TD>
+      <TD>201.5</TD>
+      <TD>213.6</TD>
+      <TD>297.7</TD>
+      <TD>8.83</TD>
+      <TD>2.031</TD>
+      <TD>0.945</TD>
       <TD>Gaia DR3 4480561186576873856</TD>
       <TD>VLT/X-shooter or Magellan/MagE</TD>
      </TR>
      <TR>
-      <TD>10</TD>
+      <TD>11</TD>
       <TD>4048287567348219776</TD>
       <TD>Silver</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>neutron_star_regime</TD>
       <TD>278.6178504</TD>
@@ -740,7 +891,7 @@
       <TD>18:34:28.28</TD>
       <TD>-29:06:19.5</TD>
       <TD>1.5164</TD>
-      <TD>0.1362</TD>
+      <TD>0.1364</TD>
       <TD>659.46</TD>
       <TD>18.257</TD>
       <TD>1.825</TD>
@@ -755,36 +906,42 @@
       <TD>22.02</TD>
       <TD>0.951</TD>
       <TD>49</TD>
-      <TD>0.948</TD>
-      <TD>1303.4</TD>
-      <TD>3.514</TD>
+      <TD>0.954</TD>
+      <TD>1319.783</TD>
+      <TD>3.5417</TD>
       <TD>0.1296</TD>
       <TD>0.49</TD>
       <TD>0.038</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.9075</TD>
+      <TD>0.9079</TD>
       <TD>1.564</TD>
-      <TD>1.289</TD>
-      <TD>1.939</TD>
-      <TD>0.7367</TD>
-      <TD>0.0215</TD>
+      <TD>1.237</TD>
+      <TD>2.022</TD>
+      <TD>0.699</TD>
+      <TD>0.0428</TD>
+      <TD>1.691</TD>
       <TD>12</TD>
-      <TD>118.9</TD>
-      <TD>0</TD>
+      <TD>2.48</TD>
+      <TD>7.18</TD>
+      <TD>-1.36</TD>
       <TD>12.36</TD>
-      <TD>25.35</TD>
-      <TD>1131.5</TD>
+      <TD>25.34</TD>
+      <TD>172.9</TD>
+      <TD>354.4</TD>
+      <TD>551.9</TD>
       <TD>4.52</TD>
-      <TD>2.037</TD>
-      <TD>0.859</TD>
+      <TD>2.012</TD>
+      <TD>0.911</TD>
       <TD/>
       <TD>VLT/X-shooter or Gemini-S/GHOST</TD>
      </TR>
      <TR>
-      <TD>11</TD>
+      <TD>12</TD>
       <TD>45715567475322496</TD>
       <TD>Silver</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>neutron_star_regime</TD>
       <TD>63.5311694</TD>
@@ -792,7 +949,7 @@
       <TD>04:14:07.48</TD>
       <TD>+16:35:14.0</TD>
       <TD>6.0344</TD>
-      <TD>0.1121</TD>
+      <TD>0.1123</TD>
       <TD>165.72</TD>
       <TD>17.84</TD>
       <TD>2.268</TD>
@@ -808,35 +965,41 @@
       <TD>1.04</TD>
       <TD>47</TD>
       <TD>1</TD>
-      <TD>842.891</TD>
-      <TD>7.9605</TD>
+      <TD>829.258</TD>
+      <TD>9.2362</TD>
       <TD>0.5814</TD>
       <TD>0.263</TD>
       <TD>0.015</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>1.124</TD>
-      <TD>1.541</TD>
-      <TD>1.306</TD>
-      <TD>1.812</TD>
-      <TD>0.7494</TD>
-      <TD>0.0008</TD>
+      <TD>1.1221</TD>
+      <TD>1.539</TD>
+      <TD>1.3</TD>
+      <TD>1.816</TD>
+      <TD>0.7429</TD>
+      <TD>0.0013</TD>
+      <TD>1.544</TD>
       <TD>12</TD>
-      <TD>969.1</TD>
-      <TD>0</TD>
-      <TD>34.61</TD>
-      <TD>37.6</TD>
-      <TD>888.9</TD>
+      <TD>4.98</TD>
+      <TD>7.05</TD>
+      <TD>-3.41</TD>
+      <TD>34.59</TD>
+      <TD>37.58</TD>
+      <TD>139.9</TD>
+      <TD>152</TD>
+      <TD>817.8</TD>
       <TD>12.58</TD>
-      <TD>2.04</TD>
-      <TD>0.871</TD>
+      <TD>2.017</TD>
+      <TD>0.932</TD>
       <TD/>
       <TD>Keck/DEIMOS or Gemini/MAROON-X</TD>
      </TR>
      <TR>
-      <TD>12</TD>
+      <TD>13</TD>
       <TD>2882030708973014016</TD>
       <TD>Silver</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>WD</TD>
       <TD>neutron_star_or_double_wd_regime</TD>
       <TD>359.3250468</TD>
@@ -844,7 +1007,7 @@
       <TD>23:57:18.01</TD>
       <TD>+39:47:38.3</TD>
       <TD>7.7512</TD>
-      <TD>0.397</TD>
+      <TD>0.3971</TD>
       <TD>129.01</TD>
       <TD>19.852</TD>
       <TD>0.35</TD>
@@ -860,35 +1023,41 @@
       <TD>0.972</TD>
       <TD>109</TD>
       <TD>1</TD>
-      <TD>272.371</TD>
-      <TD>5.4202</TD>
+      <TD>272.36</TD>
+      <TD>5.4837</TD>
       <TD>0.0033</TD>
-      <TD>0.993</TD>
-      <TD>0.072</TD>
+      <TD>0.997</TD>
+      <TD>0.076</TD>
       <TD>WD_SED_and_GF21_consensus</TD>
-      <TD>0.5659</TD>
-      <TD>1.534</TD>
-      <TD>1.188</TD>
-      <TD>1.966</TD>
-      <TD>0.6607</TD>
-      <TD>0.0236</TD>
+      <TD>0.5651</TD>
+      <TD>1.536</TD>
+      <TD>1.182</TD>
+      <TD>1.97</TD>
+      <TD>0.6604</TD>
+      <TD>0.0226</TD>
+      <TD>1.56</TD>
       <TD>7</TD>
-      <TD>13998.5</TD>
-      <TD>0</TD>
-      <TD>29.25</TD>
-      <TD>29.3</TD>
-      <TD>339.2</TD>
-      <TD>8.68</TD>
-      <TD>2.013</TD>
-      <TD>0.891</TD>
+      <TD>8.2</TD>
+      <TD>6.67</TD>
+      <TD>NaN</TD>
+      <TD>29.24</TD>
+      <TD>29.29</TD>
+      <TD>219.8</TD>
+      <TD>220.2</TD>
+      <TD>338.5</TD>
+      <TD>8.69</TD>
+      <TD>1.999</TD>
+      <TD>0.946</TD>
       <TD>Gaia DR3 2882030708973014016</TD>
       <TD>Keck/LRIS or Gemini-N/GMOS</TD>
      </TR>
      <TR>
-      <TD>13</TD>
+      <TD>14</TD>
       <TD>4431057530958213504</TD>
       <TD>Silver</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>neutron_star_regime</TD>
       <TD>235.8355807</TD>
@@ -896,7 +1065,7 @@
       <TD>15:43:20.54</TD>
       <TD>+07:43:22.2</TD>
       <TD>5.1564</TD>
-      <TD>0.0287</TD>
+      <TD>0.0295</TD>
       <TD>193.94</TD>
       <TD>15.193</TD>
       <TD>2.003</TD>
@@ -912,35 +1081,99 @@
       <TD>1.012</TD>
       <TD>71</TD>
       <TD>1</TD>
-      <TD>18.006</TD>
-      <TD>0.671</TD>
+      <TD>18.004</TD>
+      <TD>0.6698</TD>
       <TD>0.3522</TD>
       <TD>0.565</TD>
       <TD>0.015</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.7966</TD>
-      <TD>1.506</TD>
-      <TD>1.346</TD>
-      <TD>1.68</TD>
-      <TD>0.7822</TD>
+      <TD>0.7945</TD>
+      <TD>1.503</TD>
+      <TD>1.344</TD>
+      <TD>1.681</TD>
+      <TD>0.7784</TD>
       <TD>0</TD>
+      <TD>1.504</TD>
       <TD>12</TD>
-      <TD>112.6</TD>
-      <TD>0</TD>
-      <TD>17.9</TD>
-      <TD>75.41</TD>
-      <TD>62.2</TD>
+      <TD>2.72</TD>
+      <TD>6.8</TD>
+      <TD>-0.55</TD>
+      <TD>17.88</TD>
+      <TD>75.34</TD>
+      <TD>5.5</TD>
+      <TD>23.4</TD>
+      <TD>14.7</TD>
       <TD>0.88</TD>
-      <TD>2.014</TD>
-      <TD>0.886</TD>
+      <TD>2.023</TD>
+      <TD>0.923</TD>
       <TD/>
       <TD>VLT/ESPRESSO or Magellan/MIKE</TD>
      </TR>
      <TR>
-      <TD>14</TD>
+      <TD>15</TD>
+      <TD>4726258776470152576</TD>
+      <TD>Silver</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>M_dwarf</TD>
+      <TD>neutron_star_regime</TD>
+      <TD>39.8657576</TD>
+      <TD>-59.2949474</TD>
+      <TD>02:39:27.78</TD>
+      <TD>-59:17:41.8</TD>
+      <TD>1.4369</TD>
+      <TD>0.1104</TD>
+      <TD>695.94</TD>
+      <TD>18.559</TD>
+      <TD>1.887</TD>
+      <TD>9.347</TD>
+      <TD>825.8753</TD>
+      <TD>14.3416</TD>
+      <TD>2.4086</TD>
+      <TD>0.2229</TD>
+      <TD>0.576</TD>
+      <TD>0.1255</TD>
+      <TD>109.32</TD>
+      <TD>10.81</TD>
+      <TD>0.981</TD>
+      <TD>74</TD>
+      <TD>0.996</TD>
+      <TD>825.428</TD>
+      <TD>2.4429</TD>
+      <TD>0.4319</TD>
+      <TD>0.412</TD>
+      <TD>0.041</TD>
+      <TD>Mann+2019_2MASS_MKs</TD>
+      <TD>0.9243</TD>
+      <TD>1.5</TD>
+      <TD>1.166</TD>
+      <TD>1.941</TD>
+      <TD>0.6308</TD>
+      <TD>0.0272</TD>
+      <TD>1.544</TD>
+      <TD>12</TD>
+      <TD>2.69</TD>
+      <TD>7.14</TD>
+      <TD>-1.32</TD>
+      <TD>25.5</TD>
+      <TD>27.02</TD>
+      <TD>217.2</TD>
+      <TD>230.1</TD>
+      <TD>789.7</TD>
+      <TD>3.07</TD>
+      <TD>2.005</TD>
+      <TD>0.915</TD>
+      <TD/>
+      <TD>VLT/X-shooter or Gemini-S/GHOST</TD>
+     </TR>
+     <TR>
+      <TD>16</TD>
       <TD>3366871523859398784</TD>
       <TD>Silver</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>neutron_star_regime</TD>
       <TD>106.8432604</TD>
@@ -948,7 +1181,7 @@
       <TD>07:07:22.38</TD>
       <TD>+21:01:03.9</TD>
       <TD>1.5204</TD>
-      <TD>0.1442</TD>
+      <TD>0.1444</TD>
       <TD>657.7</TD>
       <TD>18.454</TD>
       <TD>1.787</TD>
@@ -964,87 +1197,99 @@
       <TD>1.016</TD>
       <TD>70</TD>
       <TD>1</TD>
-      <TD>771.501</TD>
-      <TD>2.51</TD>
+      <TD>765.606</TD>
+      <TD>2.5424</TD>
       <TD>0.0133</TD>
       <TD>0.383</TD>
       <TD>0.042</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.9568</TD>
-      <TD>1.504</TD>
-      <TD>1.026</TD>
-      <TD>2.213</TD>
-      <TD>0.5886</TD>
-      <TD>0.0962</TD>
+      <TD>0.9515</TD>
+      <TD>1.496</TD>
+      <TD>0.97</TD>
+      <TD>2.345</TD>
+      <TD>0.5748</TD>
+      <TD>0.127</TD>
+      <TD>1.655</TD>
       <TD>12</TD>
-      <TD>60.4</TD>
-      <TD>0</TD>
-      <TD>18.04</TD>
-      <TD>32.8</TD>
-      <TD>801.2</TD>
+      <TD>2.3</TD>
+      <TD>7.67</TD>
+      <TD>-2.16</TD>
+      <TD>17.99</TD>
+      <TD>32.72</TD>
+      <TD>112.6</TD>
+      <TD>204.8</TD>
+      <TD>439.5</TD>
       <TD>3.06</TD>
-      <TD>2.012</TD>
-      <TD>0.898</TD>
+      <TD>2.011</TD>
+      <TD>0.92</TD>
       <TD/>
       <TD>Keck/DEIMOS or Gemini/MAROON-X</TD>
      </TR>
      <TR>
-      <TD>15</TD>
-      <TD>4726258776470152576</TD>
+      <TD>17</TD>
+      <TD>5528370646580077696</TD>
       <TD>Silver</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>neutron_star_regime</TD>
-      <TD>39.8657576</TD>
-      <TD>-59.2949474</TD>
-      <TD>02:39:27.78</TD>
-      <TD>-59:17:41.8</TD>
-      <TD>1.4369</TD>
-      <TD>0.1102</TD>
-      <TD>695.94</TD>
-      <TD>18.559</TD>
-      <TD>1.887</TD>
-      <TD>9.347</TD>
-      <TD>825.8753</TD>
-      <TD>14.3416</TD>
-      <TD>2.4086</TD>
-      <TD>0.2229</TD>
-      <TD>0.576</TD>
-      <TD>0.1255</TD>
-      <TD>109.32</TD>
-      <TD>10.81</TD>
-      <TD>0.981</TD>
-      <TD>74</TD>
-      <TD>0.998</TD>
-      <TD>835.86</TD>
-      <TD>2.4243</TD>
-      <TD>0.4319</TD>
-      <TD>0.412</TD>
-      <TD>0.041</TD>
+      <TD>130.2289449</TD>
+      <TD>-40.0819634</TD>
+      <TD>08:40:54.95</TD>
+      <TD>-40:04:55.1</TD>
+      <TD>2.0637</TD>
+      <TD>0.1017</TD>
+      <TD>484.57</TD>
+      <TD>18.135</TD>
+      <TD>1.824</TD>
+      <TD>9.234</TD>
+      <TD>1116.0492</TD>
+      <TD>14.5576</TD>
+      <TD>4.2533</TD>
+      <TD>0.27</TD>
+      <TD>0.6378</TD>
+      <TD>0.0625</TD>
+      <TD>120.66</TD>
+      <TD>15.75</TD>
+      <TD>1.017</TD>
+      <TD>89</TD>
+      <TD>1</TD>
+      <TD>1118.361</TD>
+      <TD>4.3884</TD>
+      <TD>0.6877</TD>
+      <TD>0.38</TD>
+      <TD>0.029</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.9186</TD>
-      <TD>1.496</TD>
-      <TD>1.164</TD>
-      <TD>1.941</TD>
-      <TD>0.6275</TD>
-      <TD>0.0288</TD>
+      <TD>0.9394</TD>
+      <TD>1.483</TD>
+      <TD>1.245</TD>
+      <TD>1.762</TD>
+      <TD>0.6594</TD>
+      <TD>0.0017</TD>
+      <TD>1.51</TD>
       <TD>12</TD>
-      <TD>106.4</TD>
-      <TD>0</TD>
-      <TD>25.47</TD>
-      <TD>26.99</TD>
-      <TD>835.9</TD>
-      <TD>3.07</TD>
-      <TD>2.005</TD>
-      <TD>0.872</TD>
+      <TD>3.05</TD>
+      <TD>7.3</TD>
+      <TD>-2.52</TD>
+      <TD>22.45</TD>
+      <TD>26.1</TD>
+      <TD>226.8</TD>
+      <TD>263.6</TD>
+      <TD>885.3</TD>
+      <TD>5.34</TD>
+      <TD>1.998</TD>
+      <TD>0.923</TD>
       <TD/>
       <TD>VLT/X-shooter or Gemini-S/GHOST</TD>
      </TR>
      <TR>
-      <TD>16</TD>
+      <TD>18</TD>
       <TD>5936478095454535552</TD>
       <TD>Silver</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>neutron_star_regime</TD>
       <TD>255.4743259</TD>
@@ -1052,7 +1297,7 @@
       <TD>17:01:53.84</TD>
       <TD>-51:26:10.8</TD>
       <TD>1.7167</TD>
-      <TD>0.1436</TD>
+      <TD>0.1438</TD>
       <TD>582.5</TD>
       <TD>18.159</TD>
       <TD>1.914</TD>
@@ -1067,130 +1312,30 @@
       <TD>5.4</TD>
       <TD>0.945</TD>
       <TD>66</TD>
-      <TD>0.996</TD>
-      <TD>1013.388</TD>
-      <TD>3.1315</TD>
+      <TD>0.998</TD>
+      <TD>998.393</TD>
+      <TD>3.3272</TD>
       <TD>0.0066</TD>
       <TD>0.505</TD>
       <TD>0.035</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.823</TD>
-      <TD>1.48</TD>
-      <TD>0.976</TD>
-      <TD>2.198</TD>
-      <TD>0.5663</TD>
-      <TD>0.0936</TD>
+      <TD>0.819</TD>
+      <TD>1.476</TD>
+      <TD>0.932</TD>
+      <TD>2.309</TD>
+      <TD>0.5612</TD>
+      <TD>0.1215</TD>
+      <TD>1.599</TD>
       <TD>11</TD>
-      <TD>48</TD>
-      <TD>0</TD>
-      <TD>11.04</TD>
-      <TD>28.03</TD>
-      <TD>914</TD>
+      <TD>1.81</TD>
+      <TD>7.79</TD>
+      <TD>-1.63</TD>
+      <TD>11.03</TD>
+      <TD>27.99</TD>
+      <TD>123</TD>
+      <TD>312.2</TD>
+      <TD>359.6</TD>
       <TD>4.22</TD>
-      <TD>2.01</TD>
-      <TD>0.887</TD>
-      <TD/>
-      <TD>VLT/X-shooter or Gemini-S/GHOST</TD>
-     </TR>
-     <TR>
-      <TD>17</TD>
-      <TD>4806584418775430400</TD>
-      <TD>Silver</TD>
-      <TD>NEW_GaiaDR4_Discovery</TD>
-      <TD>M_dwarf</TD>
-      <TD>neutron_star_regime</TD>
-      <TD>80.6620673</TD>
-      <TD>-42.2354992</TD>
-      <TD>05:22:38.90</TD>
-      <TD>-42:14:07.8</TD>
-      <TD>1.4735</TD>
-      <TD>0.087</TD>
-      <TD>678.67</TD>
-      <TD>18.462</TD>
-      <TD>1.826</TD>
-      <TD>9.185</TD>
-      <TD>566.8546</TD>
-      <TD>5.3834</TD>
-      <TD>1.9041</TD>
-      <TD>0.1562</TD>
-      <TD>0.4472</TD>
-      <TD>0.1501</TD>
-      <TD>108.03</TD>
-      <TD>12.19</TD>
-      <TD>0.943</TD>
-      <TD>79</TD>
-      <TD>1</TD>
-      <TD>563.309</TD>
-      <TD>1.902</TD>
-      <TD>0.1495</TD>
-      <TD>0.408</TD>
-      <TD>0.035</TD>
-      <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.8957</TD>
-      <TD>1.464</TD>
-      <TD>1.187</TD>
-      <TD>1.812</TD>
-      <TD>0.6088</TD>
-      <TD>0.0076</TD>
-      <TD>13</TD>
-      <TD>101.2</TD>
-      <TD>0</TD>
-      <TD>26.36</TD>
-      <TD>27.72</TD>
-      <TD>644.8</TD>
-      <TD>2.43</TD>
-      <TD>2.019</TD>
-      <TD>0.897</TD>
-      <TD/>
-      <TD>VLT/X-shooter or Gemini-S/GHOST</TD>
-     </TR>
-     <TR>
-      <TD>18</TD>
-      <TD>16762089125252736</TD>
-      <TD>Silver</TD>
-      <TD>NEW_GaiaDR4_Discovery</TD>
-      <TD>M_dwarf</TD>
-      <TD>neutron_star_regime</TD>
-      <TD>52.0900779</TD>
-      <TD>12.3069417</TD>
-      <TD>03:28:21.62</TD>
-      <TD>+12:18:25.0</TD>
-      <TD>3.4187</TD>
-      <TD>0.1496</TD>
-      <TD>292.51</TD>
-      <TD>18.523</TD>
-      <TD>2.123</TD>
-      <TD>9.972</TD>
-      <TD>574.3631</TD>
-      <TD>3.2353</TD>
-      <TD>4.6404</TD>
-      <TD>0.1435</TD>
-      <TD>0.5101</TD>
-      <TD>0.0832</TD>
-      <TD>107.14</TD>
-      <TD>32.34</TD>
-      <TD>0.831</TD>
-      <TD>60</TD>
-      <TD>1</TD>
-      <TD>576.268</TD>
-      <TD>4.8926</TD>
-      <TD>0.4485</TD>
-      <TD>0.298</TD>
-      <TD>0.021</TD>
-      <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>1.0102</TD>
-      <TD>1.464</TD>
-      <TD>1.301</TD>
-      <TD>1.658</TD>
-      <TD>0.6888</TD>
-      <TD>0</TD>
-      <TD>12</TD>
-      <TD>584</TD>
-      <TD>0</TD>
-      <TD>28.55</TD>
-      <TD>29.88</TD>
-      <TD>677</TD>
-      <TD>5.59</TD>
       <TD>2.021</TD>
       <TD>0.909</TD>
       <TD/>
@@ -1201,6 +1346,8 @@
       <TD>6432302833928230912</TD>
       <TD>Silver</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>WD</TD>
       <TD>neutron_star_or_double_wd_regime</TD>
       <TD>271.7891393</TD>
@@ -1208,7 +1355,7 @@
       <TD>18:07:09.39</TD>
       <TD>-70:25:43.5</TD>
       <TD>2.2014</TD>
-      <TD>0.2778</TD>
+      <TD>0.2779</TD>
       <TD>454.26</TD>
       <TD>19.946</TD>
       <TD>0.022</TD>
@@ -1224,139 +1371,331 @@
       <TD>0.961</TD>
       <TD>130</TD>
       <TD>1</TD>
-      <TD>887.696</TD>
-      <TD>3.5163</TD>
+      <TD>885.975</TD>
+      <TD>3.5719</TD>
       <TD>0.0233</TD>
-      <TD>0.649</TD>
-      <TD>0.466</TD>
+      <TD>0.644</TD>
+      <TD>0.514</TD>
       <TD>WD_SED_Bedard20_Althaus13</TD>
-      <TD>0.6916</TD>
-      <TD>1.445</TD>
-      <TD>0.934</TD>
-      <TD>2.079</TD>
-      <TD>0.5468</TD>
-      <TD>0.0654</TD>
+      <TD>0.6917</TD>
+      <TD>1.474</TD>
+      <TD>1.039</TD>
+      <TD>2.066</TD>
+      <TD>0.5725</TD>
+      <TD>0.0594</TD>
+      <TD>1.63</TD>
       <TD>3</TD>
-      <TD>442.1</TD>
-      <TD>0</TD>
-      <TD>19.41</TD>
-      <TD>19.81</TD>
-      <TD>803.1</TD>
-      <TD>5.14</TD>
-      <TD>2.012</TD>
-      <TD>0.891</TD>
+      <TD>5.12</TD>
+      <TD>6.66</TD>
+      <TD>NaN</TD>
+      <TD>19.65</TD>
+      <TD>20.06</TD>
+      <TD>348</TD>
+      <TD>355.2</TD>
+      <TD>796.5</TD>
+      <TD>5.1</TD>
+      <TD>2.002</TD>
+      <TD>0.938</TD>
       <TD>Gaia DR3 6432302833928230912</TD>
       <TD>VLT/X-shooter or Magellan/MagE</TD>
      </TR>
      <TR>
       <TD>20</TD>
-      <TD>6417299379296056064</TD>
+      <TD>16762089125252736</TD>
       <TD>Silver</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>neutron_star_regime</TD>
-      <TD>294.8973135</TD>
-      <TD>-70.8633776</TD>
-      <TD>19:39:35.36</TD>
-      <TD>-70:51:48.2</TD>
-      <TD>1.8088</TD>
-      <TD>0.0981</TD>
-      <TD>552.86</TD>
-      <TD>18.394</TD>
-      <TD>2.251</TD>
-      <TD>9.283</TD>
-      <TD>1227.0724</TD>
-      <TD>20.0194</TD>
-      <TD>3.8366</TD>
-      <TD>0.7338</TD>
-      <TD>0.8766</TD>
-      <TD>0.1192</TD>
-      <TD>35.5</TD>
-      <TD>5.23</TD>
-      <TD>0.994</TD>
-      <TD>117</TD>
+      <TD>52.0900779</TD>
+      <TD>12.3069417</TD>
+      <TD>03:28:21.62</TD>
+      <TD>+12:18:25.0</TD>
+      <TD>3.4187</TD>
+      <TD>0.1497</TD>
+      <TD>292.51</TD>
+      <TD>18.523</TD>
+      <TD>2.123</TD>
+      <TD>9.972</TD>
+      <TD>574.3631</TD>
+      <TD>3.2353</TD>
+      <TD>4.6404</TD>
+      <TD>0.1435</TD>
+      <TD>0.5101</TD>
+      <TD>0.0832</TD>
+      <TD>107.14</TD>
+      <TD>32.34</TD>
+      <TD>0.831</TD>
+      <TD>60</TD>
       <TD>1</TD>
-      <TD>1223.803</TD>
-      <TD>3.3923</TD>
-      <TD>0.0332</TD>
-      <TD>0.429</TD>
-      <TD>0.029</TD>
+      <TD>573.744</TD>
+      <TD>4.7356</TD>
+      <TD>0.4485</TD>
+      <TD>0.298</TD>
+      <TD>0.021</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.8544</TD>
-      <TD>1.438</TD>
-      <TD>0.94</TD>
-      <TD>2.124</TD>
-      <TD>0.5412</TD>
-      <TD>0.0789</TD>
+      <TD>1.0115</TD>
+      <TD>1.465</TD>
+      <TD>1.295</TD>
+      <TD>1.665</TD>
+      <TD>0.6832</TD>
+      <TD>0.0001</TD>
+      <TD>1.488</TD>
       <TD>12</TD>
-      <TD>45.6</TD>
-      <TD>0</TD>
-      <TD>22.76</TD>
-      <TD>39.2</TD>
-      <TD>1061.9</TD>
-      <TD>4.98</TD>
-      <TD>2.049</TD>
-      <TD>0.862</TD>
+      <TD>4.42</TD>
+      <TD>7.02</TD>
+      <TD>-2.85</TD>
+      <TD>28.56</TD>
+      <TD>29.89</TD>
+      <TD>131.8</TD>
+      <TD>137.9</TD>
+      <TD>647.3</TD>
+      <TD>5.59</TD>
+      <TD>2</TD>
+      <TD>0.898</TD>
       <TD/>
       <TD>VLT/X-shooter or Gemini-S/GHOST</TD>
      </TR>
      <TR>
       <TD>21</TD>
-      <TD>6024479089129559296</TD>
+      <TD>4806584418775430400</TD>
       <TD>Silver</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>neutron_star_regime</TD>
-      <TD>248.5186717</TD>
-      <TD>-32.4837381</TD>
-      <TD>16:34:04.48</TD>
-      <TD>-32:29:01.5</TD>
-      <TD>3.7148</TD>
-      <TD>0.2191</TD>
-      <TD>269.19</TD>
-      <TD>18.789</TD>
-      <TD>2.64</TD>
-      <TD>11.129</TD>
-      <TD>827.3405</TD>
-      <TD>8.998</TD>
-      <TD>6.5162</TD>
-      <TD>0.8533</TD>
-      <TD>0.714</TD>
-      <TD>0.1181</TD>
-      <TD>111.7</TD>
-      <TD>7.64</TD>
-      <TD>1.037</TD>
-      <TD>47</TD>
-      <TD>0.994</TD>
-      <TD>815.452</TD>
-      <TD>7.5189</TD>
-      <TD>0.2126</TD>
-      <TD>0.238</TD>
-      <TD>0.019</TD>
+      <TD>80.6620673</TD>
+      <TD>-42.2354992</TD>
+      <TD>05:22:38.90</TD>
+      <TD>-42:14:07.8</TD>
+      <TD>1.4735</TD>
+      <TD>0.0873</TD>
+      <TD>678.67</TD>
+      <TD>18.462</TD>
+      <TD>1.826</TD>
+      <TD>9.185</TD>
+      <TD>566.8546</TD>
+      <TD>5.3834</TD>
+      <TD>1.9041</TD>
+      <TD>0.1562</TD>
+      <TD>0.4472</TD>
+      <TD>0.1501</TD>
+      <TD>108.03</TD>
+      <TD>12.19</TD>
+      <TD>0.943</TD>
+      <TD>79</TD>
+      <TD>1</TD>
+      <TD>567.648</TD>
+      <TD>1.9377</TD>
+      <TD>0.1495</TD>
+      <TD>0.408</TD>
+      <TD>0.035</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>1.0577</TD>
-      <TD>1.437</TD>
-      <TD>1.021</TD>
-      <TD>1.997</TD>
-      <TD>0.5484</TD>
-      <TD>0.0442</TD>
-      <TD>11</TD>
-      <TD>545.5</TD>
-      <TD>0</TD>
-      <TD>30.67</TD>
-      <TD>33.01</TD>
-      <TD>877</TD>
-      <TD>7.6</TD>
-      <TD>2.019</TD>
-      <TD>0.912</TD>
+      <TD>0.8916</TD>
+      <TD>1.458</TD>
+      <TD>1.162</TD>
+      <TD>1.843</TD>
+      <TD>0.5965</TD>
+      <TD>0.0112</TD>
+      <TD>1.498</TD>
+      <TD>13</TD>
+      <TD>2.68</TD>
+      <TD>7.16</TD>
+      <TD>-2.29</TD>
+      <TD>26.31</TD>
+      <TD>27.67</TD>
+      <TD>171.2</TD>
+      <TD>180</TD>
+      <TD>611.9</TD>
+      <TD>2.44</TD>
+      <TD>2.003</TD>
+      <TD>0.906</TD>
       <TD/>
       <TD>VLT/X-shooter or Gemini-S/GHOST</TD>
      </TR>
      <TR>
       <TD>22</TD>
+      <TD>4453059858143432960</TD>
+      <TD>Silver</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>WD</TD>
+      <TD>neutron_star_or_double_wd_regime</TD>
+      <TD>243.1629102</TD>
+      <TD>9.2635289</TD>
+      <TD>16:12:39.10</TD>
+      <TD>+09:15:48.7</TD>
+      <TD>3.0102</TD>
+      <TD>0.1017</TD>
+      <TD>332.21</TD>
+      <TD>17.953</TD>
+      <TD>-0.305</TD>
+      <TD>10.346</TD>
+      <TD>2036.5256</TD>
+      <TD>136.9481</TD>
+      <TD>7.9827</TD>
+      <TD>0.4062</TD>
+      <TD>0.1513</TD>
+      <TD>0.0721</TD>
+      <TD>83.12</TD>
+      <TD>19.65</TD>
+      <TD>1.005</TD>
+      <TD>66</TD>
+      <TD>0.804</TD>
+      <TD>2186.356</TD>
+      <TD>8.4448</TD>
+      <TD>0.0033</TD>
+      <TD>0.801</TD>
+      <TD>0.134</TD>
+      <TD>WD_SED_Bedard20_Althaus13</TD>
+      <TD>0.6005</TD>
+      <TD>1.449</TD>
+      <TD>1.326</TD>
+      <TD>1.584</TD>
+      <TD>0.7104</TD>
+      <TD>0</TD>
+      <TD>1.457</TD>
+      <TD>11</TD>
+      <TD>6.98</TD>
+      <TD>6.7</TD>
+      <TD>2.49</TD>
+      <TD>14.24</TD>
+      <TD>14.34</TD>
+      <TD>726.6</TD>
+      <TD>731.8</TD>
+      <TD>1314.5</TD>
+      <TD>12.39</TD>
+      <TD>1.985</TD>
+      <TD>0.929</TD>
+      <TD>GALEX J161239.1+091548</TD>
+      <TD>VLT/X-shooter or Magellan/MagE</TD>
+     </TR>
+     <TR>
+      <TD>23</TD>
+      <TD>5056681090271987840</TD>
+      <TD>Silver</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>M_dwarf</TD>
+      <TD>neutron_star_regime</TD>
+      <TD>52.6348527</TD>
+      <TD>-29.7463823</TD>
+      <TD>03:30:32.36</TD>
+      <TD>-29:44:47.0</TD>
+      <TD>3.1207</TD>
+      <TD>0.0318</TD>
+      <TD>320.44</TD>
+      <TD>16.279</TD>
+      <TD>1.869</TD>
+      <TD>8.329</TD>
+      <TD>26.3125</TD>
+      <TD>0.0151</TD>
+      <TD>0.4972</TD>
+      <TD>0.0458</TD>
+      <TD>0.4281</TD>
+      <TD>0.1233</TD>
+      <TD>114.45</TD>
+      <TD>10.85</TD>
+      <TD>0.981</TD>
+      <TD>118</TD>
+      <TD>1</TD>
+      <TD>26.313</TD>
+      <TD>0.4937</TD>
+      <TD>0.1163</TD>
+      <TD>0.523</TD>
+      <TD>0.015</TD>
+      <TD>Mann+2019_2MASS_MKs</TD>
+      <TD>0.7798</TD>
+      <TD>1.446</TD>
+      <TD>1.207</TD>
+      <TD>1.724</TD>
+      <TD>0.6019</TD>
+      <TD>0.0005</TD>
+      <TD>1.447</TD>
+      <TD>12</TD>
+      <TD>2.13</TD>
+      <TD>7.01</TD>
+      <TD>-1.62</TD>
+      <TD>66.37</TD>
+      <TD>72.91</TD>
+      <TD>26.2</TD>
+      <TD>28.8</TD>
+      <TD>72.4</TD>
+      <TD>0.68</TD>
+      <TD>2.019</TD>
+      <TD>0.904</TD>
+      <TD/>
+      <TD>VLT/ESPRESSO or Magellan/MIKE</TD>
+     </TR>
+     <TR>
+      <TD>24</TD>
+      <TD>2858635674218727552</TD>
+      <TD>Silver</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>WD</TD>
+      <TD>neutron_star_or_double_wd_regime</TD>
+      <TD>10.1077207</TD>
+      <TD>30.9549179</TD>
+      <TD>00:40:25.85</TD>
+      <TD>+30:57:17.7</TD>
+      <TD>3.1594</TD>
+      <TD>0.3171</TD>
+      <TD>316.52</TD>
+      <TD>18.776</TD>
+      <TD>-0.066</TD>
+      <TD>11.274</TD>
+      <TD>680.8535</TD>
+      <TD>5.0889</TD>
+      <TD>4.117</TD>
+      <TD>0.2167</TD>
+      <TD>0.0919</TD>
+      <TD>0.0843</TD>
+      <TD>16.68</TD>
+      <TD>19</TD>
+      <TD>0.889</TD>
+      <TD>57</TD>
+      <TD>0.994</TD>
+      <TD>681.114</TD>
+      <TD>4.3327</TD>
+      <TD>0.0432</TD>
+      <TD>0.714</TD>
+      <TD>0.13</TD>
+      <TD>WD_SED_Bedard20_Althaus13</TD>
+      <TD>0.637</TD>
+      <TD>1.436</TD>
+      <TD>1.211</TD>
+      <TD>1.735</TD>
+      <TD>0.5887</TD>
+      <TD>0.0046</TD>
+      <TD>1.51</TD>
+      <TD>9</TD>
+      <TD>6.37</TD>
+      <TD>6.67</TD>
+      <TD>NaN</TD>
+      <TD>6.01</TD>
+      <TD>20.95</TD>
+      <TD>93</TD>
+      <TD>323.9</TD>
+      <TD>187</TD>
+      <TD>6.16</TD>
+      <TD>2.007</TD>
+      <TD>0.94</TD>
+      <TD>Gaia DR3 2858635674218727552</TD>
+      <TD>Keck/LRIS or Gemini-N/GMOS</TD>
+     </TR>
+     <TR>
+      <TD>25</TD>
       <TD>4235236812161147392</TD>
       <TD>Silver</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>neutron_star_regime</TD>
       <TD>298.5049347</TD>
@@ -1364,7 +1703,7 @@
       <TD>19:54:01.18</TD>
       <TD>-01:28:39.6</TD>
       <TD>2.3187</TD>
-      <TD>0.0697</TD>
+      <TD>0.07</TD>
       <TD>431.27</TD>
       <TD>17.21</TD>
       <TD>1.616</TD>
@@ -1380,87 +1719,157 @@
       <TD>0.919</TD>
       <TD>60</TD>
       <TD>1</TD>
-      <TD>611.433</TD>
-      <TD>3.0547</TD>
+      <TD>610.502</TD>
+      <TD>3.0387</TD>
       <TD>0.1096</TD>
       <TD>0.49</TD>
       <TD>0.018</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.7969</TD>
+      <TD>0.7972</TD>
       <TD>1.434</TD>
-      <TD>1.32</TD>
-      <TD>1.561</TD>
-      <TD>0.6761</TD>
+      <TD>1.308</TD>
+      <TD>1.577</TD>
+      <TD>0.6605</TD>
       <TD>0</TD>
+      <TD>1.447</TD>
       <TD>12</TD>
-      <TD>115.1</TD>
-      <TD>0</TD>
+      <TD>2.69</TD>
+      <TD>7.06</TD>
+      <TD>-1.99</TD>
       <TD>14.41</TD>
       <TD>24.37</TD>
-      <TD>651.6</TD>
+      <TD>131.7</TD>
+      <TD>222.7</TD>
+      <TD>385.3</TD>
       <TD>4.06</TD>
-      <TD>2.041</TD>
-      <TD>0.867</TD>
+      <TD>2.018</TD>
+      <TD>0.887</TD>
       <TD/>
       <TD>VLT/ESPRESSO or Magellan/MIKE</TD>
      </TR>
      <TR>
-      <TD>23</TD>
-      <TD>2858635674218727552</TD>
+      <TD>26</TD>
+      <TD>6024479089129559296</TD>
       <TD>Silver</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
-      <TD>WD</TD>
-      <TD>neutron_star_or_double_wd_regime</TD>
-      <TD>10.1077207</TD>
-      <TD>30.9549179</TD>
-      <TD>00:40:25.85</TD>
-      <TD>+30:57:17.7</TD>
-      <TD>3.1594</TD>
-      <TD>0.317</TD>
-      <TD>316.52</TD>
-      <TD>18.776</TD>
-      <TD>-0.066</TD>
-      <TD>11.274</TD>
-      <TD>680.8535</TD>
-      <TD>5.0889</TD>
-      <TD>4.117</TD>
-      <TD>0.2167</TD>
-      <TD>0.0919</TD>
-      <TD>0.0843</TD>
-      <TD>16.68</TD>
-      <TD>19</TD>
-      <TD>0.889</TD>
-      <TD>57</TD>
-      <TD>0.996</TD>
-      <TD>682.204</TD>
-      <TD>4.3369</TD>
-      <TD>0.0432</TD>
-      <TD>0.712</TD>
-      <TD>0.125</TD>
-      <TD>WD_SED_Bedard20_Althaus13</TD>
-      <TD>0.6368</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>M_dwarf</TD>
+      <TD>neutron_star_regime</TD>
+      <TD>248.5186717</TD>
+      <TD>-32.4837381</TD>
+      <TD>16:34:04.48</TD>
+      <TD>-32:29:01.5</TD>
+      <TD>3.7148</TD>
+      <TD>0.2192</TD>
+      <TD>269.19</TD>
+      <TD>18.789</TD>
+      <TD>2.64</TD>
+      <TD>11.129</TD>
+      <TD>827.3405</TD>
+      <TD>8.998</TD>
+      <TD>6.5162</TD>
+      <TD>0.8533</TD>
+      <TD>0.714</TD>
+      <TD>0.1181</TD>
+      <TD>111.7</TD>
+      <TD>7.64</TD>
+      <TD>1.037</TD>
+      <TD>47</TD>
+      <TD>0.998</TD>
+      <TD>825.428</TD>
+      <TD>6.5646</TD>
+      <TD>0.2126</TD>
+      <TD>0.238</TD>
+      <TD>0.019</TD>
+      <TD>Mann+2019_2MASS_MKs</TD>
+      <TD>1.0502</TD>
       <TD>1.429</TD>
-      <TD>1.159</TD>
-      <TD>1.792</TD>
-      <TD>0.5619</TD>
-      <TD>0.0106</TD>
-      <TD>9</TD>
-      <TD>1768.2</TD>
-      <TD>0</TD>
-      <TD>6</TD>
-      <TD>20.91</TD>
-      <TD>650.3</TD>
-      <TD>6.17</TD>
-      <TD>2.014</TD>
-      <TD>0.913</TD>
-      <TD>Gaia DR3 2858635674218727552</TD>
-      <TD>Keck/LRIS or Gemini-N/GMOS</TD>
+      <TD>0.995</TD>
+      <TD>2.038</TD>
+      <TD>0.5385</TD>
+      <TD>0.0574</TD>
+      <TD>1.502</TD>
+      <TD>11</TD>
+      <TD>4.28</TD>
+      <TD>6.91</TD>
+      <TD>-1.69</TD>
+      <TD>30.59</TD>
+      <TD>32.92</TD>
+      <TD>135.4</TD>
+      <TD>145.7</TD>
+      <TD>812.8</TD>
+      <TD>7.6</TD>
+      <TD>1.984</TD>
+      <TD>0.927</TD>
+      <TD/>
+      <TD>VLT/X-shooter or Gemini-S/GHOST</TD>
      </TR>
      <TR>
-      <TD>24</TD>
+      <TD>27</TD>
+      <TD>887357148346358656</TD>
+      <TD>Silver</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>M_dwarf</TD>
+      <TD>neutron_star_regime</TD>
+      <TD>104.8326376</TD>
+      <TD>28.1910139</TD>
+      <TD>06:59:19.83</TD>
+      <TD>+28:11:27.7</TD>
+      <TD>3.4007</TD>
+      <TD>0.0726</TD>
+      <TD>294.06</TD>
+      <TD>17.198</TD>
+      <TD>2.074</TD>
+      <TD>9.58</TD>
+      <TD>828.9885</TD>
+      <TD>6.6573</TD>
+      <TD>5.6431</TD>
+      <TD>0.3765</TD>
+      <TD>0.7559</TD>
+      <TD>0.0551</TD>
+      <TD>100.77</TD>
+      <TD>14.99</TD>
+      <TD>0.962</TD>
+      <TD>59</TD>
+      <TD>1</TD>
+      <TD>828.632</TD>
+      <TD>5.5992</TD>
+      <TD>0.01</TD>
+      <TD>0.383</TD>
+      <TD>0.015</TD>
+      <TD>Mann+2019_2MASS_MKs</TD>
+      <TD>0.888</TD>
+      <TD>1.428</TD>
+      <TD>1.204</TD>
+      <TD>1.684</TD>
+      <TD>0.5819</TD>
+      <TD>0.0002</TD>
+      <TD>1.44</TD>
+      <TD>12</TD>
+      <TD>3.3</TD>
+      <TD>7.02</TD>
+      <TD>-1.96</TD>
+      <TD>32.69</TD>
+      <TD>33.27</TD>
+      <TD>218.2</TD>
+      <TD>222.1</TD>
+      <TD>813.8</TD>
+      <TD>7.16</TD>
+      <TD>1.992</TD>
+      <TD>0.921</TD>
+      <TD/>
+      <TD>Keck/HIRES or HET/HPF</TD>
+     </TR>
+     <TR>
+      <TD>28</TD>
       <TD>931348922106072704</TD>
       <TD>Silver</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>sdB</TD>
       <TD>neutron_star_regime</TD>
       <TD>124.0329226</TD>
@@ -1468,7 +1877,7 @@
       <TD>08:16:07.90</TD>
       <TD>+48:03:49.7</TD>
       <TD>0.7692</TD>
-      <TD>0.0295</TD>
+      <TD>0.0303</TD>
       <TD>1300.04</TD>
       <TD>15.178</TD>
       <TD>-0.286</TD>
@@ -1484,37 +1893,739 @@
       <TD>1.077</TD>
       <TD>74</TD>
       <TD>1</TD>
-      <TD>1003.242</TD>
-      <TD>1.4215</TD>
+      <TD>1005.608</TD>
+      <TD>1.4234</TD>
       <TD>0.0432</TD>
       <TD>0.45</TD>
       <TD>0.1</TD>
       <TD>sdB_canonical_0.45Msun</TD>
-      <TD>0.8271</TD>
-      <TD>1.429</TD>
-      <TD>1.275</TD>
-      <TD>1.596</TD>
-      <TD>0.6238</TD>
+      <TD>0.8257</TD>
+      <TD>1.428</TD>
+      <TD>1.277</TD>
+      <TD>1.587</TD>
+      <TD>0.6191</TD>
       <TD>0</TD>
+      <TD>1.435</TD>
       <TD>13</TD>
-      <TD>42</TD>
+      <TD>2.23</TD>
+      <TD>6.79</TD>
       <TD>0.46</TD>
       <TD>17.07</TD>
-      <TD>19.97</TD>
-      <TD>918.8</TD>
+      <TD>19.96</TD>
+      <TD>247.5</TD>
+      <TD>289.5</TD>
+      <TD>785.3</TD>
       <TD>1.86</TD>
-      <TD>2.077</TD>
-      <TD>0.826</TD>
+      <TD>1.998</TD>
+      <TD>0.884</TD>
       <TD>PG 0812+482</TD>
       <TD>Keck/ESI or WHT/WEAVE</TD>
      </TR>
      <TR>
-      <TD>25</TD>
-      <TD>3431656505612377856</TD>
+      <TD>29</TD>
+      <TD>6417299379296056064</TD>
       <TD>Silver</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>M_dwarf</TD>
+      <TD>neutron_star_regime</TD>
+      <TD>294.8973135</TD>
+      <TD>-70.8633776</TD>
+      <TD>19:39:35.36</TD>
+      <TD>-70:51:48.2</TD>
+      <TD>1.8088</TD>
+      <TD>0.0984</TD>
+      <TD>552.86</TD>
+      <TD>18.394</TD>
+      <TD>2.251</TD>
+      <TD>9.283</TD>
+      <TD>1227.0724</TD>
+      <TD>20.0194</TD>
+      <TD>3.8366</TD>
+      <TD>0.7338</TD>
+      <TD>0.8766</TD>
+      <TD>0.1192</TD>
+      <TD>35.5</TD>
+      <TD>5.23</TD>
+      <TD>0.994</TD>
+      <TD>117</TD>
+      <TD>1</TD>
+      <TD>1231.787</TD>
+      <TD>3.601</TD>
+      <TD>0.0332</TD>
+      <TD>0.429</TD>
+      <TD>0.029</TD>
+      <TD>Mann+2019_2MASS_MKs</TD>
+      <TD>0.8422</TD>
+      <TD>1.423</TD>
+      <TD>0.919</TD>
+      <TD>2.158</TD>
+      <TD>0.5279</TD>
+      <TD>0.0888</TD>
+      <TD>1.472</TD>
+      <TD>12</TD>
+      <TD>1.76</TD>
+      <TD>7.03</TD>
+      <TD>-0.23</TD>
+      <TD>22.64</TD>
+      <TD>39</TD>
+      <TD>184.7</TD>
+      <TD>318.2</TD>
+      <TD>613.4</TD>
+      <TD>4.99</TD>
+      <TD>1.999</TD>
+      <TD>0.883</TD>
+      <TD/>
+      <TD>VLT/X-shooter or Gemini-S/GHOST</TD>
+     </TR>
+     <TR>
+      <TD>30</TD>
+      <TD>4377521279011223936</TD>
+      <TD>Silver</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>M_dwarf</TD>
+      <TD>neutron_star_regime</TD>
+      <TD>252.8756293</TD>
+      <TD>-4.4947405</TD>
+      <TD>16:51:30.15</TD>
+      <TD>-04:29:41.1</TD>
+      <TD>2.0102</TD>
+      <TD>0.0855</TD>
+      <TD>497.46</TD>
+      <TD>17.542</TD>
+      <TD>1.937</TD>
+      <TD>8.382</TD>
+      <TD>1695.6851</TD>
+      <TD>49.6272</TD>
+      <TD>5.0636</TD>
+      <TD>0.5404</TD>
+      <TD>0.4456</TD>
+      <TD>0.0538</TD>
+      <TD>49.75</TD>
+      <TD>9.37</TD>
+      <TD>0.919</TD>
+      <TD>70</TD>
+      <TD>0.908</TD>
+      <TD>1776.893</TD>
+      <TD>5.4156</TD>
+      <TD>0.0033</TD>
+      <TD>0.545</TD>
+      <TD>0.022</TD>
+      <TD>Mann+2019_2MASS_MKs</TD>
+      <TD>0.7391</TD>
+      <TD>1.415</TD>
+      <TD>1.169</TD>
+      <TD>1.702</TD>
+      <TD>0.5536</TD>
+      <TD>0.001</TD>
+      <TD>1.43</TD>
+      <TD>12</TD>
+      <TD>1.88</TD>
+      <TD>6.88</TD>
+      <TD>-0.98</TD>
+      <TD>13.75</TD>
+      <TD>18.02</TD>
+      <TD>368.6</TD>
+      <TD>483</TD>
+      <TD>957.6</TD>
+      <TD>7.01</TD>
+      <TD>1.942</TD>
+      <TD>0.84</TD>
+      <TD/>
+      <TD>VLT/X-shooter or Gemini-S/GHOST</TD>
+     </TR>
+     <TR>
+      <TD>31</TD>
+      <TD>2852194430161948544</TD>
+      <TD>Silver</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>M_dwarf</TD>
+      <TD>neutron_star_regime</TD>
+      <TD>355.1015103</TD>
+      <TD>24.2631724</TD>
+      <TD>23:40:24.36</TD>
+      <TD>+24:15:47.4</TD>
+      <TD>2.2993</TD>
+      <TD>0.0612</TD>
+      <TD>434.92</TD>
+      <TD>17.034</TD>
+      <TD>1.863</TD>
+      <TD>8.212</TD>
+      <TD>1646.324</TD>
+      <TD>39.5983</TD>
+      <TD>5.6449</TD>
+      <TD>0.1008</TD>
+      <TD>0.5812</TD>
+      <TD>0.0338</TD>
+      <TD>135.96</TD>
+      <TD>55.98</TD>
+      <TD>0.933</TD>
+      <TD>94</TD>
+      <TD>1</TD>
+      <TD>1644.744</TD>
+      <TD>5.6439</TD>
+      <TD>0.0033</TD>
+      <TD>0.545</TD>
+      <TD>0.017</TD>
+      <TD>Mann+2019_2MASS_MKs</TD>
+      <TD>0.7296</TD>
+      <TD>1.405</TD>
+      <TD>1.306</TD>
+      <TD>1.514</TD>
+      <TD>0.598</TD>
+      <TD>0</TD>
+      <TD>1.412</TD>
+      <TD>12</TD>
+      <TD>2.45</TD>
+      <TD>7.01</TD>
+      <TD>-1.5</TD>
+      <TD>13.87</TD>
+      <TD>19.95</TD>
+      <TD>330.4</TD>
+      <TD>475.3</TD>
+      <TD>852.2</TD>
+      <TD>7.83</TD>
+      <TD>2.031</TD>
+      <TD>0.881</TD>
+      <TD/>
+      <TD>Keck/HIRES or HET/HPF</TD>
+     </TR>
+     <TR>
+      <TD>32</TD>
+      <TD>6315509680873667328</TD>
+      <TD>Silver</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>M_dwarf</TD>
+      <TD>neutron_star_regime</TD>
+      <TD>228.8276849</TD>
+      <TD>-12.0349051</TD>
+      <TD>15:15:18.64</TD>
+      <TD>-12:02:05.7</TD>
+      <TD>2.5614</TD>
+      <TD>0.1406</TD>
+      <TD>390.42</TD>
+      <TD>18.409</TD>
+      <TD>2.194</TD>
+      <TD>9.848</TD>
+      <TD>806.4728</TD>
+      <TD>6.8895</TD>
+      <TD>4.1829</TD>
+      <TD>0.6671</TD>
+      <TD>0.7134</TD>
+      <TD>0.0914</TD>
+      <TD>56.84</TD>
+      <TD>6.27</TD>
+      <TD>0.917</TD>
+      <TD>89</TD>
+      <TD>0.998</TD>
+      <TD>812.251</TD>
+      <TD>4.4237</TD>
+      <TD>0.0033</TD>
+      <TD>0.35</TD>
+      <TD>0.024</TD>
+      <TD>Mann+2019_2MASS_MKs</TD>
+      <TD>0.8929</TD>
+      <TD>1.396</TD>
+      <TD>0.955</TD>
+      <TD>2.008</TD>
+      <TD>0.5116</TD>
+      <TD>0.0542</TD>
+      <TD>1.435</TD>
+      <TD>12</TD>
+      <TD>2.41</TD>
+      <TD>7.23</TD>
+      <TD>-2.23</TD>
+      <TD>26.31</TD>
+      <TD>31.42</TD>
+      <TD>171.1</TD>
+      <TD>204.3</TD>
+      <TD>681.9</TD>
+      <TD>5.23</TD>
+      <TD>1.991</TD>
+      <TD>0.89</TD>
+      <TD/>
+      <TD>VLT/X-shooter or Gemini-S/GHOST</TD>
+     </TR>
+     <TR>
+      <TD>33</TD>
+      <TD>1794416071886883328</TD>
+      <TD>Silver</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>M_dwarf</TD>
+      <TD>neutron_star_regime</TD>
+      <TD>325.8111933</TD>
+      <TD>23.0540205</TD>
+      <TD>21:43:14.69</TD>
+      <TD>+23:03:14.5</TD>
+      <TD>2.3287</TD>
+      <TD>0.1018</TD>
+      <TD>429.42</TD>
+      <TD>18.273</TD>
+      <TD>2.287</TD>
+      <TD>9.421</TD>
+      <TD>919.5329</TD>
+      <TD>10.2968</TD>
+      <TD>4.0187</TD>
+      <TD>0.636</TD>
+      <TD>0.7757</TD>
+      <TD>0.0969</TD>
+      <TD>65.2</TD>
+      <TD>6.32</TD>
+      <TD>0.937</TD>
+      <TD>70</TD>
+      <TD>1</TD>
+      <TD>924.422</TD>
+      <TD>3.7589</TD>
+      <TD>0.1894</TD>
+      <TD>0.43</TD>
+      <TD>0.022</TD>
+      <TD>Mann+2019_2MASS_MKs</TD>
+      <TD>0.8116</TD>
+      <TD>1.392</TD>
+      <TD>0.98</TD>
+      <TD>1.937</TD>
+      <TD>0.5083</TD>
+      <TD>0.034</TD>
+      <TD>1.408</TD>
+      <TD>12</TD>
+      <TD>2.23</TD>
+      <TD>7.04</TD>
+      <TD>-1.3</TD>
+      <TD>29.39</TD>
+      <TD>32.37</TD>
+      <TD>241.7</TD>
+      <TD>266.3</TD>
+      <TD>782.2</TD>
+      <TD>5.26</TD>
+      <TD>1.972</TD>
+      <TD>0.902</TD>
+      <TD/>
+      <TD>Keck/DEIMOS or Gemini/MAROON-X</TD>
+     </TR>
+     <TR>
+      <TD>34</TD>
+      <TD>2065034878810977664</TD>
+      <TD>Uncertain</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>M_dwarf</TD>
+      <TD>massive_wd_or_ns_boundary</TD>
+      <TD>312.2593652</TD>
+      <TD>39.981881</TD>
+      <TD>20:49:02.25</TD>
+      <TD>+39:58:54.8</TD>
+      <TD>2.1804</TD>
+      <TD>0.0638</TD>
+      <TD>458.62</TD>
+      <TD>17.832</TD>
+      <TD>1.917</TD>
+      <TD>9.176</TD>
+      <TD>2012.3865</TD>
+      <TD>87.3809</TD>
+      <TD>6.3297</TD>
+      <TD>0.1577</TD>
+      <TD>0.6379</TD>
+      <TD>0.0302</TD>
+      <TD>23.09</TD>
+      <TD>40.14</TD>
+      <TD>1.014</TD>
+      <TD>99</TD>
+      <TD>1</TD>
+      <TD>2037.781</TD>
+      <TD>6.3672</TD>
+      <TD>0.0266</TD>
+      <TD>0.415</TD>
+      <TD>0.02</TD>
+      <TD>Mann+2019_2MASS_MKs</TD>
+      <TD>0.8059</TD>
+      <TD>1.368</TD>
+      <TD>1.268</TD>
+      <TD>1.482</TD>
+      <TD>0.4563</TD>
+      <TD>0</TD>
+      <TD>1.378</TD>
+      <TD>12</TD>
+      <TD>3.27</TD>
+      <TD>7.21</TD>
+      <TD>-1.89</TD>
+      <TD>7.99</TD>
+      <TD>20.38</TD>
+      <TD>172.1</TD>
+      <TD>438.9</TD>
+      <TD>568.1</TD>
+      <TD>8.25</TD>
+      <TD>1.119</TD>
+      <TD>0.895</TD>
+      <TD/>
+      <TD>Keck/DEIMOS or Gemini/MAROON-X</TD>
+     </TR>
+     <TR>
+      <TD>35</TD>
+      <TD>2104775798879083392</TD>
+      <TD>Uncertain</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>M_dwarf</TD>
+      <TD>massive_wd_or_ns_boundary</TD>
+      <TD>282.7740688</TD>
+      <TD>42.5804599</TD>
+      <TD>18:51:05.78</TD>
+      <TD>+42:34:49.7</TD>
+      <TD>1.251</TD>
+      <TD>0.0914</TD>
+      <TD>799.38</TD>
+      <TD>18.484</TD>
+      <TD>1.742</TD>
+      <TD>8.617</TD>
+      <TD>1571.7685</TD>
+      <TD>90.4287</TD>
+      <TD>2.9987</TD>
+      <TD>0.24</TD>
+      <TD>0.568</TD>
+      <TD>0.0774</TD>
+      <TD>135.35</TD>
+      <TD>12.49</TD>
+      <TD>0.887</TD>
+      <TD>83</TD>
+      <TD>0.948</TD>
+      <TD>1561.444</TD>
+      <TD>3.0463</TD>
+      <TD>0.0432</TD>
+      <TD>0.49</TD>
+      <TD>0.045</TD>
+      <TD>Mann+2019_2MASS_MKs</TD>
+      <TD>0.7425</TD>
+      <TD>1.367</TD>
+      <TD>1.11</TD>
+      <TD>1.706</TD>
+      <TD>0.4833</TD>
+      <TD>0.0046</TD>
+      <TD>1.429</TD>
+      <TD>12</TD>
+      <TD>2.1</TD>
+      <TD>7.36</TD>
+      <TD>-1.59</TD>
+      <TD>14.15</TD>
+      <TD>20.13</TD>
+      <TD>301.1</TD>
+      <TD>428.4</TD>
+      <TD>839.4</TD>
+      <TD>4.07</TD>
+      <TD>1.142</TD>
+      <TD>0.85</TD>
+      <TD/>
+      <TD>Keck/DEIMOS or Gemini/MAROON-X</TD>
+     </TR>
+     <TR>
+      <TD>36</TD>
+      <TD>494399938916053248</TD>
+      <TD>Uncertain</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>M_dwarf</TD>
+      <TD>massive_wd_or_ns_boundary</TD>
+      <TD>54.1446321</TD>
+      <TD>69.0773199</TD>
+      <TD>03:36:34.71</TD>
+      <TD>+69:04:38.4</TD>
+      <TD>1.6239</TD>
+      <TD>0.1138</TD>
+      <TD>615.81</TD>
+      <TD>18.551</TD>
+      <TD>1.844</TD>
+      <TD>8.844</TD>
+      <TD>546.9028</TD>
+      <TD>4.1091</TD>
+      <TD>1.9527</TD>
+      <TD>0.1408</TD>
+      <TD>0.4355</TD>
+      <TD>0.1128</TD>
+      <TD>35.96</TD>
+      <TD>13.87</TD>
+      <TD>1</TD>
+      <TD>122</TD>
+      <TD>1</TD>
+      <TD>545.579</TD>
+      <TD>2.0162</TD>
+      <TD>0.093</TD>
+      <TD>0.435</TD>
+      <TD>0.033</TD>
+      <TD>Mann+2019_2MASS_MKs</TD>
+      <TD>0.778</TD>
+      <TD>1.356</TD>
+      <TD>1.112</TD>
+      <TD>1.664</TD>
+      <TD>0.4659</TD>
+      <TD>0.0026</TD>
+      <TD>1.404</TD>
+      <TD>12</TD>
+      <TD>2.31</TD>
+      <TD>7.57</TD>
+      <TD>-2.79</TD>
+      <TD>15.62</TD>
+      <TD>26.6</TD>
+      <TD>113</TD>
+      <TD>192.5</TD>
+      <TD>352.7</TD>
+      <TD>2.58</TD>
+      <TD>1.116</TD>
+      <TD>0.891</TD>
+      <TD/>
+      <TD>Keck/DEIMOS or Gemini/MAROON-X</TD>
+     </TR>
+     <TR>
+      <TD>37</TD>
+      <TD>1742432880112513664</TD>
+      <TD>Uncertain</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>M_dwarf</TD>
+      <TD>massive_wd_or_ns_boundary</TD>
+      <TD>322.957895</TD>
+      <TD>10.3826054</TD>
+      <TD>21:31:49.89</TD>
+      <TD>+10:22:57.4</TD>
+      <TD>1.503</TD>
+      <TD>0.0752</TD>
+      <TD>665.35</TD>
+      <TD>17.32</TD>
+      <TD>1.526</TD>
+      <TD>8.042</TD>
+      <TD>552.8611</TD>
+      <TD>3.5179</TD>
+      <TD>1.7594</TD>
+      <TD>0.0977</TD>
+      <TD>0.5494</TD>
+      <TD>0.0765</TD>
+      <TD>56.94</TD>
+      <TD>18.01</TD>
+      <TD>0.926</TD>
+      <TD>95</TD>
+      <TD>1</TD>
+      <TD>553.826</TD>
+      <TD>1.7726</TD>
+      <TD>0.0033</TD>
+      <TD>0.525</TD>
+      <TD>0.026</TD>
+      <TD>Mann+2019_2MASS_MKs</TD>
+      <TD>0.7015</TD>
+      <TD>1.353</TD>
+      <TD>1.151</TD>
+      <TD>1.587</TD>
+      <TD>0.4508</TD>
+      <TD>0.0001</TD>
+      <TD>1.377</TD>
+      <TD>12</TD>
+      <TD>1.89</TD>
+      <TD>7.55</TD>
+      <TD>-2.24</TD>
+      <TD>23.12</TD>
+      <TD>27.59</TD>
+      <TD>190.2</TD>
+      <TD>226.9</TD>
+      <TD>490</TD>
+      <TD>2.44</TD>
+      <TD>1.123</TD>
+      <TD>0.882</TD>
+      <TD/>
+      <TD>VLT/ESPRESSO or Magellan/MIKE</TD>
+     </TR>
+     <TR>
+      <TD>38</TD>
+      <TD>332248057157474176</TD>
+      <TD>Uncertain</TD>
+      <TD>Known_GaiaDR3_NSS(Orbital)</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>WD</TD>
-      <TD>neutron_star_or_double_wd_regime</TD>
+      <TD>massive_wd_or_ns_boundary</TD>
+      <TD>32.3146042</TD>
+      <TD>38.0737053</TD>
+      <TD>02:09:15.51</TD>
+      <TD>+38:04:25.3</TD>
+      <TD>11.4525</TD>
+      <TD>0.0434</TD>
+      <TD>87.32</TD>
+      <TD>16.242</TD>
+      <TD>-0.114</TD>
+      <TD>11.536</TD>
+      <TD>274.2716</TD>
+      <TD>0.1405</TD>
+      <TD>7.7548</TD>
+      <TD>0.054</TD>
+      <TD>0.031</TD>
+      <TD>0.013</TD>
+      <TD>66.32</TD>
+      <TD>143.63</TD>
+      <TD>0.9</TD>
+      <TD>66</TD>
+      <TD>1</TD>
+      <TD>274.212</TD>
+      <TD>7.7364</TD>
+      <TD>0.0565</TD>
+      <TD>0.726</TD>
+      <TD>0.07</TD>
+      <TD>WD_SED_and_GF21_consensus</TD>
+      <TD>0.5506</TD>
+      <TD>1.342</TD>
+      <TD>1.289</TD>
+      <TD>1.397</TD>
+      <TD>0.2485</TD>
+      <TD>0</TD>
+      <TD>1.342</TD>
+      <TD>9</TD>
+      <TD>8.52</TD>
+      <TD>6.67</TD>
+      <TD>2.11</TD>
+      <TD>24.82</TD>
+      <TD>27.11</TD>
+      <TD>168.9</TD>
+      <TD>184.4</TD>
+      <TD>312.1</TD>
+      <TD>11.95</TD>
+      <TD>1.377</TD>
+      <TD>0.648</TD>
+      <TD>Gaia DR3 332248057157474176</TD>
+      <TD>Keck/LRIS or Gemini-N/GMOS</TD>
+     </TR>
+     <TR>
+      <TD>39</TD>
+      <TD>4128534564505282816</TD>
+      <TD>Uncertain</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>sdB</TD>
+      <TD>massive_wd_or_ns_boundary</TD>
+      <TD>257.3193231</TD>
+      <TD>-19.4335212</TD>
+      <TD>17:09:16.64</TD>
+      <TD>-19:26:00.7</TD>
+      <TD>1.089</TD>
+      <TD>0.0276</TD>
+      <TD>918.28</TD>
+      <TD>14.829</TD>
+      <TD>-0.293</TD>
+      <TD>4.299</TD>
+      <TD>1192.9317</TD>
+      <TD>8.4721</TD>
+      <TD>2.1805</TD>
+      <TD>0.0366</TD>
+      <TD>0.0352</TD>
+      <TD>0.0286</TD>
+      <TD>58.59</TD>
+      <TD>59.6</TD>
+      <TD>0.88</TD>
+      <TD>50</TD>
+      <TD>1</TD>
+      <TD>1194.835</TD>
+      <TD>2.1798</TD>
+      <TD>0.412</TD>
+      <TD>0.45</TD>
+      <TD>0.1</TD>
+      <TD>sdB_canonical_0.45Msun</TD>
+      <TD>0.7525</TD>
+      <TD>1.342</TD>
+      <TD>1.213</TD>
+      <TD>1.475</TD>
+      <TD>0.3853</TD>
+      <TD>0</TD>
+      <TD>1.348</TD>
+      <TD>13</TD>
+      <TD>2.31</TD>
+      <TD>7.35</TD>
+      <TD>-0.14</TD>
+      <TD>15.59</TD>
+      <TD>18.27</TD>
+      <TD>286</TD>
+      <TD>335.1</TD>
+      <TD>852.6</TD>
+      <TD>2.91</TD>
+      <TD>1.141</TD>
+      <TD>0.858</TD>
+      <TD>Gaia DR3 4128534564505282816</TD>
+      <TD>VLT/UVES or VLT/X-shooter</TD>
+     </TR>
+     <TR>
+      <TD>40</TD>
+      <TD>5616450049179571712</TD>
+      <TD>Uncertain</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>M_dwarf</TD>
+      <TD>massive_wd_or_ns_boundary</TD>
+      <TD>110.1069906</TD>
+      <TD>-25.4281084</TD>
+      <TD>07:20:25.68</TD>
+      <TD>-25:25:41.2</TD>
+      <TD>1.6705</TD>
+      <TD>0.0611</TD>
+      <TD>598.64</TD>
+      <TD>17.5</TD>
+      <TD>1.802</TD>
+      <TD>8.105</TD>
+      <TD>960.9957</TD>
+      <TD>6.1571</TD>
+      <TD>2.7668</TD>
+      <TD>0.0734</TD>
+      <TD>0.2843</TD>
+      <TD>0.0453</TD>
+      <TD>102.23</TD>
+      <TD>37.71</TD>
+      <TD>0.99</TD>
+      <TD>139</TD>
+      <TD>1</TD>
+      <TD>957.975</TD>
+      <TD>2.7724</TD>
+      <TD>0.1329</TD>
+      <TD>0.562</TD>
+      <TD>0.021</TD>
+      <TD>Mann+2019_2MASS_MKs</TD>
+      <TD>0.6564</TD>
+      <TD>1.329</TD>
+      <TD>1.214</TD>
+      <TD>1.458</TD>
+      <TD>0.3427</TD>
+      <TD>0</TD>
+      <TD>1.342</TD>
+      <TD>12</TD>
+      <TD>1.87</TD>
+      <TD>7.05</TD>
+      <TD>-1.13</TD>
+      <TD>19.11</TD>
+      <TD>19.55</TD>
+      <TD>341.6</TD>
+      <TD>349.6</TD>
+      <TD>807.6</TD>
+      <TD>3.94</TD>
+      <TD>1.091</TD>
+      <TD>0.918</TD>
+      <TD/>
+      <TD>VLT/X-shooter or Gemini-S/GHOST</TD>
+     </TR>
+     <TR>
+      <TD>41</TD>
+      <TD>3431656505612377856</TD>
+      <TD>Uncertain</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>WD</TD>
+      <TD>massive_wd_or_ns_boundary</TD>
       <TD>90.1473656</TD>
       <TD>29.2485778</TD>
       <TD>06:00:35.37</TD>
@@ -1535,504 +2646,42 @@
       <TD>31.18</TD>
       <TD>0.991</TD>
       <TD>56</TD>
-      <TD>0.994</TD>
-      <TD>955.411</TD>
-      <TD>18.6922</TD>
+      <TD>0.992</TD>
+      <TD>950.601</TD>
+      <TD>18.6857</TD>
       <TD>0.0066</TD>
-      <TD>0.423</TD>
-      <TD>0.047</TD>
+      <TD>0.328</TD>
+      <TD>0.073</TD>
       <TD>WD_SED_Bedard20_Althaus13</TD>
-      <TD>0.849</TD>
-      <TD>1.426</TD>
-      <TD>1.255</TD>
-      <TD>1.632</TD>
-      <TD>0.6016</TD>
-      <TD>0.0002</TD>
-      <TD>7</TD>
-      <TD>38966</TD>
+      <TD>0.8496</TD>
+      <TD>1.327</TD>
+      <TD>1.18</TD>
+      <TD>1.495</TD>
+      <TD>0.3714</TD>
       <TD>0</TD>
-      <TD>19.89</TD>
-      <TD>20.63</TD>
-      <TD>894.1</TD>
-      <TD>24.02</TD>
-      <TD>2.016</TD>
-      <TD>0.919</TD>
+      <TD>1.348</TD>
+      <TD>7</TD>
+      <TD>8.86</TD>
+      <TD>6.67</TD>
+      <TD>NaN</TD>
+      <TD>19.94</TD>
+      <TD>20.68</TD>
+      <TD>213.4</TD>
+      <TD>221.3</TD>
+      <TD>863.9</TD>
+      <TD>23.09</TD>
+      <TD>1.342</TD>
+      <TD>0.67</TD>
       <TD>Gaia DR3 3431656505612377856</TD>
       <TD>Keck/LRIS or Gemini-N/GMOS</TD>
      </TR>
      <TR>
-      <TD>26</TD>
-      <TD>2852194430161948544</TD>
-      <TD>Silver</TD>
-      <TD>NEW_GaiaDR4_Discovery</TD>
-      <TD>M_dwarf</TD>
-      <TD>neutron_star_regime</TD>
-      <TD>355.1015103</TD>
-      <TD>24.2631724</TD>
-      <TD>23:40:24.36</TD>
-      <TD>+24:15:47.4</TD>
-      <TD>2.2993</TD>
-      <TD>0.0608</TD>
-      <TD>434.92</TD>
-      <TD>17.034</TD>
-      <TD>1.863</TD>
-      <TD>8.212</TD>
-      <TD>1646.324</TD>
-      <TD>39.5983</TD>
-      <TD>5.6449</TD>
-      <TD>0.1008</TD>
-      <TD>0.5812</TD>
-      <TD>0.0338</TD>
-      <TD>135.96</TD>
-      <TD>55.98</TD>
-      <TD>0.933</TD>
-      <TD>94</TD>
-      <TD>1</TD>
-      <TD>1544.492</TD>
-      <TD>5.6918</TD>
-      <TD>0.0033</TD>
-      <TD>0.545</TD>
-      <TD>0.017</TD>
-      <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.7291</TD>
-      <TD>1.405</TD>
-      <TD>1.312</TD>
-      <TD>1.507</TD>
-      <TD>0.6004</TD>
-      <TD>0</TD>
-      <TD>12</TD>
-      <TD>87.8</TD>
-      <TD>0</TD>
-      <TD>13.86</TD>
-      <TD>19.94</TD>
-      <TD>1225.5</TD>
-      <TD>7.83</TD>
-      <TD>2.022</TD>
-      <TD>0.848</TD>
-      <TD/>
-      <TD>Keck/HIRES or HET/HPF</TD>
-     </TR>
-     <TR>
-      <TD>27</TD>
-      <TD>6315509680873667328</TD>
-      <TD>Silver</TD>
-      <TD>NEW_GaiaDR4_Discovery</TD>
-      <TD>M_dwarf</TD>
-      <TD>neutron_star_regime</TD>
-      <TD>228.8276849</TD>
-      <TD>-12.0349051</TD>
-      <TD>15:15:18.64</TD>
-      <TD>-12:02:05.7</TD>
-      <TD>2.5614</TD>
-      <TD>0.1404</TD>
-      <TD>390.42</TD>
-      <TD>18.409</TD>
-      <TD>2.194</TD>
-      <TD>9.848</TD>
-      <TD>806.4728</TD>
-      <TD>6.8895</TD>
-      <TD>4.1829</TD>
-      <TD>0.6671</TD>
-      <TD>0.7134</TD>
-      <TD>0.0914</TD>
-      <TD>56.84</TD>
-      <TD>6.27</TD>
-      <TD>0.917</TD>
-      <TD>89</TD>
-      <TD>0.998</TD>
-      <TD>808.869</TD>
-      <TD>3.9536</TD>
-      <TD>0.0033</TD>
-      <TD>0.35</TD>
-      <TD>0.024</TD>
-      <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.8945</TD>
-      <TD>1.398</TD>
-      <TD>0.966</TD>
-      <TD>1.985</TD>
-      <TD>0.5153</TD>
-      <TD>0.0488</TD>
-      <TD>12</TD>
-      <TD>85.7</TD>
-      <TD>0</TD>
-      <TD>26.32</TD>
-      <TD>31.44</TD>
-      <TD>815.1</TD>
-      <TD>5.23</TD>
-      <TD>2.037</TD>
-      <TD>0.852</TD>
-      <TD/>
-      <TD>VLT/X-shooter or Gemini-S/GHOST</TD>
-     </TR>
-     <TR>
-      <TD>28</TD>
-      <TD>1794416071886883328</TD>
-      <TD>Silver</TD>
-      <TD>NEW_GaiaDR4_Discovery</TD>
-      <TD>M_dwarf</TD>
-      <TD>neutron_star_regime</TD>
-      <TD>325.8111933</TD>
-      <TD>23.0540205</TD>
-      <TD>21:43:14.69</TD>
-      <TD>+23:03:14.5</TD>
-      <TD>2.3287</TD>
-      <TD>0.1015</TD>
-      <TD>429.42</TD>
-      <TD>18.273</TD>
-      <TD>2.287</TD>
-      <TD>9.421</TD>
-      <TD>919.5329</TD>
-      <TD>10.2968</TD>
-      <TD>4.0187</TD>
-      <TD>0.636</TD>
-      <TD>0.7757</TD>
-      <TD>0.0969</TD>
-      <TD>65.2</TD>
-      <TD>6.32</TD>
-      <TD>0.937</TD>
-      <TD>70</TD>
-      <TD>1</TD>
-      <TD>937.532</TD>
-      <TD>3.5385</TD>
-      <TD>0.1894</TD>
-      <TD>0.43</TD>
-      <TD>0.022</TD>
-      <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.8117</TD>
-      <TD>1.39</TD>
-      <TD>0.982</TD>
-      <TD>1.921</TD>
-      <TD>0.508</TD>
-      <TD>0.0327</TD>
-      <TD>12</TD>
-      <TD>68.4</TD>
-      <TD>0</TD>
-      <TD>29.37</TD>
-      <TD>32.35</TD>
-      <TD>861.2</TD>
-      <TD>5.26</TD>
-      <TD>2.005</TD>
-      <TD>0.833</TD>
-      <TD/>
-      <TD>Keck/DEIMOS or Gemini/MAROON-X</TD>
-     </TR>
-     <TR>
-      <TD>29</TD>
-      <TD>2104775798879083392</TD>
-      <TD>Uncertain</TD>
-      <TD>NEW_GaiaDR4_Discovery</TD>
-      <TD>M_dwarf</TD>
-      <TD>massive_wd_or_ns_boundary</TD>
-      <TD>282.7740688</TD>
-      <TD>42.5804599</TD>
-      <TD>18:51:05.78</TD>
-      <TD>+42:34:49.7</TD>
-      <TD>1.251</TD>
-      <TD>0.0911</TD>
-      <TD>799.38</TD>
-      <TD>18.484</TD>
-      <TD>1.742</TD>
-      <TD>8.617</TD>
-      <TD>1571.7685</TD>
-      <TD>90.4287</TD>
-      <TD>2.9987</TD>
-      <TD>0.24</TD>
-      <TD>0.568</TD>
-      <TD>0.0774</TD>
-      <TD>135.35</TD>
-      <TD>12.49</TD>
-      <TD>0.887</TD>
-      <TD>83</TD>
-      <TD>0.824</TD>
-      <TD>1701.894</TD>
-      <TD>3.3098</TD>
-      <TD>0.0432</TD>
-      <TD>0.49</TD>
-      <TD>0.045</TD>
-      <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.7483</TD>
-      <TD>1.376</TD>
-      <TD>1.1</TD>
-      <TD>1.729</TD>
-      <TD>0.4943</TD>
-      <TD>0.0076</TD>
-      <TD>12</TD>
-      <TD>48.5</TD>
-      <TD>0</TD>
-      <TD>14.19</TD>
-      <TD>20.19</TD>
-      <TD>1198.2</TD>
-      <TD>4.07</TD>
-      <TD>1.174</TD>
-      <TD>0.827</TD>
-      <TD/>
-      <TD>Keck/DEIMOS or Gemini/MAROON-X</TD>
-     </TR>
-     <TR>
-      <TD>30</TD>
-      <TD>494399938916053248</TD>
-      <TD>Uncertain</TD>
-      <TD>NEW_GaiaDR4_Discovery</TD>
-      <TD>M_dwarf</TD>
-      <TD>massive_wd_or_ns_boundary</TD>
-      <TD>54.1446321</TD>
-      <TD>69.0773199</TD>
-      <TD>03:36:34.71</TD>
-      <TD>+69:04:38.4</TD>
-      <TD>1.6239</TD>
-      <TD>0.1136</TD>
-      <TD>615.81</TD>
-      <TD>18.551</TD>
-      <TD>1.844</TD>
-      <TD>8.844</TD>
-      <TD>546.9028</TD>
-      <TD>4.1091</TD>
-      <TD>1.9527</TD>
-      <TD>0.1408</TD>
-      <TD>0.4355</TD>
-      <TD>0.1128</TD>
-      <TD>35.96</TD>
-      <TD>13.87</TD>
-      <TD>1</TD>
-      <TD>122</TD>
-      <TD>1</TD>
-      <TD>544.928</TD>
-      <TD>2.0245</TD>
-      <TD>0.093</TD>
-      <TD>0.435</TD>
-      <TD>0.033</TD>
-      <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.7732</TD>
-      <TD>1.35</TD>
-      <TD>1.109</TD>
-      <TD>1.668</TD>
-      <TD>0.456</TD>
-      <TD>0.0028</TD>
-      <TD>12</TD>
-      <TD>58.7</TD>
-      <TD>0</TD>
-      <TD>15.58</TD>
-      <TD>26.54</TD>
-      <TD>599.3</TD>
-      <TD>2.58</TD>
-      <TD>1.144</TD>
-      <TD>0.877</TD>
-      <TD/>
-      <TD>Keck/DEIMOS or Gemini/MAROON-X</TD>
-     </TR>
-     <TR>
-      <TD>31</TD>
-      <TD>1742432880112513664</TD>
-      <TD>Uncertain</TD>
-      <TD>NEW_GaiaDR4_Discovery</TD>
-      <TD>M_dwarf</TD>
-      <TD>massive_wd_or_ns_boundary</TD>
-      <TD>322.957895</TD>
-      <TD>10.3826054</TD>
-      <TD>21:31:49.89</TD>
-      <TD>+10:22:57.4</TD>
-      <TD>1.503</TD>
-      <TD>0.0748</TD>
-      <TD>665.35</TD>
-      <TD>17.32</TD>
-      <TD>1.526</TD>
-      <TD>8.042</TD>
-      <TD>552.8611</TD>
-      <TD>3.5179</TD>
-      <TD>1.7594</TD>
-      <TD>0.0977</TD>
-      <TD>0.5494</TD>
-      <TD>0.0765</TD>
-      <TD>56.94</TD>
-      <TD>18.01</TD>
-      <TD>0.926</TD>
-      <TD>95</TD>
-      <TD>1</TD>
-      <TD>550.92</TD>
-      <TD>1.7447</TD>
-      <TD>0.0033</TD>
-      <TD>0.525</TD>
-      <TD>0.026</TD>
-      <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.7</TD>
-      <TD>1.35</TD>
-      <TD>1.171</TD>
-      <TD>1.566</TD>
-      <TD>0.4399</TD>
-      <TD>0.0001</TD>
-      <TD>12</TD>
-      <TD>43.8</TD>
-      <TD>0</TD>
-      <TD>23.1</TD>
-      <TD>27.56</TD>
-      <TD>584</TD>
-      <TD>2.44</TD>
-      <TD>1.138</TD>
-      <TD>0.871</TD>
-      <TD/>
-      <TD>VLT/ESPRESSO or Magellan/MIKE</TD>
-     </TR>
-     <TR>
-      <TD>32</TD>
-      <TD>4128534564505282816</TD>
-      <TD>Uncertain</TD>
-      <TD>NEW_GaiaDR4_Discovery</TD>
-      <TD>sdB</TD>
-      <TD>massive_wd_or_ns_boundary</TD>
-      <TD>257.3193231</TD>
-      <TD>-19.4335212</TD>
-      <TD>17:09:16.64</TD>
-      <TD>-19:26:00.7</TD>
-      <TD>1.089</TD>
-      <TD>0.0267</TD>
-      <TD>918.28</TD>
-      <TD>14.829</TD>
-      <TD>-0.293</TD>
-      <TD>4.299</TD>
-      <TD>1192.9317</TD>
-      <TD>8.4721</TD>
-      <TD>2.1805</TD>
-      <TD>0.0366</TD>
-      <TD>0.0352</TD>
-      <TD>0.0286</TD>
-      <TD>58.59</TD>
-      <TD>59.6</TD>
-      <TD>0.88</TD>
-      <TD>50</TD>
-      <TD>1</TD>
-      <TD>1180.546</TD>
-      <TD>2.1728</TD>
-      <TD>0.412</TD>
-      <TD>0.45</TD>
-      <TD>0.1</TD>
-      <TD>sdB_canonical_0.45Msun</TD>
-      <TD>0.7522</TD>
-      <TD>1.34</TD>
-      <TD>1.213</TD>
-      <TD>1.471</TD>
-      <TD>0.3784</TD>
-      <TD>0</TD>
-      <TD>13</TD>
-      <TD>41.7</TD>
-      <TD>-0.14</TD>
-      <TD>15.58</TD>
-      <TD>18.26</TD>
-      <TD>998.5</TD>
-      <TD>2.91</TD>
-      <TD>1.182</TD>
-      <TD>0.831</TD>
-      <TD>Gaia DR3 4128534564505282816</TD>
-      <TD>VLT/UVES or VLT/X-shooter</TD>
-     </TR>
-     <TR>
-      <TD>33</TD>
-      <TD>5616450049179571712</TD>
-      <TD>Uncertain</TD>
-      <TD>NEW_GaiaDR4_Discovery</TD>
-      <TD>M_dwarf</TD>
-      <TD>massive_wd_or_ns_boundary</TD>
-      <TD>110.1069906</TD>
-      <TD>-25.4281084</TD>
-      <TD>07:20:25.68</TD>
-      <TD>-25:25:41.2</TD>
-      <TD>1.6705</TD>
-      <TD>0.0607</TD>
-      <TD>598.64</TD>
-      <TD>17.5</TD>
-      <TD>1.802</TD>
-      <TD>8.105</TD>
-      <TD>960.9957</TD>
-      <TD>6.1571</TD>
-      <TD>2.7668</TD>
-      <TD>0.0734</TD>
-      <TD>0.2843</TD>
-      <TD>0.0453</TD>
-      <TD>102.23</TD>
-      <TD>37.71</TD>
-      <TD>0.99</TD>
-      <TD>139</TD>
-      <TD>1</TD>
-      <TD>955.411</TD>
-      <TD>2.786</TD>
-      <TD>0.1329</TD>
-      <TD>0.562</TD>
-      <TD>0.021</TD>
-      <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.6559</TD>
-      <TD>1.328</TD>
-      <TD>1.221</TD>
-      <TD>1.448</TD>
-      <TD>0.3295</TD>
-      <TD>0</TD>
-      <TD>12</TD>
-      <TD>43.4</TD>
-      <TD>0</TD>
-      <TD>19.11</TD>
-      <TD>19.55</TD>
-      <TD>826.2</TD>
-      <TD>3.94</TD>
-      <TD>1.17</TD>
-      <TD>0.853</TD>
-      <TD/>
-      <TD>VLT/X-shooter or Gemini-S/GHOST</TD>
-     </TR>
-     <TR>
-      <TD>34</TD>
-      <TD>332248057157474176</TD>
-      <TD>Uncertain</TD>
-      <TD>Known_GaiaDR3_NSS(Orbital)</TD>
-      <TD>WD</TD>
-      <TD>massive_wd_or_ns_boundary</TD>
-      <TD>32.3146042</TD>
-      <TD>38.0737053</TD>
-      <TD>02:09:15.51</TD>
-      <TD>+38:04:25.3</TD>
-      <TD>11.4525</TD>
-      <TD>0.0429</TD>
-      <TD>87.32</TD>
-      <TD>16.242</TD>
-      <TD>-0.114</TD>
-      <TD>11.536</TD>
-      <TD>274.2716</TD>
-      <TD>0.1405</TD>
-      <TD>7.7548</TD>
-      <TD>0.054</TD>
-      <TD>0.031</TD>
-      <TD>0.013</TD>
-      <TD>66.32</TD>
-      <TD>143.63</TD>
-      <TD>0.9</TD>
-      <TD>66</TD>
-      <TD>1</TD>
-      <TD>274.611</TD>
-      <TD>7.7143</TD>
-      <TD>0.0565</TD>
-      <TD>0.727</TD>
-      <TD>0.068</TD>
-      <TD>WD_SED_and_GF21_consensus</TD>
-      <TD>0.5506</TD>
-      <TD>1.322</TD>
-      <TD>1.266</TD>
-      <TD>1.377</TD>
-      <TD>0.1458</TD>
-      <TD>0</TD>
-      <TD>9</TD>
-      <TD>20227.3</TD>
-      <TD>2.11</TD>
-      <TD>24.6</TD>
-      <TD>26.87</TD>
-      <TD>337.8</TD>
-      <TD>12.02</TD>
-      <TD>1.31</TD>
-      <TD>0.712</TD>
-      <TD>Gaia DR3 332248057157474176</TD>
-      <TD>Keck/LRIS or Gemini-N/GMOS</TD>
-     </TR>
-     <TR>
-      <TD>35</TD>
+      <TD>42</TD>
       <TD>3120657648832037504</TD>
       <TD>Uncertain</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>massive_wd_or_ns_boundary</TD>
       <TD>98.8723026</TD>
@@ -2040,7 +2689,7 @@
       <TD>06:35:29.35</TD>
       <TD>+01:13:36.1</TD>
       <TD>4.3995</TD>
-      <TD>0.0309</TD>
+      <TD>0.0317</TD>
       <TD>227.3</TD>
       <TD>15.331</TD>
       <TD>1.705</TD>
@@ -2056,35 +2705,41 @@
       <TD>0.917</TD>
       <TD>83</TD>
       <TD>1</TD>
-      <TD>516.821</TD>
-      <TD>4.3782</TD>
+      <TD>518.115</TD>
+      <TD>4.8135</TD>
       <TD>0.0033</TD>
       <TD>0.54</TD>
       <TD>0.015</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.6545</TD>
-      <TD>1.307</TD>
-      <TD>1.273</TD>
-      <TD>1.343</TD>
-      <TD>0.0213</TD>
+      <TD>0.6548</TD>
+      <TD>1.308</TD>
+      <TD>1.275</TD>
+      <TD>1.341</TD>
+      <TD>0.0165</TD>
       <TD>0</TD>
+      <TD>1.308</TD>
       <TD>12</TD>
-      <TD>52.7</TD>
-      <TD>0</TD>
+      <TD>2.04</TD>
+      <TD>7.17</TD>
+      <TD>-1.73</TD>
       <TD>17.62</TD>
       <TD>29.14</TD>
-      <TD>547</TD>
+      <TD>136.6</TD>
+      <TD>226</TD>
+      <TD>330.8</TD>
       <TD>6.82</TD>
-      <TD>1.117</TD>
-      <TD>0.911</TD>
+      <TD>1.1</TD>
+      <TD>0.919</TD>
       <TD/>
       <TD>VLT/ESPRESSO or Magellan/MIKE</TD>
      </TR>
      <TR>
-      <TD>36</TD>
+      <TD>43</TD>
       <TD>5342704677904582912</TD>
       <TD>Uncertain</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>sdB</TD>
       <TD>massive_wd_or_ns_boundary</TD>
       <TD>173.1127817</TD>
@@ -2092,7 +2747,7 @@
       <TD>11:32:27.07</TD>
       <TD>-57:39:00.8</TD>
       <TD>0.5454</TD>
-      <TD>0.0361</TD>
+      <TD>0.0367</TD>
       <TD>1833.36</TD>
       <TD>16.554</TD>
       <TD>0.008</TD>
@@ -2108,35 +2763,41 @@
       <TD>1.01</TD>
       <TD>99</TD>
       <TD>1</TD>
-      <TD>1194.621</TD>
-      <TD>1.0996</TD>
+      <TD>1202.011</TD>
+      <TD>1.0993</TD>
       <TD>0.0764</TD>
       <TD>0.45</TD>
       <TD>0.1</TD>
       <TD>sdB_canonical_0.45Msun</TD>
-      <TD>0.7141</TD>
-      <TD>1.295</TD>
-      <TD>1.092</TD>
-      <TD>1.544</TD>
-      <TD>0.3557</TD>
-      <TD>0.0002</TD>
+      <TD>0.7154</TD>
+      <TD>1.297</TD>
+      <TD>1.093</TD>
+      <TD>1.54</TD>
+      <TD>0.3566</TD>
+      <TD>0.0003</TD>
+      <TD>1.329</TD>
       <TD>10</TD>
-      <TD>28.3</TD>
+      <TD>1.51</TD>
+      <TD>6.4</TD>
       <TD>0.99</TD>
       <TD>7.24</TD>
-      <TD>17.97</TD>
-      <TD>989.5</TD>
+      <TD>17.98</TD>
+      <TD>138.4</TD>
+      <TD>343.5</TD>
+      <TD>398.8</TD>
       <TD>1.46</TD>
-      <TD>1.199</TD>
-      <TD>0.826</TD>
+      <TD>1.089</TD>
+      <TD>0.904</TD>
       <TD/>
       <TD>VLT/UVES or VLT/X-shooter</TD>
      </TR>
      <TR>
-      <TD>37</TD>
+      <TD>44</TD>
       <TD>5886439875337716864</TD>
       <TD>Uncertain</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>massive_wd_or_ns_boundary</TD>
       <TD>229.0299756</TD>
@@ -2144,7 +2805,7 @@
       <TD>15:16:07.19</TD>
       <TD>-55:48:24.0</TD>
       <TD>6.0642</TD>
-      <TD>0.0614</TD>
+      <TD>0.0618</TD>
       <TD>164.9</TD>
       <TD>17.105</TD>
       <TD>2.591</TD>
@@ -2159,36 +2820,42 @@
       <TD>11.79</TD>
       <TD>0.951</TD>
       <TD>120</TD>
-      <TD>1</TD>
-      <TD>19.362</TD>
-      <TD>0.8181</TD>
+      <TD>0.998</TD>
+      <TD>19.36</TD>
+      <TD>0.8151</TD>
       <TD>0.0033</TD>
       <TD>0.308</TD>
       <TD>0.015</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.8388</TD>
+      <TD>0.8381</TD>
       <TD>1.288</TD>
-      <TD>1.07</TD>
-      <TD>1.538</TD>
-      <TD>0.3535</TD>
+      <TD>1.067</TD>
+      <TD>1.548</TD>
+      <TD>0.3577</TD>
       <TD>0.0001</TD>
+      <TD>1.291</TD>
       <TD>12</TD>
-      <TD>345.4</TD>
-      <TD>0</TD>
-      <TD>68.14</TD>
-      <TD>79.76</TD>
-      <TD>66.4</TD>
+      <TD>3.87</TD>
+      <TD>6.99</TD>
+      <TD>-1.65</TD>
+      <TD>68.13</TD>
+      <TD>79.74</TD>
+      <TD>13.6</TD>
+      <TD>15.9</TD>
+      <TD>56.7</TD>
       <TD>1</TD>
-      <TD>1.122</TD>
-      <TD>0.89</TD>
+      <TD>1.104</TD>
+      <TD>0.893</TD>
       <TD/>
       <TD>VLT/ESPRESSO or Magellan/MIKE</TD>
      </TR>
      <TR>
-      <TD>38</TD>
+      <TD>45</TD>
       <TD>4744087975990080896</TD>
       <TD>Uncertain</TD>
       <TD>Known_GaiaDR3_NSS(Orbital)</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>massive_wd_or_ns_boundary</TD>
       <TD>34.2130002</TD>
@@ -2196,7 +2863,7 @@
       <TD>02:16:51.12</TD>
       <TD>-53:21:41.9</TD>
       <TD>2.1389</TD>
-      <TD>0.0455</TD>
+      <TD>0.0461</TD>
       <TD>467.54</TD>
       <TD>17.092</TD>
       <TD>1.566</TD>
@@ -2212,35 +2879,99 @@
       <TD>0.913</TD>
       <TD>80</TD>
       <TD>1</TD>
-      <TD>626.731</TD>
-      <TD>2.4509</TD>
+      <TD>627.654</TD>
+      <TD>2.7451</TD>
       <TD>0.4651</TD>
       <TD>0.488</TD>
       <TD>0.018</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.6686</TD>
-      <TD>1.277</TD>
-      <TD>1.157</TD>
-      <TD>1.407</TD>
-      <TD>0.2114</TD>
+      <TD>0.6671</TD>
+      <TD>1.276</TD>
+      <TD>1.151</TD>
+      <TD>1.413</TD>
+      <TD>0.223</TD>
       <TD>0</TD>
+      <TD>1.28</TD>
       <TD>12</TD>
-      <TD>53</TD>
-      <TD>0</TD>
-      <TD>27.65</TD>
-      <TD>28.15</TD>
-      <TD>625.3</TD>
+      <TD>2.03</TD>
+      <TD>7.68</TD>
+      <TD>-2.89</TD>
+      <TD>27.64</TD>
+      <TD>28.14</TD>
+      <TD>235</TD>
+      <TD>239.3</TD>
+      <TD>613.8</TD>
       <TD>3.7</TD>
-      <TD>1.13</TD>
-      <TD>0.892</TD>
+      <TD>1.098</TD>
+      <TD>0.9</TD>
       <TD>2MASS J02165103-5321418</TD>
       <TD>VLT/ESPRESSO or Magellan/MIKE</TD>
      </TR>
      <TR>
-      <TD>39</TD>
+      <TD>46</TD>
+      <TD>5676802452882094336</TD>
+      <TD>Uncertain</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>M_dwarf</TD>
+      <TD>massive_wd_or_ns_boundary</TD>
+      <TD>143.5059939</TD>
+      <TD>-21.6712207</TD>
+      <TD>09:34:01.44</TD>
+      <TD>-21:40:16.4</TD>
+      <TD>3.4335</TD>
+      <TD>0.0602</TD>
+      <TD>291.25</TD>
+      <TD>16.969</TD>
+      <TD>1.907</TD>
+      <TD>9.346</TD>
+      <TD>1473.152</TD>
+      <TD>44.5668</TD>
+      <TD>7.8711</TD>
+      <TD>0.3453</TD>
+      <TD>0.8074</TD>
+      <TD>0.0164</TD>
+      <TD>113.4</TD>
+      <TD>22.79</TD>
+      <TD>0.921</TD>
+      <TD>83</TD>
+      <TD>0.978</TD>
+      <TD>1519.992</TD>
+      <TD>8.3005</TD>
+      <TD>0.0033</TD>
+      <TD>0.396</TD>
+      <TD>0.015</TD>
+      <TD>Mann+2019_2MASS_MKs</TD>
+      <TD>0.7415</TD>
+      <TD>1.274</TD>
+      <TD>1.173</TD>
+      <TD>1.38</TD>
+      <TD>0.161</TD>
+      <TD>0</TD>
+      <TD>1.278</TD>
+      <TD>13</TD>
+      <TD>2.79</TD>
+      <TD>7.03</TD>
+      <TD>-1.76</TD>
+      <TD>26.34</TD>
+      <TD>28.7</TD>
+      <TD>326.2</TD>
+      <TD>355.4</TD>
+      <TD>1050.3</TD>
+      <TD>10.32</TD>
+      <TD>1.071</TD>
+      <TD>0.928</TD>
+      <TD/>
+      <TD>VLT/ESPRESSO or Magellan/MIKE</TD>
+     </TR>
+     <TR>
+      <TD>47</TD>
       <TD>4290083162271065344</TD>
       <TD>Uncertain</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>massive_wd_or_ns_boundary</TD>
       <TD>294.7997737</TD>
@@ -2248,7 +2979,7 @@
       <TD>19:39:11.95</TD>
       <TD>+04:00:33.1</TD>
       <TD>1.649</TD>
-      <TD>0.0805</TD>
+      <TD>0.0808</TD>
       <TD>606.42</TD>
       <TD>17.668</TD>
       <TD>1.647</TD>
@@ -2263,36 +2994,100 @@
       <TD>13.73</TD>
       <TD>0.928</TD>
       <TD>79</TD>
-      <TD>0.87</TD>
-      <TD>1731.3</TD>
-      <TD>3.8016</TD>
+      <TD>0.946</TD>
+      <TD>1971.286</TD>
+      <TD>4.3182</TD>
       <TD>0.0033</TD>
       <TD>0.518</TD>
       <TD>0.025</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.64</TD>
-      <TD>1.269</TD>
-      <TD>1.052</TD>
-      <TD>1.539</TD>
-      <TD>0.3283</TD>
-      <TD>0.0006</TD>
-      <TD>12</TD>
-      <TD>51.8</TD>
+      <TD>0.6376</TD>
+      <TD>1.265</TD>
+      <TD>1.107</TD>
+      <TD>1.453</TD>
+      <TD>0.2641</TD>
       <TD>0</TD>
-      <TD>18.47</TD>
-      <TD>20.05</TD>
-      <TD>1328.1</TD>
-      <TD>6.16</TD>
-      <TD>1.167</TD>
-      <TD>0.838</TD>
+      <TD>1.288</TD>
+      <TD>12</TD>
+      <TD>2.27</TD>
+      <TD>7.59</TD>
+      <TD>-1.59</TD>
+      <TD>18.44</TD>
+      <TD>20.01</TD>
+      <TD>499.7</TD>
+      <TD>542.3</TD>
+      <TD>1221.6</TD>
+      <TD>6.17</TD>
+      <TD>1.096</TD>
+      <TD>0.9</TD>
       <TD/>
       <TD>VLT/X-shooter or Gemini-S/GHOST</TD>
      </TR>
      <TR>
-      <TD>40</TD>
+      <TD>48</TD>
+      <TD>252329740960393984</TD>
+      <TD>Uncertain</TD>
+      <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
+      <TD>sdB</TD>
+      <TD>massive_wd_or_ns_boundary</TD>
+      <TD>67.8010578</TD>
+      <TD>42.9861398</TD>
+      <TD>04:31:12.25</TD>
+      <TD>+42:59:10.1</TD>
+      <TD>1.6932</TD>
+      <TD>0.024</TD>
+      <TD>590.61</TD>
+      <TD>14.56</TD>
+      <TD>-0.272</TD>
+      <TD>5.065</TD>
+      <TD>2080.0633</TD>
+      <TD>112.9621</TD>
+      <TD>4.7549</TD>
+      <TD>0.2462</TD>
+      <TD>0.3229</TD>
+      <TD>0.0334</TD>
+      <TD>55.56</TD>
+      <TD>19.31</TD>
+      <TD>1.071</TD>
+      <TD>52</TD>
+      <TD>0.904</TD>
+      <TD>2112.983</TD>
+      <TD>4.8439</TD>
+      <TD>0.4452</TD>
+      <TD>0.45</TD>
+      <TD>0.1</TD>
+      <TD>sdB_canonical_0.45Msun</TD>
+      <TD>0.6827</TD>
+      <TD>1.256</TD>
+      <TD>1.146</TD>
+      <TD>1.364</TD>
+      <TD>0.1262</TD>
+      <TD>0</TD>
+      <TD>1.258</TD>
+      <TD>12</TD>
+      <TD>2.29</TD>
+      <TD>6.77</TD>
+      <TD>-0.26</TD>
+      <TD>12.79</TD>
+      <TD>15.5</TD>
+      <TD>413.6</TD>
+      <TD>501.5</TD>
+      <TD>1154.6</TD>
+      <TD>6.46</TD>
+      <TD>1.115</TD>
+      <TD>0.884</TD>
+      <TD>RL 105</TD>
+      <TD>Keck/ESI or WHT/WEAVE</TD>
+     </TR>
+     <TR>
+      <TD>49</TD>
       <TD>6458289756891994240</TD>
       <TD>Uncertain</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>sdB</TD>
       <TD>massive_wd_or_ns_boundary</TD>
       <TD>323.2303396</TD>
@@ -2300,7 +3095,7 @@
       <TD>21:32:55.28</TD>
       <TD>-59:20:49.2</TD>
       <TD>1.1778</TD>
-      <TD>0.0204</TD>
+      <TD>0.0215</TD>
       <TD>849.06</TD>
       <TD>14.391</TD>
       <TD>-0.355</TD>
@@ -2315,36 +3110,42 @@
       <TD>123.23</TD>
       <TD>1.049</TD>
       <TD>115</TD>
-      <TD>1</TD>
-      <TD>1338.215</TD>
-      <TD>2.4579</TD>
+      <TD>0.998</TD>
+      <TD>1342.429</TD>
+      <TD>2.4722</TD>
       <TD>0.0033</TD>
       <TD>0.45</TD>
       <TD>0.1</TD>
       <TD>sdB_canonical_0.45Msun</TD>
-      <TD>0.6801</TD>
-      <TD>1.255</TD>
-      <TD>1.143</TD>
-      <TD>1.362</TD>
-      <TD>0.1232</TD>
+      <TD>0.6798</TD>
+      <TD>1.254</TD>
+      <TD>1.146</TD>
+      <TD>1.36</TD>
+      <TD>0.1184</TD>
       <TD>0</TD>
+      <TD>1.256</TD>
       <TD>15</TD>
-      <TD>41.9</TD>
+      <TD>1.93</TD>
+      <TD>6.7</TD>
       <TD>-0.43</TD>
-      <TD>16.25</TD>
-      <TD>17.09</TD>
-      <TD>1043.4</TD>
+      <TD>16.24</TD>
+      <TD>17.08</TD>
+      <TD>355.8</TD>
+      <TD>374.2</TD>
+      <TD>991.6</TD>
       <TD>3.35</TD>
-      <TD>1.162</TD>
-      <TD>0.85</TD>
+      <TD>1.096</TD>
+      <TD>0.909</TD>
       <TD>EC 21292-5934</TD>
       <TD>VLT/UVES or VLT/X-shooter</TD>
      </TR>
      <TR>
-      <TD>41</TD>
+      <TD>50</TD>
       <TD>575883165101784064</TD>
       <TD>Uncertain</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>massive_wd_or_ns_boundary</TD>
       <TD>8.2243931</TD>
@@ -2352,7 +3153,7 @@
       <TD>00:32:53.85</TD>
       <TD>+88:10:23.5</TD>
       <TD>1.333</TD>
-      <TD>0.0889</TD>
+      <TD>0.0892</TD>
       <TD>750.2</TD>
       <TD>18.447</TD>
       <TD>1.785</TD>
@@ -2368,35 +3169,41 @@
       <TD>1.021</TD>
       <TD>84</TD>
       <TD>1</TD>
-      <TD>983.546</TD>
-      <TD>2.1523</TD>
+      <TD>981.282</TD>
+      <TD>2.2271</TD>
       <TD>0.6146</TD>
       <TD>0.493</TD>
       <TD>0.035</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.6425</TD>
+      <TD>0.6421</TD>
       <TD>1.248</TD>
-      <TD>0.97</TD>
-      <TD>1.607</TD>
-      <TD>0.3532</TD>
-      <TD>0.0035</TD>
+      <TD>0.972</TD>
+      <TD>1.605</TD>
+      <TD>0.3462</TD>
+      <TD>0.0032</TD>
+      <TD>1.278</TD>
       <TD>12</TD>
-      <TD>23.4</TD>
-      <TD>0</TD>
+      <TD>1.39</TD>
+      <TD>7.29</TD>
+      <TD>-2.06</TD>
       <TD>11.3</TD>
       <TD>24</TD>
-      <TD>833.3</TD>
+      <TD>155</TD>
+      <TD>329.2</TD>
+      <TD>392.4</TD>
       <TD>3.1</TD>
-      <TD>1.108</TD>
-      <TD>0.903</TD>
+      <TD>1.186</TD>
+      <TD>0.827</TD>
       <TD/>
       <TD>Keck/DEIMOS or Gemini/MAROON-X</TD>
      </TR>
      <TR>
-      <TD>42</TD>
+      <TD>51</TD>
       <TD>988173469736683136</TD>
       <TD>Uncertain</TD>
       <TD>Known_GaiaDR3_NSS(Orbital)</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>M_dwarf</TD>
       <TD>massive_wd_or_ns_boundary</TD>
       <TD>109.0438411</TD>
@@ -2404,7 +3211,7 @@
       <TD>07:16:10.52</TD>
       <TD>+55:50:52.8</TD>
       <TD>2.9293</TD>
-      <TD>0.0395</TD>
+      <TD>0.0401</TD>
       <TD>341.38</TD>
       <TD>16.192</TD>
       <TD>1.838</TD>
@@ -2420,35 +3227,41 @@
       <TD>0.936</TD>
       <TD>67</TD>
       <TD>1</TD>
-      <TD>1034.31</TD>
-      <TD>5.618</TD>
+      <TD>1044.6</TD>
+      <TD>4.6904</TD>
       <TD>0.1462</TD>
       <TD>0.555</TD>
       <TD>0.015</TD>
       <TD>Mann+2019_2MASS_MKs</TD>
-      <TD>0.5946</TD>
+      <TD>0.5942</TD>
       <TD>1.244</TD>
-      <TD>1.14</TD>
-      <TD>1.354</TD>
-      <TD>0.1098</TD>
+      <TD>1.132</TD>
+      <TD>1.366</TD>
+      <TD>0.1334</TD>
       <TD>0</TD>
+      <TD>1.246</TD>
       <TD>12</TD>
-      <TD>30.9</TD>
-      <TD>0</TD>
-      <TD>24.47</TD>
-      <TD>28.35</TD>
-      <TD>845.4</TD>
+      <TD>1.52</TD>
+      <TD>6.8</TD>
+      <TD>-1.12</TD>
+      <TD>24.46</TD>
+      <TD>28.34</TD>
+      <TD>325.8</TD>
+      <TD>377.4</TD>
+      <TD>729.5</TD>
       <TD>7.18</TD>
-      <TD>1.172</TD>
-      <TD>0.869</TD>
+      <TD>1.089</TD>
+      <TD>0.898</TD>
       <TD>UCAC4 730-045415</TD>
       <TD>Keck/HIRES or HET/HPF</TD>
      </TR>
      <TR>
-      <TD>43</TD>
+      <TD>52</TD>
       <TD>3649963989549165440</TD>
       <TD>Uncertain</TD>
       <TD>Known_GaiaDR3_NSS(Orbital)</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>sdB</TD>
       <TD>massive_wd_or_ns_boundary</TD>
       <TD>218.3785941</TD>
@@ -2456,7 +3269,7 @@
       <TD>14:33:30.86</TD>
       <TD>-01:14:43.0</TD>
       <TD>1.3725</TD>
-      <TD>0.0241</TD>
+      <TD>0.0251</TD>
       <TD>728.59</TD>
       <TD>14.316</TD>
       <TD>-0.398</TD>
@@ -2472,35 +3285,41 @@
       <TD>0.987</TD>
       <TD>66</TD>
       <TD>1</TD>
-      <TD>1127.413</TD>
-      <TD>2.5541</TD>
+      <TD>1140.048</TD>
+      <TD>2.5569</TD>
       <TD>0.0033</TD>
       <TD>0.45</TD>
       <TD>0.1</TD>
       <TD>sdB_canonical_0.45Msun</TD>
-      <TD>0.6671</TD>
+      <TD>0.6674</TD>
       <TD>1.239</TD>
-      <TD>1.128</TD>
-      <TD>1.345</TD>
-      <TD>0.0928</TD>
+      <TD>1.133</TD>
+      <TD>1.341</TD>
+      <TD>0.0834</TD>
       <TD>0</TD>
+      <TD>1.241</TD>
       <TD>15</TD>
-      <TD>46.6</TD>
+      <TD>1.98</TD>
+      <TD>6.61</TD>
       <TD>0.01</TD>
       <TD>13.66</TD>
       <TD>17.82</TD>
-      <TD>930</TD>
+      <TD>259</TD>
+      <TD>337.7</TD>
+      <TD>713.2</TD>
       <TD>3.49</TD>
-      <TD>1.112</TD>
-      <TD>0.891</TD>
+      <TD>1.081</TD>
+      <TD>0.908</TD>
       <TD>BPS BS 16981-0016</TD>
       <TD>VLT/UVES or VLT/X-shooter</TD>
      </TR>
      <TR>
-      <TD>44</TD>
+      <TD>53</TD>
       <TD>6066406014450892288</TD>
       <TD>Uncertain</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>Orbital</TD>
       <TD>sdB</TD>
       <TD>massive_wd_or_ns_boundary</TD>
       <TD>197.1009434</TD>
@@ -2508,7 +3327,7 @@
       <TD>13:08:24.23</TD>
       <TD>-56:42:17.0</TD>
       <TD>0.5336</TD>
-      <TD>0.0581</TD>
+      <TD>0.0585</TD>
       <TD>1873.93</TD>
       <TD>17.365</TD>
       <TD>0.195</TD>
@@ -2523,36 +3342,42 @@
       <TD>21.05</TD>
       <TD>0.973</TD>
       <TD>170</TD>
-      <TD>0.866</TD>
-      <TD>1544.492</TD>
-      <TD>1.2385</TD>
+      <TD>0.848</TD>
+      <TD>1493.055</TD>
+      <TD>1.2108</TD>
       <TD>0.0033</TD>
       <TD>0.45</TD>
       <TD>0.1</TD>
       <TD>sdB_canonical_0.45Msun</TD>
-      <TD>0.6663</TD>
-      <TD>1.239</TD>
-      <TD>0.972</TD>
-      <TD>1.618</TD>
-      <TD>0.3358</TD>
-      <TD>0.0078</TD>
+      <TD>0.6666</TD>
+      <TD>1.237</TD>
+      <TD>0.989</TD>
+      <TD>1.597</TD>
+      <TD>0.3316</TD>
+      <TD>0.0066</TD>
+      <TD>1.32</TD>
       <TD>10</TD>
-      <TD>20.8</TD>
+      <TD>2.04</TD>
+      <TD>6.45</TD>
       <TD>2.34</TD>
-      <TD>17.08</TD>
-      <TD>17.09</TD>
-      <TD>1101.5</TD>
+      <TD>17.07</TD>
+      <TD>17.07</TD>
+      <TD>400.3</TD>
+      <TD>400.4</TD>
+      <TD>1100.4</TD>
       <TD>1.61</TD>
-      <TD>1.264</TD>
-      <TD>0.766</TD>
+      <TD>1.203</TD>
+      <TD>0.801</TD>
       <TD/>
       <TD>VLT/UVES or VLT/X-shooter</TD>
      </TR>
      <TR>
-      <TD>45</TD>
+      <TD>54</TD>
       <TD>3418150890754354304</TD>
       <TD>Uncertain</TD>
       <TD>NEW_GaiaDR4_Discovery</TD>
+      <TD>nss_two_body_orbit</TD>
+      <TD>OrbitalAlternative</TD>
       <TD>WD</TD>
       <TD>massive_wd_or_ns_boundary</TD>
       <TD>81.761334</TD>
@@ -2560,7 +3385,7 @@
       <TD>05:27:02.72</TD>
       <TD>+26:38:16.8</TD>
       <TD>17.2411</TD>
-      <TD>0.1692</TD>
+      <TD>0.1694</TD>
       <TD>58</TD>
       <TD>18.188</TD>
       <TD>-0.558</TD>
@@ -2575,28 +3400,32 @@
       <TD>9.31</TD>
       <TD>1</TD>
       <TD>46</TD>
-      <TD>0.92</TD>
+      <TD>0.896</TD>
       <TD>17.282</TD>
-      <TD>1.7883</TD>
+      <TD>1.8152</TD>
       <TD>0.0963</TD>
       <TD>0.938</TD>
-      <TD>0.057</TD>
+      <TD>0.059</TD>
       <TD>WD_SED_and_GF21_consensus</TD>
-      <TD>0.3996</TD>
-      <TD>1.235</TD>
-      <TD>1.032</TD>
-      <TD>1.466</TD>
-      <TD>0.2589</TD>
+      <TD>0.4004</TD>
+      <TD>1.236</TD>
+      <TD>1.038</TD>
+      <TD>1.459</TD>
+      <TD>0.2591</TD>
       <TD>0</TD>
+      <TD>1.235</TD>
       <TD>9</TD>
-      <TD>59604.2</TD>
+      <TD>9.85</TD>
+      <TD>6.67</TD>
       <TD>-1.14</TD>
-      <TD>62.54</TD>
-      <TD>62.66</TD>
-      <TD>48.1</TD>
+      <TD>62.58</TD>
+      <TD>62.7</TD>
+      <TD>36.4</TD>
+      <TD>36.5</TD>
+      <TD>48</TD>
       <TD>2.92</TD>
-      <TD>1.322</TD>
-      <TD>0.698</TD>
+      <TD>1.192</TD>
+      <TD>0.805</TD>
       <TD>GALEX J052702.5+263818</TD>
       <TD>Keck/LRIS or Gemini-N/GMOS</TD>
      </TR>

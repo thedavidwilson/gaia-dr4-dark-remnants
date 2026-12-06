@@ -98,27 +98,32 @@ def _eval_circular_period_grid_padded(
 @jax.jit
 def _refine_peaks_eccentric_per_boot(
     t_days: jnp.ndarray,
+    t_center_days: jnp.ndarray,
     tau_yr: jnp.ndarray,
     sin_psi: jnp.ndarray,
     cos_psi: jnp.ndarray,
     plx_fac: jnp.ndarray,
     w_mas: jnp.ndarray,
     u_vec: jnp.ndarray,
-    cand_periods: jnp.ndarray,
+    peak_freqs: jnp.ndarray,
+    df_step: jnp.ndarray,
     ecc_grid: jnp.ndarray,
     m0_grid: jnp.ndarray,
 ) -> tuple[jnp.ndarray, jnp.ndarray, jnp.ndarray, jnp.ndarray, jnp.ndarray]:
-    """Refine top period peaks symmetrically over (P, e, M0) for a single bootstrap draw."""
+    """Refine top period peaks symmetrically over (f, e, M0) via coarse search + 3D zoom.
+
+    Stage 2a evaluates a coarse (e, M0) grid across e in [0.0, 0.88] at each candidate peak
+    frequency (including the 0.5*f_top1 subharmonic so highly eccentric e >= 0.80 orbits whose
+    circular periodogram peaks at P/2 are recovered cleanly). Stage 2b then runs a 3-round
+    3x3x3 local zoom in (f, e, M0) on the top 3 coarse peaks to reach sub-percent accuracy in
+    (P, e, M0) up to e <= 0.93 without discrete M0-grid aliasing.
+    """
     base5 = jnp.stack([sin_psi, cos_psi, plx_fac, tau_yr * sin_psi, tau_yr * cos_psi], axis=-1)
     eye9 = jnp.eye(9, dtype=jnp.float64) * 1e-9
+    t_rel = t_days - t_center_days
 
-    pp, ee, mm = jnp.meshgrid(cand_periods, ecc_grid, m0_grid, indexing="ij")
-    p_flat = pp.ravel()
-    e_flat = ee.ravel()
-    m_flat = mm.ravel()
-
-    def _eval_tuple(p_d: jnp.ndarray, ecc: jnp.ndarray, m0: jnp.ndarray) -> tuple[jnp.ndarray, jnp.ndarray, jnp.ndarray]:
-        mean_anom = (2.0 * jnp.pi / p_d) * t_days + m0
+    def _eval_tuple(f_val: jnp.ndarray, ecc: jnp.ndarray, m0: jnp.ndarray) -> tuple[jnp.ndarray, jnp.ndarray, jnp.ndarray]:
+        mean_anom = (2.0 * jnp.pi * f_val) * t_rel + m0
         e_anom = solve_kepler_jax(mean_anom, ecc)
         x_orb = jnp.cos(e_anom) - ecc
         y_orb = jnp.sqrt(jnp.maximum(1.0 - ecc**2, 1e-8)) * jnp.sin(e_anom)
@@ -132,21 +137,68 @@ def _refine_peaks_eccentric_per_boot(
         plx_fit = theta[2]
         return chi2, a0, plx_fit
 
-    chi2_all, a0_all, plx_all = jax.vmap(_eval_tuple)(p_flat, e_flat, m_flat)
-    best_idx = jnp.argmin(chi2_all)
+    ee, mm = jnp.meshgrid(ecc_grid, m0_grid, indexing="ij")
+    e_c_flat = ee.ravel()
+    m_c_flat = mm.ravel()
+
+    def _coarse_one_peak(f0: jnp.ndarray) -> tuple[jnp.ndarray, jnp.ndarray, jnp.ndarray]:
+        f_arr = jnp.full_like(e_c_flat, f0)
+        c0, _, _ = jax.vmap(_eval_tuple)(f_arr, e_c_flat, m_c_flat)
+        idx0 = jnp.argmin(c0)
+        return c0[idx0], e_c_flat[idx0], m_c_flat[idx0]
+
+    c_coarse, e_coarse_best, m_coarse_best = jax.vmap(_coarse_one_peak)(peak_freqs)
+    top3_idx = jnp.argsort(c_coarse)[:3]
+    top3_f = peak_freqs[top3_idx]
+    top3_e = e_coarse_best[top3_idx]
+    top3_m = m_coarse_best[top3_idx]
+
+    offs = jnp.array([-1.0, 0.0, 1.0], dtype=jnp.float64)
+    df_g, de_g, dm_g = jnp.meshgrid(offs, offs, offs, indexing="ij")
+    df_off = df_g.ravel()
+    de_off = de_g.ravel()
+    dm_off = dm_g.ravel()
+
+    def _zoom_one_peak(
+        f0: jnp.ndarray, e0: jnp.ndarray, m0: jnp.ndarray
+    ) -> tuple[jnp.ndarray, jnp.ndarray, jnp.ndarray, jnp.ndarray, jnp.ndarray]:
+        rad_f = 0.65 * df_step
+        rad_e = jnp.asarray(0.09, dtype=jnp.float64)
+        rad_m = jnp.asarray(jnp.pi / 10.0, dtype=jnp.float64)
+
+        def _zoom_step(carry, _):
+            fc, ec, mc, rf, re, rm = carry
+            f_try = jnp.clip(fc + df_off * rf, 1.0 / 6000.0, 0.98)
+            e_try = jnp.clip(ec + de_off * re, 0.0, 0.93)
+            m_try = mc + dm_off * rm
+            chi2_v, a0_v, plx_v = jax.vmap(_eval_tuple)(f_try, e_try, m_try)
+            bi = jnp.argmin(chi2_v)
+            return (f_try[bi], e_try[bi], m_try[bi], rf * 0.38, re * 0.38, rm * 0.38), (
+                f_try[bi],
+                a0_v[bi],
+                e_try[bi],
+                plx_v[bi],
+                chi2_v[bi],
+            )
+
+        _, outs = jax.lax.scan(_zoom_step, (f0, e0, m0, rad_f, rad_e, rad_m), None, length=3)
+        return outs[0][-1], outs[1][-1], outs[2][-1], outs[3][-1], outs[4][-1]
+
+    f_z, a0_z, e_z, plx_z, c_z = jax.vmap(_zoom_one_peak)(top3_f, top3_e, top3_m)
+    best_idx = jnp.argmin(c_z)
     return (
-        p_flat[best_idx],
-        a0_all[best_idx],
-        e_flat[best_idx],
-        plx_all[best_idx],
-        chi2_all[best_idx],
+        1.0 / f_z[best_idx],
+        a0_z[best_idx],
+        e_z[best_idx],
+        plx_z[best_idx],
+        c_z[best_idx],
     )
 
 
 _vmap_refine_across_boots = jax.jit(
     jax.vmap(
         _refine_peaks_eccentric_per_boot,
-        in_axes=(None, None, None, None, None, None, 0, 0, None, None),
+        in_axes=(None, None, None, None, None, None, None, 0, 0, None, None, None),
     )
 )
 
@@ -185,7 +237,12 @@ def compute_phase_scanangle_pdc(
     n_perm: int = 300,
     seed: int = 123,
 ) -> tuple[float, float]:
-    """Compute circular Phase-Distance Correlation (PDC; Binnenfeld et al. 2023) and p-value."""
+    """Compute circular Phase-Distance Correlation (window-function sampling test) and p-value.
+
+    Tests statistical coupling between orbital phase 2*pi*t/P and spacecraft scan orientation 2*psi
+    using the distance-correlation framework of Binnenfeld et al. (2024) on sampling timestamps
+    (a window-function scan-angle aliasing test, not a full residual-based PDC periodogram).
+    """
     if len(t_days) < 10 or not np.isfinite(period_days) or period_days <= 0:
         return float("nan"), float("nan")
 
@@ -327,11 +384,9 @@ def run_bootstrap_astrometry_vetting(
         chi2_chunks.append(c_chunk[: end - start])
     chi2_circ = np.vstack(chi2_chunks)  # (n_boot + 1, 1600)
 
-    # Stage 2: Symmetric local refinement around each bootstrap draw's top 4 blind peaks!
-    # Every candidate peak gets the exact same 4-point sub-frequency bracket (4 peaks x 4 = 16 periods)
-    cand_p_per_boot = np.zeros((n_total, 16), dtype=np.float64)
-    sub_offsets = np.array([-0.6 * df_step, -0.2 * df_step, 0.2 * df_step, 0.6 * df_step])
-
+    # Stage 2: Symmetric eccentric refinement around each bootstrap draw's top 4 blind peaks
+    # plus the 0.5*f_top1 subharmonic (recovers e >= 0.80 orbits whose circular periodogram peaks at P/2).
+    peak_f_per_boot = np.zeros((n_total, 5), dtype=np.float64)
     for b in range(n_total):
         order = np.argsort(chi2_circ[b])
         peak_freqs: list[float] = []
@@ -344,45 +399,54 @@ def run_bootstrap_astrometry_vetting(
         while len(peak_freqs) < 4:
             peak_freqs.append(float(freqs_blind[order[0]]))
 
-        refined_f = np.concatenate([np.clip(fc + sub_offsets, 1.0 / 6000.0, 0.98) for fc in peak_freqs[:4]])
-        cand_p_per_boot[b, :] = 1.0 / refined_f
+        f_sub = max(0.5 * peak_freqs[0], 1.0 / 4800.0)
+        peak_f_per_boot[b, :4] = peak_freqs[:4]
+        peak_f_per_boot[b, 4] = f_sub
 
-    ecc_grid = np.array([0.0, 0.15, 0.32, 0.50, 0.68, 0.84], dtype=np.float64)
-    m0_grid = np.linspace(0.0, 2.0 * np.pi, 6, endpoint=False, dtype=np.float64)
+    t_center_days = float(np.mean(t_raw))
+    ecc_grid = np.array([0.0, 0.15, 0.30, 0.45, 0.60, 0.75, 0.88], dtype=np.float64)
+    m0_grid = np.linspace(0.0, 2.0 * np.pi, 12, endpoint=False, dtype=np.float64)
+    j_t_center = jnp.asarray(t_center_days, dtype=jnp.float64)
+    j_df_step = jnp.asarray(df_step, dtype=jnp.float64)
     j_ecc = jnp.asarray(ecc_grid)
     j_m0 = jnp.asarray(m0_grid)
 
-    p_chunks, a0_chunks, plx_chunks, chi2_b_chunks = [], [], [], []
+    p_chunks, a0_chunks, e_chunks, plx_chunks, chi2_b_chunks = [], [], [], [], []
     for start in range(0, n_total, BOOT_CHUNK):
         end = min(start + BOOT_CHUNK, n_total)
         bw_chunk = np.zeros((BOOT_CHUNK, MAX_TRANSITS), dtype=np.float64)
-        cp_chunk = np.ones((BOOT_CHUNK, 16), dtype=np.float64) * 100.0
+        pf_chunk = np.full((BOOT_CHUNK, 5), 1.0 / 100.0, dtype=np.float64)
         bw_chunk[: end - start] = boot_weights[start:end]
-        cp_chunk[: end - start] = cand_p_per_boot[start:end]
-        pb, ab, _eb, plxb, cb = _vmap_refine_across_boots(
+        pf_chunk[: end - start] = peak_f_per_boot[start:end]
+        pb, ab, eb, plxb, cb = _vmap_refine_across_boots(
             j_t,
+            j_t_center,
             j_tau,
             j_sin,
             j_cos,
             j_plx,
             j_w,
             jnp.asarray(bw_chunk),
-            jnp.asarray(cp_chunk),
+            jnp.asarray(pf_chunk),
+            j_df_step,
             j_ecc,
             j_m0,
         )
         p_chunks.append(np.asarray(pb)[: end - start])
         a0_chunks.append(np.asarray(ab)[: end - start])
+        e_chunks.append(np.asarray(eb)[: end - start])
         plx_chunks.append(np.asarray(plxb)[: end - start])
         chi2_b_chunks.append(np.asarray(cb)[: end - start])
 
     p_best = np.concatenate(p_chunks)
     a0_best = np.concatenate(a0_chunks)
+    e_best = np.concatenate(e_chunks)
     plx_best = np.concatenate(plx_chunks)
     chi2_best = np.concatenate(chi2_b_chunks)
 
     p_arr = np.asarray(p_best)[1:]
     a0_arr = np.asarray(a0_best)[1:]
+    e_arr = np.asarray(e_best)[1:]
     plx_arr = np.asarray(plx_best)[1:]
     chi2_orig_bin = float(np.asarray(chi2_best)[0])
     dof_bin = max(n_tr - 12, 1)
@@ -446,6 +510,7 @@ def run_bootstrap_astrometry_vetting(
         "boot_a0_p16_mas": float(a0_p16),
         "boot_a0_med_mas": float(a0_med),
         "boot_a0_p84_mas": float(a0_p84),
+        "boot_e_med": float(np.median(e_arr)),
         "boot_plx_med_mas": float(np.median(plx_arr)),
         "boot_frac_near_pub_p": frac_near_pub_p,
         "p_within_3p5sig": p_within_3p5sig,

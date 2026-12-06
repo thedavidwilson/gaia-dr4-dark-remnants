@@ -44,12 +44,12 @@ def run_adql(
         payload["MAXREC"] = int(maxrec)
 
     last_exc: Exception | None = None
-    for attempt in range(5):
+    for attempt in range(8):
         try:
             resp = requests.post(sync_url, data=payload, timeout=timeout)
             if resp.status_code in {408, 429, 500, 502, 503, 504}:
-                wait_s = 2.0 * (2**attempt)
-                print(f"   [Gaia TAP HTTP {resp.status_code}; retrying in {wait_s:.0f}s...]")
+                wait_s = min(2.0 * (2**attempt), 20.0)
+                print(f"   [Gaia TAP HTTP {resp.status_code}; retrying in {wait_s:.0f}s...]", flush=True)
                 time.sleep(wait_s)
                 continue
             if resp.status_code == 400:

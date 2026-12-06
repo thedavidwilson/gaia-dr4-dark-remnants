@@ -16,7 +16,7 @@ SHEETS_DIR = ROOT / "figures" / "vetting_sheets"
 
 def test_phase5_vetting_sheets_exist_and_nonempty() -> None:
     p4_surv = pd.read_parquet(DATA_DIR / "phase4_survivors.parquet")
-    assert len(p4_surv) == 45
+    assert len(p4_surv) == 54
     for sid in p4_surv["source_id"].astype("int64"):
         p = SHEETS_DIR / f"vetting_{sid}.png"
         assert p.exists(), f"Missing 6-panel diagnostic sheet for {sid}"
@@ -24,11 +24,12 @@ def test_phase5_vetting_sheets_exist_and_nonempty() -> None:
 
 
 def test_phase5_calibration_decisions_discriminate_controls() -> None:
+    """F08 regression: verify all 10/10 Calibration Suite controls (6 positive + 4 negative) are scored and cleanly separated."""
     cal_df = pd.read_parquet(DATA_DIR / "phase5_calibration_decisions.parquet")
-    assert len(cal_df) == 6
+    assert len(cal_df) == 10
     pos = cal_df[cal_df["expected_outcome"] == "pass"]
     neg = cal_df[cal_df["expected_outcome"] == "reject"]
-    assert len(pos) == 3 and len(neg) == 3
+    assert len(pos) == 6 and len(neg) == 4
     # Every positive benchmark control must outscore every negative impostor control
     assert float(pos["gd1_quality_score"].min()) > float(neg["gd1_quality_score"].max())
     assert (neg["gd1_tier_choice"] == "Reject").all()
@@ -36,7 +37,7 @@ def test_phase5_calibration_decisions_discriminate_controls() -> None:
 
 def test_phase5_triage_catalog_and_viewer_json_integrity() -> None:
     p5_df = pd.read_parquet(DATA_DIR / "phase5_triage_catalog.parquet")
-    assert len(p5_df) == 45
+    assert len(p5_df) == 54
     assert set(p5_df["final_catalog_tier"].unique()) <= {"Gold", "Silver", "Uncertain"}
 
     # Physical non-negotiable rule: WD hosts must carry explicit double-WD inner-binary note
@@ -52,7 +53,7 @@ def test_phase5_triage_catalog_and_viewer_json_integrity() -> None:
 
     cat_json = json.loads((RESULTS_DIR / "phase5_curated_catalog.json").read_text(encoding="utf-8"))
     assert cat_json["status"] == "completed"
-    assert len(cat_json["answer"]) == 45
+    assert len(cat_json["answer"]) == 54
     for rec in cat_json["answer"]:
         prov = rec["provenance"]
         assert prov["source_type"] == "image"

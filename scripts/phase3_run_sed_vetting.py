@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import time
+from astropy.coordinates import SkyCoord
+import astropy.units as u
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -23,6 +25,7 @@ from dark_remnants.sed.stellar_models import (
     model_apparent_flambda,
     monte_carlo_companion_mass_cov,
     wd_mass_from_radius_teff,
+    wd_radius_rsun_from_mass_teff,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -117,8 +120,20 @@ def extract_star_sed_dict(phot_row: pd.Series) -> tuple[dict[str, tuple[float, f
     return obs, uls
 
 
+def galactic_latitude_deg(phot_row: pd.Series) -> float:
+    """Compute Galactic latitude b [deg] from (ra, dec) ICRS coordinates (never substituting dec)."""
+    b_cached = _sf(phot_row.get("b"))
+    if np.isfinite(b_cached):
+        return float(b_cached)
+    ra_deg = _sf(phot_row.get("ra"))
+    dec_deg = _sf(phot_row.get("dec"))
+    if np.isfinite(ra_deg) and np.isfinite(dec_deg):
+        return float(SkyCoord(ra=ra_deg * u.deg, dec=dec_deg * u.deg, frame="icrs").galactic.b.deg)
+    return 30.0
+
+
 def infer_ebv(phot_row: pd.Series, distance_pc: float) -> float:
-    """Adopt physical line-of-sight E(B-V) [mag] combining Apsis 3D priors and Local Bubble geometry."""
+    """Adopt physical line-of-sight E(B-V) [mag] combining Apsis 3D priors and Galactic latitude geometry."""
     candidates = [
         _sf(phot_row.get("ebminv_esphs")),
         _sf(phot_row.get("ebminv_gspphot")),
@@ -131,8 +146,8 @@ def infer_ebv(phot_row: pd.Series, distance_pc: float) -> float:
     else:
         sfd = _sf(phot_row.get("ebv_sfd_galex"))
         if np.isfinite(sfd) and sfd >= 0.0:
-            # Exponential disk dust fraction integrated to distance_pc (scale height ~ 140 pc)
-            b_rad = abs(np.deg2rad(_sf(phot_row.get("dec", 30.0))))
+            # Exponential disk dust fraction integrated to distance_pc using true Galactic latitude |b| (scale height ~ 140 pc)
+            b_rad = abs(np.deg2rad(galactic_latitude_deg(phot_row)))
             z_pc = distance_pc * max(np.sin(b_rad), 0.12)
             frac = 1.0 - np.exp(-z_pc / 140.0)
             ebv = float(sfd * frac)
@@ -219,8 +234,105 @@ def infer_host_mass_m1(
     return float(m_fb), float(me_fb), "published_or_prior_fallback"
 
 
+def _build_coupled_m1_sampler(
+    cohort: str,
+    m1_method: str,
+    phot_row: pd.Series,
+    sed_fit: dict[str, float],
+    plx_corr: float,
+    ebv: float,
+    ebv_err: float,
+    m1_nom: float,
+    m1_err_nom: float,
+):
+    """Build a vectorized M1(parallax_draw) callback so Cov(M1, parallax) is propagated exactly."""
+    mann_coeffs = np.array([-0.642, -0.208, -8.43e-4, 7.87e-3, 1.42e-4, -2.13e-4], dtype=float)
+
+    def _mann_vec(mks_arr: np.ndarray) -> np.ndarray:
+        x = np.clip(mks_arr, 4.0, 11.0) - 7.5
+        log_m = (
+            mann_coeffs[0]
+            + mann_coeffs[1] * x
+            + mann_coeffs[2] * (x**2)
+            + mann_coeffs[3] * (x**3)
+            + mann_coeffs[4] * (x**4)
+            + mann_coeffs[5] * (x**5)
+        )
+        return 10.0**log_m
+
+    if cohort == "M_dwarf" and m1_method == "Mann+2019_2MASS_MKs":
+        ks = _sf(phot_row.get("ks_mag"))
+        ks_e = _sf(phot_row.get("ks_err"))
+        sig_ks = float(np.hypot(ks_e if np.isfinite(ks_e) else 0.04, ebv_err * BAND_MAP["Ks"].r_ebv))
+
+        def _sample_mdwarf_ks(plx_s: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+            d_s = 1000.0 / np.clip(plx_s, 0.05, None)
+            dm_s = 5.0 * np.log10(d_s) - 5.0
+            ks_s = rng.normal(ks, max(sig_ks, 0.02), size=len(plx_s))
+            mks_0_s = ks_s - dm_s - ebv * BAND_MAP["Ks"].r_ebv
+            m_base = _mann_vec(mks_0_s)
+            # 2.5% intrinsic Mann+2019 scatter (plus 5% margin outside core [4.5, 10.0] domain)
+            frac_sc = np.where((mks_0_s < 4.5) | (mks_0_s > 10.0), np.hypot(0.025, 0.05), 0.025)
+            return m_base * (1.0 + rng.normal(0.0, frac_sc))
+
+        return _sample_mdwarf_ks
+
+    if cohort == "M_dwarf" and m1_method == "Mann+2019_WISE_MW1_proxy":
+        w1 = _sf(phot_row.get("w1_mag"))
+        w1_e = _sf(phot_row.get("w1_err"))
+        sig_w1 = float(np.sqrt((w1_e if np.isfinite(w1_e) else 0.05) ** 2 + 0.08**2 + (ebv_err * BAND_MAP["W1"].r_ebv) ** 2))
+
+        def _sample_mdwarf_w1(plx_s: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+            d_s = 1000.0 / np.clip(plx_s, 0.05, None)
+            dm_s = 5.0 * np.log10(d_s) - 5.0
+            w1_s = rng.normal(w1, sig_w1, size=len(plx_s))
+            mks_est_s = (w1_s - dm_s - ebv * BAND_MAP["W1"].r_ebv) + 0.15
+            m_base = _mann_vec(mks_est_s)
+            return m_base * (1.0 + rng.normal(0.0, 0.035, size=len(plx_s))) + rng.normal(0.0, 0.02, size=len(plx_s))
+
+        return _sample_mdwarf_w1
+
+    if cohort == "WD" and m1_method in ("WD_SED_Bedard20_Althaus13", "WD_SED_and_GF21_consensus"):
+        r_sed = _sf(sed_fit.get("radius_sed_rsun"))
+        r_err_tot = _sf(sed_fit.get("radius_sed_err_rsun"))
+        t_sed = _sf(sed_fit.get("teff_sed_k"))
+        t_err = _sf(sed_fit.get("teff_sed_err_k"))
+        if np.isfinite(r_sed) and np.isfinite(t_sed) and r_sed > 0.0:
+            # Remove distance component from r_err_tot to avoid double-counting parallax error
+            plx_e_nom = _sf(phot_row.get("parallax_err_mas"))
+            if not np.isfinite(plx_e_nom):
+                plx_e_nom = 0.05
+            frac_dist = plx_e_nom / max(plx_corr, 0.05)
+            frac_tot = r_err_tot / max(r_sed, 1e-6)
+            frac_nondist = float(np.sqrt(max(frac_tot**2 - frac_dist**2, 0.04**2)))
+            m_grid = np.linspace(0.16, 1.35, 1200)
+            r_grid_nom = wd_radius_rsun_from_mass_teff(m_grid, t_sed)
+            # Sensitivity dR/dT for fast vectorized Teff propagation
+            r_grid_hi = wd_radius_rsun_from_mass_teff(m_grid, min(t_sed + max(t_err, 250.0), 80000.0))
+            gf_m = _sf(phot_row.get("gf21_mass_h"))
+            gf_me = _sf(phot_row.get("gf21_mass_h_err"))
+            use_gf = m1_method == "WD_SED_and_GF21_consensus" and np.isfinite(gf_m)
+
+            def _sample_wd(plx_s: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+                r_s = r_sed * (plx_corr / np.clip(plx_s, 0.05, None)) * np.clip(rng.normal(1.0, frac_nondist, size=len(plx_s)), 0.3, 3.0)
+                m_nom_s = np.interp(r_s, r_grid_nom[::-1], m_grid[::-1])
+                m_hi_s = np.interp(r_s, r_grid_hi[::-1], m_grid[::-1])
+                dm_teff = np.abs(m_hi_s - m_nom_s)
+                m_sed_s = m_nom_s + rng.normal(0.0, np.hypot(dm_teff, 0.03))
+                if use_gf:
+                    w1 = 1.0 / max(m1_err_nom**2, 0.03**2)
+                    w2 = 1.0 / max((gf_me if np.isfinite(gf_me) else 0.06) ** 2, 0.03**2)
+                    gf_s = rng.normal(gf_m, max(gf_me if np.isfinite(gf_me) else 0.06, 0.03), size=len(plx_s))
+                    return (w1 * m_sed_s + w2 * gf_s) / (w1 + w2)
+                return m_sed_s
+
+            return _sample_wd
+
+    return None
+
+
 def evaluate_one_target(base_row: pd.Series, phot_row: pd.Series, seed: int) -> dict[str, object]:
-    """Run full Phase 3 M1, full-covariance M2, and multi-wavelength SED vetting for one star."""
+    """Run full Phase 3 M1, full-covariance coupled M2, and multi-wavelength SED vetting for one star."""
     sid = int(base_row["source_id"])
     plx_corr = _sf(base_row.get("parallax_corr_mas"))
     plx_err = _sf(base_row.get("parallax_err_mas"))
@@ -234,8 +346,9 @@ def evaluate_one_target(base_row: pd.Series, phot_row: pd.Series, seed: int) -> 
         cohort = "M_dwarf"
 
     ebv = infer_ebv(phot_row, dist_pc)
+    ebv_err = float(max(0.02, 0.15 * ebv))
     obs_flambda, ir_uls = extract_star_sed_dict(phot_row)
-    sed_fit = fit_single_star_sed(obs_flambda, dist_pc, dist_err_pc, ebv, cohort=cohort)
+    sed_fit = fit_single_star_sed(obs_flambda, dist_pc, dist_err_pc, ebv, cohort=cohort, ebv_err=ebv_err)
 
     fb_m1 = _sf(base_row.get("published_m1_msun"))
     if not np.isfinite(fb_m1):
@@ -247,6 +360,10 @@ def evaluate_one_target(base_row: pd.Series, phot_row: pd.Series, seed: int) -> 
         fb_m1_e = _sf(base_row.get("m1_prior_err_msun", 0.10))
 
     m1, m1_err, m1_method = infer_host_mass_m1(cohort, phot_row, sed_fit, dist_pc, dist_err_pc, ebv, fb_m1, fb_m1_e)
+    m1_sampler = _build_coupled_m1_sampler(cohort, m1_method, phot_row, sed_fit, plx_corr, ebv, ebv_err, m1, m1_err)
+
+    gal_b_deg = galactic_latitude_deg(phot_row)
+    edsd_l_pc = float(min(1350.0, 300.0 / max(abs(np.sin(np.deg2rad(gal_b_deg))), 0.15)))
 
     mc = monte_carlo_companion_mass_cov(
         solution_type=str(base_row.get("solution_type", "Orbital")),
@@ -266,6 +383,8 @@ def evaluate_one_target(base_row: pd.Series, phot_row: pd.Series, seed: int) -> 
         correlations=phot_row.get("correlations"),
         n_samples=25_000,
         seed=seed,
+        m1_from_plx_fn=m1_sampler,
+        edsd_l_scale_pc=edsd_l_pc,
     )
 
     # Mandatory stripped-star sensitivity calculation for sdB hosts (M1 = 0.25 +/- 0.05 Msun)
@@ -304,6 +423,7 @@ def evaluate_one_target(base_row: pd.Series, phot_row: pd.Series, seed: int) -> 
         ebv=ebv,
         m2_test_msun=m2_test,
         allsky_upper_limits_mag=ir_uls,
+        host_m1_msun=m1,
     )
 
     # Flag strong Be/disk emission lines (e.g. HIP 15429) on hot/luminous systems
@@ -349,10 +469,17 @@ def evaluate_one_target(base_row: pd.Series, phot_row: pd.Series, seed: int) -> 
         "m2_sed_p84_msun": mc["m2_p84_msun"],
         "prob_m2_gt_1p38": mc["prob_m2_gt_1p38"],
         "prob_m2_gt_2p50": mc["prob_m2_gt_2p50"],
+        "m2_edsd_med_msun": mc["m2_edsd_med_msun"],
+        "prob_m2_gt_2p50_edsd": mc["prob_m2_gt_2p50_edsd"],
+        "rho_plx_p": mc["rho_plx_p"],
+        "rho_plx_a0": mc["rho_plx_a0"],
+        "rho_p_a0": mc["rho_p_a0"],
         "m2_stripped_sdb_med_msun": m2_stripped_med,
         "m2_stripped_sdb_p16_msun": m2_stripped_p16,
         "max_excess_sigma_single_ms": sed_rej["max_excess_sigma_single_ms"],
         "max_excess_sigma_twin_ms": sed_rej["max_excess_sigma_twin_ms"],
+        "delta_mag_twin_max": sed_rej["delta_mag_twin_max"],
+        "flux_ratio_twin_max": sed_rej["flux_ratio_twin_max"],
         "max_ir_excess_sigma_over_host": sed_rej["max_ir_excess_sigma_over_host"],
         "flux_ratio_g_single_ms": sed_rej["flux_ratio_g_single_ms"],
         "flux_ratio_g_twin_ms": sed_rej["flux_ratio_g_twin_ms"],

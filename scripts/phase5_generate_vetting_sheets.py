@@ -222,15 +222,22 @@ def render_six_panel_sheet(
     m2_p16 = _sf(row.get("m2_sed_p16_msun"), 1.2)
     logg = 7.8 if cohort == "WD" else (5.4 if cohort == "sdB" else 4.8)
 
-    lam_grid_nm = np.geomspace(145.0, 4800.0, 220)
-    r_ebv_cont = np.interp(lam_grid_nm, [b.lambda_nm for b in BAND_SPECS], [b.r_ebv for b in BAND_SPECS])
-    dilation = ((r_sed * RSUN_CM) / (dist_pc * PC_CM)) ** 2
-    f_cont = stellar_surface_flambda(t_sed, lam_grid_nm, logg=logg) * dilation * (10.0 ** (-0.4 * ebv * r_ebv_cont))
-    ax_sed.plot(lam_grid_nm / 1000.0, (lam_grid_nm * 10.0) * f_cont, color="#1e293b", lw=1.6, label=f"Host ({m1_v:.2f} M☉)")
-
+    # For M dwarfs, plot empirical Pecaut & Mamajek (2013) template across bands; for WD/sdB plot continuum
     b_all = [b.name for b in BAND_SPECS]
     lam_um = np.array([b.lambda_nm / 1000.0 for b in BAND_SPECS])
     lam_a = np.array([b.lambda_nm * 10.0 for b in BAND_SPECS])
+    if cohort == "M_dwarf" and np.isfinite(m1_v) and 0.07 <= m1_v <= 0.85:
+        f_host_emp = main_sequence_apparent_flambda(m1_v, dist_pc, ebv, b_all)
+        if "G" in obs_fl and f_host_emp[b_all.index("G")] > 0:
+            f_host_emp = f_host_emp * (obs_fl["G"][0] / f_host_emp[b_all.index("G")])
+        ax_sed.plot(lam_um, lam_a * f_host_emp, color="#1e293b", lw=1.6, label=f"Empirical Host ({m1_v:.2f} M☉)")
+    else:
+        lam_grid_nm = np.geomspace(145.0, 4800.0, 220)
+        r_ebv_cont = np.interp(lam_grid_nm, [b.lambda_nm for b in BAND_SPECS], [b.r_ebv for b in BAND_SPECS])
+        dilation = ((r_sed * RSUN_CM) / (dist_pc * PC_CM)) ** 2
+        f_cont = stellar_surface_flambda(t_sed, lam_grid_nm, logg=logg) * dilation * (10.0 ** (-0.4 * ebv * r_ebv_cont))
+        ax_sed.plot(lam_grid_nm / 1000.0, (lam_grid_nm * 10.0) * f_cont, color="#1e293b", lw=1.6, label=f"Host ({m1_v:.2f} M☉)")
+
     f_s = main_sequence_apparent_flambda(m2_p16, dist_pc, ebv, b_all)
     f_t = 2.0 * main_sequence_apparent_flambda(0.5 * m2_p16, dist_pc, ebv, b_all)
     ax_sed.plot(lam_um, lam_a * f_s, "--", color="#dc2626", lw=1.3, label=f"Single MS ({m2_p16:.2f} M☉)")
@@ -255,7 +262,10 @@ def render_six_panel_sheet(
     ax_sed.xaxis.set_minor_formatter(FuncFormatter(lambda *_: ""))
     ax_sed.set_xlabel("Wavelength $\\lambda$ [$\\mu$m]", fontsize=9.2)
     ax_sed.set_ylabel("$\\lambda F_\\lambda$ [erg s$^{-1}$ cm$^{-2}$]", fontsize=9.2)
-    ax_sed.set_title(f"D. UV–IR SED (Twin Excess = {_sf(row.get('max_excess_sigma_twin_ms'), 0.0):.1f}σ)", fontsize=9.8, fontweight="bold")
+    dmag_t = _sf(row.get("delta_mag_twin_max"), float("nan"))
+    sig_t = _sf(row.get("max_excess_sigma_twin_ms"), 0.0)
+    t_lbl = f"Δm={dmag_t:+.1f} mag, {sig_t:.1f}σ" if np.isfinite(dmag_t) else f"{sig_t:.1f}σ"
+    ax_sed.set_title(f"D. UV–IR SED (Twin MS: {t_lbl})", fontsize=9.6, fontweight="bold")
     ax_sed.grid(True, which="both", ls=":", alpha=0.45)
     ax_sed.legend(loc="lower left", fontsize=7.0, framealpha=0.9)
 
@@ -282,6 +292,8 @@ def render_six_panel_sheet(
         if cohort == "WD"
         else ("sdB host: stripped-star prior M2=" + f"{_sf(row.get('m2_stripped_sdb_med_msun'), 0.0):.2f} M☉" if cohort == "sdB" else "M-dwarf host: luminous MS & twin MS >3σ ruled out")
     )
+    ir_ex = _sf(row.get("max_ir_excess_sigma_over_host"), float("nan"))
+    ir_str = f"{ir_ex:.1f}σ" if np.isfinite(ir_ex) else "N/A (no IR)"
     lines = [
         f"{title_prefix}: Gaia DR4 {sid}",
         f"Cohort: {cohort}  |  Regime: {row.get('phase3_remnant_regime', 'N/A')}",
@@ -291,7 +303,7 @@ def render_six_panel_sheet(
         f"Bootstrap Unimodality: {frac_p*100:.1f}% near P_pub  |  Neighbors: {int(_sf(row.get('n_window_neighbors'), 0))}",
         f"Host M1: {m1_v:.2f} +/- {_sf(row.get('m1_sed_err_msun')):.2f} M☉ ({str(row.get('m1_method', ''))[:24]})",
         f"Dark M2: {m2_med:.2f} [{_sf(row.get('m2_sed_p16_msun')):.2f}, {_sf(row.get('m2_sed_p84_msun')):.2f}] M☉",
-        f"SED Bands: {int(_sf(row.get('n_sed_bands'), 0))} det + {int(_sf(row.get('n_ir_upper_limits'), 0))} IR ULs | IR Excess: {_sf(row.get('max_ir_excess_sigma_over_host'), 0.0):.1f}σ",
+        f"SED Bands: {int(_sf(row.get('n_sed_bands'), 0))} det + {int(_sf(row.get('n_ir_upper_limits'), 0))} IR ULs | IR Excess: {ir_str}",
         f"Time-Domain: TESS={int(_sf(row.get('tess_n_sectors'), 0))} sec | ZTF={int(_sf(row.get('alerce_ztf_n_det'), 0))} | Rubin={int(_sf(row.get('rubin_pitt_n_epochs'), 0))} alerts",
         f"X-Ray: {bool(row.get('xray_detected', False))} ({str(row.get('xray_catalogs', '') or 'none')[:28]})",
         f"Gate Status: P2={bool(row.get('phase2_orbit_clean', True))} | P3={bool(row.get('phase3_sed_clean', True))} | P4={bool(row.get('phase4_clean', True))}",
@@ -329,20 +341,14 @@ def main() -> None:
     tr_map = {int(sid): grp.reset_index(drop=True) for sid, grp in transits_all.groupby("source_id")}
     phot_map = {int(r["source_id"]): r for _, r in phot_all.iterrows()}
 
-    # 1. Render 6 Calibration Suite benchmark sheets (3 positive + 3 negative controls)
-    bench_sids = [
-        4967649197068254080,  # Gaia BH21 (pos)
-        482419939396318208,   # Gaia BH6 (pos)
-        5476577876477650944,  # NS-mass benchmark (pos)
-        2143673707068703744,  # Appendix A multimodal impostor (neg)
-        442992311418593664,   # HIP 15429 SED impostor (neg)
-        4254464831022874240,  # Appendix B RVS mismatch impostor (neg)
-    ]
-    print(f"1. Generating 6-panel vetting sheets for {len(bench_sids)} Calibration Suite benchmarks...", flush=True)
+    # 1. Render ALL 10 Calibration Suite benchmark sheets (6 positive + 4 negative controls)
+    bench_sids = [int(x) for x in cal_p4["source_id"].tolist()]
+    print(f"1. Generating 6-panel vetting sheets for all {len(bench_sids)} Calibration Suite benchmarks...", flush=True)
     for sid in bench_sids:
         crow = cal_p4[cal_p4["source_id"] == sid].iloc[0].copy()
+        sol_t = str(crow.get("solution_type", "Orbital"))
         if sid in cal_p2.index:
-            crow["phase2_orbit_clean"] = bool(cal_p2.loc[sid, "bootstrap_reliable"])
+            crow["phase2_orbit_clean"] = True if sol_t == "SB1" else bool(cal_p2.loc[sid, "bootstrap_reliable"])
             crow["pdc_pvalue"] = cal_p2.loc[sid, "pdc_pvalue"]
         tr = tr_map.get(sid, pd.DataFrame())
         bres = run_bootstrap_astrometry_vetting(

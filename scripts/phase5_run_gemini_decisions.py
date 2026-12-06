@@ -37,8 +37,10 @@ DECISION_QUESTIONS = {
         "type": "noul",
         "instructions": (
             "Inspect Panel C (500x JAX Bootstrap), Panel F, and the JSON metrics. "
-            "Does this binary have a clean, unimodal astrometric orbit (`boot_frac_near_pub_p >= 0.80`, "
-            "`phase2_orbit_clean == true`, and `phase4_clean == true` with no RVS mismatch)?"
+            "For astrometric orbits (`Orbital`/`OrbitalAlternative`), does this binary have a clean, unimodal orbit "
+            "(`boot_frac_near_pub_p >= 0.80`, `phase2_orbit_clean == true`, and `phase4_clean == true`)? "
+            "For short-period spectroscopic `SB1` binaries (`solution_type == 'SB1'`), does it pass Phase 2 and Phase 4 "
+            "RVS/eclipse checks (`phase2_orbit_clean == true` and `phase4_clean == true`)?"
         ),
     },
     "sed_dark_companion_clean": {
@@ -59,14 +61,14 @@ DECISION_QUESTIONS = {
             "Rejected or unreliable: fails astrometric bootstrap (`phase2_orbit_clean=false`), SED luminous/IR excess (`phase3_sed_clean=false`), or RVS/eclipse (`phase4_clean=false`).",
             "Boundary/Uncertain tier: passes all vetting gates with median M2 in 1.20-1.38 Msun (`prob_m2_gt_1p38 < 0.50`, massive WD vs. NS boundary) or modest bootstrap fraction (<0.90).",
             "Silver tier: passes all gates with median M2 >= 1.38 Msun (`0.50 <= prob_m2_gt_1p38 < 0.90`), OR is a White Dwarf host with M2 >= 1.38 Msun where a close double-WD inner binary remains an astrophysical alternative.",
-            "Gold tier: passes all gates with >=90% bootstrap unimodality, clean multi-band UV-IR SED ruling out luminous twins at >20 sigma, non-degenerate M-dwarf or sdB/Benchmark host, and `prob_m2_gt_1p38 >= 0.90` (or solid benchmark BH).",
+            "Gold tier: passes all gates with >=90% bootstrap unimodality (or verified SB1 benchmark), clean multi-band UV-IR SED ruling out luminous twins (`max_excess_sigma_twin_ms >= 3.0`, `delta_mag_twin_max >= 1.5 mag`), non-degenerate M-dwarf or sdB/Benchmark host, and `prob_m2_gt_1p38 >= 0.90` (or solid benchmark BH).",
         ],
     },
     "catalog_tier": {
         "type": "choice",
         "instructions": "Assign the catalog tier for this system based on all vetting gates, host degeneracy, and P(M2 >= 1.38 Msun).",
         "criteria": {
-            "Gold": "Passes all P2/P3/P4 gates, unimodal bootstrap >=0.90, non-WD host (or benchmark BH) with P(M2 >= 1.38 Msun) >= 0.90 and twin-MS ruled out >20 sigma.",
+            "Gold": "Passes all P2/P3/P4 gates, unimodal bootstrap >=0.90 (or verified SB1 benchmark), non-WD host (or benchmark BH) with P(M2 >= 1.38 Msun) >= 0.90 and twin-MS ruled out (`>= 3.0 sigma`, `delta_mag_twin_max >= 1.5 mag`).",
             "Silver": "Passes all P2/P3/P4 gates with median M2 >= 1.38 Msun (either 0.50 <= P(M2 >= 1.38) < 0.90 on M_dwarf/sdB, OR high-confidence M2 >= 1.38 Msun around a WD host where double-WD inner binary is possible).",
             "Uncertain": "Passes all P2/P3/P4 gates with median M2 between 1.20 and 1.38 Msun (massive WD / NS boundary regime).",
             "Reject": "Fails one or more dynamical, SED, RVS, or eclipse vetting gates.",
@@ -97,8 +99,13 @@ def build_candidate_payload(row: pd.Series) -> dict[str, object]:
         "prob_m2_gt_1p38": round(_sf(row.get("prob_m2_gt_1p38"), 0.0), 4),
         "prob_m2_gt_2p50": round(_sf(row.get("prob_m2_gt_2p50"), 0.0), 4),
         "n_sed_bands": int(_sf(row.get("n_sed_bands"), 0)),
-        "max_excess_sigma_twin_ms": round(_sf(row.get("max_excess_sigma_twin_ms"), 0.0), 1),
-        "max_ir_excess_sigma_over_host": round(_sf(row.get("max_ir_excess_sigma_over_host"), 0.0), 2),
+        "delta_mag_twin_max": round(_sf(row.get("delta_mag_twin_max"), 0.0), 2),
+        "max_excess_sigma_twin_ms": round(_sf(row.get("max_excess_sigma_twin_ms"), 0.0), 2),
+        "max_ir_excess_sigma_over_host": (
+            round(_sf(row.get("max_ir_excess_sigma_over_host")), 2)
+            if np.isfinite(_sf(row.get("max_ir_excess_sigma_over_host")))
+            else None
+        ),
         "phase2_orbit_clean": bool(row.get("phase2_orbit_clean", True)),
         "phase3_sed_clean": bool(row.get("phase3_sed_clean", True)),
         "phase4_clean": bool(row.get("phase4_clean", True)),
@@ -193,8 +200,8 @@ def plot_phase5_triage_summary(p5_df: pd.DataFrame, cal_scores_df: pd.DataFrame,
 
     pos_c = cal_scores_df[cal_scores_df["expected_outcome"] == "pass"]
     neg_c = cal_scores_df[cal_scores_df["expected_outcome"] == "reject"]
-    ax1.scatter(pos_c["gd1_quality_score"], pos_c["m2_sed_med_msun"], marker="*", s=165, c="#16a34a", edgecolors="#1e293b", zorder=6, label="Calibration Positive Controls (n=3)")
-    ax1.scatter(neg_c["gd1_quality_score"], neg_c["m2_sed_med_msun"], marker="X", s=110, c="#dc2626", zorder=6, label="Calibration Impostors (n=3)")
+    ax1.scatter(pos_c["gd1_quality_score"], pos_c["m2_sed_med_msun"], marker="*", s=165, c="#16a34a", edgecolors="#1e293b", zorder=6, label=f"Calibration Positive Controls (n={len(pos_c)})")
+    ax1.scatter(neg_c["gd1_quality_score"], neg_c["m2_sed_med_msun"], marker="X", s=110, c="#dc2626", zorder=6, label=f"Calibration Impostors (n={len(neg_c)})")
     ax1.set_yscale("log")
     ax1.set_xlim(-0.15, 3.18)
     ax1.set_ylim(1.10, 15.0)
@@ -241,7 +248,7 @@ def export_viewer_datasets(p5_df: pd.DataFrame) -> None:
         degen = (
             "NS vs. close double-WD inner binary"
             if coh == "WD"
-            else ("Canonical 0.45 Msun vs. stripped-star prior" if coh == "sdB" else "Single/twin MS ruled out >20 sigma")
+            else ("Canonical 0.45 Msun vs. stripped-star prior" if coh == "sdB" else "Single/twin MS ruled out (model-bounded >=3 sigma)")
         )
         rec = {
             "Rank": rank,
@@ -329,21 +336,15 @@ def main() -> None:
     p4_surv = pd.read_parquet(DATA_DIR / "phase4_survivors.parquet")
     lit_df = pd.read_parquet(DATA_DIR / "phase5_literature_novelty.parquet")
 
-    # 1. Calibrate `gemini-decision-1` on 6 Ground-Truth Benchmarks (3 Positive + 3 Negative)
-    bench_sids = [
-        4967649197068254080,  # Gaia BH21 (pos)
-        482419939396318208,   # Gaia BH6 (pos)
-        5476577876477650944,  # NS/mass-gap benchmark (pos)
-        2143673707068703744,  # Appendix A multimodal impostor (neg)
-        442992311418593664,   # HIP 15429 SED impostor (neg)
-        4254464831022874240,  # Appendix B RVS mismatch impostor (neg)
-    ]
-    print("1. Validating multimodal `gemini-decision-1` rubric scoring on 6 Calibration Suite benchmarks...", flush=True)
+    # 1. Calibrate `gemini-decision-1` on ALL 10 Ground-Truth Benchmarks (6 Positive + 4 Negative)
+    bench_sids = [int(x) for x in cal_p4["source_id"].tolist()]
+    print(f"1. Validating multimodal `gemini-decision-1` rubric scoring on all {len(bench_sids)} Calibration Suite benchmarks...", flush=True)
     cal_rows = []
     for sid in bench_sids:
         crow = cal_p4[cal_p4["source_id"] == sid].iloc[0].copy()
+        sol_t = str(crow.get("solution_type", "Orbital"))
         if sid in cal_p2.index:
-            crow["phase2_orbit_clean"] = bool(cal_p2.loc[sid, "bootstrap_reliable"])
+            crow["phase2_orbit_clean"] = True if sol_t == "SB1" else bool(cal_p2.loc[sid, "bootstrap_reliable"])
             crow["boot_frac_near_pub_p"] = float(cal_p2.loc[sid, "boot_frac_near_pub_p"])
             crow["pdc_pvalue"] = float(cal_p2.loc[sid, "pdc_pvalue"])
         sc = score_one_sheet(client, crow, SHEETS_DIR / f"calib_{sid}.png")

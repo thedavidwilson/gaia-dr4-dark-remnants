@@ -1,25 +1,25 @@
 {
-  "runtime_seconds": 2.39,
-  "entered_phase4_sed_clean": 54,
+  "runtime_seconds": 3.05,
+  "entered_phase4_sed_clean": 62,
   "published_solid_bhs_passed": 3,
   "published_solid_bhs_total": 3,
-  "novel_entered_phase4": 51,
-  "novel_rejected_phase4": 6,
+  "novel_entered_phase4": 59,
+  "novel_rejected_phase4": 5,
   "novel_rejection_breakdown": {
     "rvs_amplitude_mismatch": 0,
-    "sb1_rvs_spurious_or_sb2": 6,
+    "sb1_rvs_spurious_or_sb2": 5,
     "photometric_eclipse": 0
   },
-  "novel_survivors_total": 45,
+  "novel_survivors_total": 54,
   "novel_survivors_by_cohort": {
-    "M_dwarf": 30,
-    "WD": 9,
-    "sdB": 6
+    "M_dwarf": 36,
+    "WD": 11,
+    "sdB": 7
   },
   "novel_survivors_by_regime": {
-    "neutron_star_regime": 19,
-    "massive_wd_or_ns_boundary": 17,
-    "neutron_star_or_double_wd_regime": 7,
+    "neutron_star_regime": 23,
+    "massive_wd_or_ns_boundary": 21,
+    "neutron_star_or_double_wd_regime": 8,
     "mass_gap_bh_regime": 2
   },
   "novel_survivors_with_rvs_epochs": 0,

@@ -199,20 +199,20 @@ def make_pipeline_architecture_graphic() -> None:
     draw_box(35.25, 47.0, 29.5, 24.5,
              "PHASE 2 · JAX Bootstrap",
              "• 9,932 raw Gaia DR4 FOV transits\n"
-             "• 500× blind 1,600-freq JAX refits\n"
-             "• PDC scan-angle alias rejection\n"
+             "• 500× blind 1,600-freq JAX + 3D zoom\n"
+             "• Window-function PDC scan-angle test\n"
              "• 2.5\" crowded-neighbor blend check\n"
-             "• Eliminated 60/116 spurious orbits",
-             "56 Clean", "#ecfeff", "#0891b2", "#0891b2")
+             "• Eliminated 51/116 spurious orbits",
+             "65 Clean", "#ecfeff", "#0891b2", "#0891b2")
 
     draw_box(68.5, 47.0, 29.5, 24.5,
              "PHASE 3 · 15-Band SED",
              "• GALEX + Gaia + PS1 + SkyMapper\n"
-             "  + 2MASS + WISE + 5σ upper limits\n"
-             "• Full (ϖ, P, a0) covariance M2 draws\n"
-             "• Single & Twin-MS (>3σ) exclusion\n"
-             "• Caught 2 IR composites + 3 M2 drops",
-             "51 Dark", "#f5f3ff", "#7c3aed", "#7c3aed")
+             "  + 2MASS + WISE + Bédard+20 WD grid\n"
+             "• Full (ϖ, P, a0) covariance + M1(ϖ)\n"
+             "• Single & Twin-MS (Δm + σ) exclusion\n"
+             "• Caught 3 IR composites + 3 M2 drops",
+             "59 Dark", "#f5f3ff", "#7c3aed", "#7c3aed")
 
     draw_arrow(32.1, 59.2, 34.6, 59.2)
     draw_arrow(65.35, 59.2, 67.85, 59.2)
@@ -221,7 +221,7 @@ def make_pipeline_architecture_graphic() -> None:
     ax.plot([83.25, 83.25, 16.75, 16.75], [46.3, 41.2, 41.2, 36.8], color="#475569", lw=2.2, zorder=2)
     ax.annotate("", xy=(16.75, 36.0), xytext=(16.75, 37.5),
                 arrowprops={"arrowstyle": "-|>,head_length=0.8,head_width=0.48", "color": "#475569", "lw": 2.2}, zorder=2)
-    ax.text(50.0, 41.2, "51 SED-Clean Faint-Host Candidates Enter Multi-Domain Time-Series & RVS Gate",
+    ax.text(50.0, 41.2, "59 SED-Clean Faint-Host Candidates Enter Multi-Domain Time-Series & RVS Gate",
             ha="center", va="center", fontsize=8.4, fontweight="bold", color="#0f172a",
             bbox={"boxstyle": "round,pad=0.32", "facecolor": "white", "edgecolor": "#cbd5e1", "lw": 1.0}, zorder=6)
 
@@ -232,22 +232,22 @@ def make_pipeline_architecture_graphic() -> None:
              "• Rubin LSST (Pitt-Google BQ & Fink)\n"
              "• ZTF (ALeRCE) + MAST TESS sectors\n"
              "• Swift / eROSITA / XMM / Chandra / ATNF\n"
-             "• Unmasked all 6 faint-RVS SB1 spikes",
-             "45 Final", "#fff7ed", "#ea580c", "#ea580c")
+             "• Unmasked all 5 faint-RVS SB1 spikes",
+             "54 Final", "#fff7ed", "#ea580c", "#ea580c")
 
     draw_box(35.25, 11.2, 29.5, 24.5,
              "PHASE 5 · AI & Novelty",
-             "• 51 six-panel diagnostic PNG sheets\n"
+             "• 64 six-panel diagnostic PNG sheets\n"
              "• Gaia DR3 NSS + SIMBAD + VizieR\n"
-             "  → 39/45 (86.7%) NEW in Gaia DR4!\n"
-             "• Calibrated gemini-decision-1 rubric\n"
-             "• 5 Gold · 23 Silver · 17 Uncertain",
-             "39 New DR4", "#fefce8", "#ca8a04", "#ca8a04")
+             "  → 48/54 (88.9%) NEW in Gaia DR4!\n"
+             "• 10/10 calibrated gemini-decision-1\n"
+             "• 5 Gold · 28 Silver · 21 Uncertain",
+             "48 New DR4", "#fefce8", "#ca8a04", "#ca8a04")
 
     draw_box(68.5, 11.2, 29.5, 24.5,
              "PHASE 6 · Catalog & Paper",
              "• IVOA FITS, VOTable, CSV, Parquet\n"
-             "• Predicted K1 (11–51 km/s) & Rømer\n"
+             "• K1 (6–68 km/s) & a2 Rømer delays\n"
              "• Overleaf PDF (0 errors, 0 warnings)\n"
              "• OJAp & RNAAS AI-policy compliant\n"
              "• 10/10 PDFs citation-checked",
@@ -261,8 +261,8 @@ def make_pipeline_architecture_graphic() -> None:
                                     facecolor="#f8fafc", edgecolor="#94a3b8", linewidth=1.2, zorder=3)
     ax.add_patch(footer)
     ax.text(50.0, 6.0,
-            "Final Vetted Sample (45 Systems):   30 Low-Mass M Dwarfs (5 Gold, 15 Silver, 10 Uncertain)   ·   "
-            "9 White Dwarfs (7 Silver*, 2 Uncertain)   ·   6 Hot Subdwarfs sdB (1 Silver, 5 Uncertain; 6× expansion)",
+            "Final Vetted Sample (54 Systems):   36 Low-Mass M Dwarfs (5 Gold, 19 Silver, 12 Uncertain)   ·   "
+            "11 White Dwarfs (8 Silver*, 3 Uncertain)   ·   7 Hot Subdwarfs sdB (1 Silver, 6 Uncertain; 7× expansion)",
             ha="center", va="center", fontsize=8.0, fontweight="bold", color="#1e293b", zorder=5)
     ax.text(50.0, 2.9,
             "*All super-Chandrasekhar WD-host candidates are explicitly capped at Silver because a tight double-WD inner binary remains a viable dark alternative pending RV/UV/pulsar follow-up.",

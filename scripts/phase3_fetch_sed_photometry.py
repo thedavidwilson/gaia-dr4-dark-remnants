@@ -300,6 +300,7 @@ def fetch_ps1_only(row: dict[str, object]) -> dict[str, object]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Fetch Phase 3 UV-IR SED photometry.")
     parser.add_argument("--update-ps1-only", action="store_true", help="Backfill Pan-STARRS DR1 columns in cached Parquet.")
+    parser.add_argument("--missing-only", action="store_true", help="Fetch only targets missing from cached phase3_sed_photometry.parquet and append.")
     args = parser.parse_args()
 
     out_path = DATA_DIR / "phase3_sed_photometry.parquet"
@@ -337,6 +338,15 @@ def main() -> None:
         if sid not in base_rows:
             base_rows[sid] = {"source_id": sid, "cohort": str(r["host_type"]), "host_type": str(r["host_type"])}
 
+    existing_df = pd.read_parquet(out_path) if (args.missing_only and out_path.exists()) else None
+    if existing_df is not None:
+        existing_sids = set(existing_df["source_id"].astype("int64"))
+        base_rows = {sid: rec for sid, rec in base_rows.items() if sid not in existing_sids}
+        if not base_rows:
+            print(f"All targets already present in {out_path.name} ({len(existing_df)} rows).")
+            return
+        print(f"Incremental mode: fetching {len(base_rows)} missing targets (keeping {len(existing_df)} cached rows)...", flush=True)
+
     sids = sorted(base_rows.keys())
     sid_csv = ",".join(str(s) for s in sids)
     print(f"1. Querying ESA Gaia DR4 TAP tables (gaia_source, synthetic_photometry_gspc, ap_xp, ap_hot, nss covariances) for {len(sids)} targets...", flush=True)
@@ -350,8 +360,10 @@ def main() -> None:
                teff, logg, mh, ag, ebpminrp, fraction_emission_lines
         FROM gaiadr4.gaia_source
         WHERE source_id IN ({sid_csv})
-        """
+        """,
+        timeout=45,
     )
+    print(f"   gaia_source: {len(gs_df)} rows", flush=True)
 
     gspc_df = run_adql(
         f"""
@@ -364,8 +376,10 @@ def main() -> None:
                u_jkc_mag, b_jkc_mag, v_jkc_mag, r_jkc_mag, i_jkc_mag
         FROM gaiadr4.synthetic_photometry_gspc
         WHERE source_id IN ({sid_csv})
-        """
+        """,
+        timeout=45,
     )
+    print(f"   synthetic_photometry_gspc: {len(gspc_df)} rows", flush=True)
 
     ap_xp_df = run_adql(
         f"""
@@ -377,8 +391,10 @@ def main() -> None:
                radius_gspphot, mass_gspphot, radius_flame, mass_flame
         FROM gaiadr4.ap_xp
         WHERE source_id IN ({sid_csv})
-        """
+        """,
+        timeout=45,
     )
+    print(f"   ap_xp: {len(ap_xp_df)} rows", flush=True)
 
     ap_hot_df = run_adql(
         f"""
@@ -388,23 +404,28 @@ def main() -> None:
                azero_esphs, av_esphs, ebminv_esphs
         FROM gaiadr4.ap_hot
         WHERE source_id IN ({sid_csv})
-        """
+        """,
+        timeout=45,
     )
+    print(f"   ap_hot: {len(ap_hot_df)} rows", flush=True)
 
     nss_main = run_adql(
         f"""
         SELECT source_id, solution_id, solution_type, bit_index, correlations
         FROM gaiadr4.nss_two_body_orbit
         WHERE source_id IN ({sid_csv})
-        """
+        """,
+        timeout=45,
     )
     nss_supp = run_adql(
         f"""
         SELECT source_id, solution_id, solution_type, bit_index, correlations
         FROM gaiadr4.nss_two_body_orbit_supp
         WHERE source_id IN ({sid_csv})
-        """
+        """,
+        timeout=45,
     )
+    print(f"   nss_cov: main={len(nss_main)}, supp={len(nss_supp)}", flush=True)
     nss_cov = pd.concat([nss_main, nss_supp], ignore_index=True).drop_duplicates(subset=["source_id"], keep="first")
 
     merged = pd.DataFrame(list(base_rows.values()))
@@ -429,7 +450,19 @@ def main() -> None:
                 print(f"   progress: {idx}/{len(records)} multi-wavelength SEDs fetched...", flush=True)
 
     ext_df = pd.DataFrame(ext_rows)
-    full_phot = merged.merge(ext_df, on="source_id", how="left").sort_values("source_id").reset_index(drop=True)
+    full_phot = merged.merge(ext_df, on="source_id", how="left")
+    if existing_df is not None:
+        # Also backfill PS1 for the newly fetched north targets
+        north_new = full_phot[full_phot["dec"] > -31.0].to_dict(orient="records")
+        if north_new:
+            ps_rows = [fetch_ps1_only(rec) for rec in north_new]
+            ps_df = pd.DataFrame(ps_rows)
+            drop_cols = [c for c in ps_df.columns if c != "source_id" and c in full_phot.columns]
+            if drop_cols:
+                full_phot = full_phot.drop(columns=drop_cols)
+            full_phot = full_phot.merge(ps_df, on="source_id", how="left")
+        full_phot = pd.concat([existing_df, full_phot], ignore_index=True).drop_duplicates(subset=["source_id"], keep="first")
+    full_phot = full_phot.sort_values("source_id").reset_index(drop=True)
     out_path = DATA_DIR / "phase3_sed_photometry.parquet"
     save_parquet(full_phot, out_path)
 

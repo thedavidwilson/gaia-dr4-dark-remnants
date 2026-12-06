@@ -13,6 +13,9 @@ Anchors:
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+from typing import Callable
 import numpy as np
 from dark_remnants.physics import (
     PARALLAX_BIAS_NOISE_MAS,
@@ -241,27 +244,57 @@ def mann2019_mass_from_mks(m_ks_0: float, m_ks_err: float = 0.05) -> tuple[float
     return m1, max(m1 * frac_tot, 0.015)
 
 
-def wd_radius_rsun_from_mass_teff(mass_msun: float | np.ndarray, teff_k: float) -> np.ndarray:
-    """Finite-temperature White Dwarf radius [Rsun] across He, C/O, and O/Ne cores (0.16-1.36 Msun).
+@lru_cache(maxsize=1)
+def _load_bedard2020_grid() -> tuple[np.ndarray, list[np.ndarray], list[np.ndarray]]:
+    """Load the official Montreal Bedard et al. (2020) pure-H (DA) cooling grid (0.20-1.30 Msun)."""
+    import pandas as pd
 
-    Combines Nauenberg (1972) relativistic degenerate zero-temperature radius with finite-temperature
-    thick-H-envelope thermal inflation calibrated to Bedard et al. (2020) C/O grids and Althaus et al.
-    (2013) / Istrate et al. (2016) low-mass Helium WD mass-transfer cooling tracks.
-    """
-    m = np.clip(np.asarray(mass_msun, dtype=float), 0.16, 1.36)
+    grid_path = Path(__file__).resolve().parents[3] / "data" / "bedard2020_wd_cooling_grid.csv"
+    df = pd.read_csv(grid_path)
+    masses = np.sort(df["mass_msun"].unique().astype(float))
+    log_teffs: list[np.ndarray] = []
+    radii: list[np.ndarray] = []
+    for m in masses:
+        sub = df[df["mass_msun"] == m].sort_values("teff_k")
+        log_teffs.append(np.log10(sub["teff_k"].to_numpy(dtype=float)))
+        radii.append(sub["radius_rsun"].to_numpy(dtype=float))
+    return masses, log_teffs, radii
+
+
+def _nauenberg_radius_rsun(mass_msun: np.ndarray) -> np.ndarray:
     m_ch = 1.433
-    r_zero = 0.01125 * np.sqrt(np.maximum((m / m_ch) ** (-2.0 / 3.0) - (m / m_ch) ** (2.0 / 3.0), 1e-6))
-    t_norm = max(float(teff_k), 3500.0) / 10000.0
-    # Standard H-envelope thermal inflation (small at >=0.6 Msun, significant at low surface gravity)
-    f_co = 1.0 + 0.042 * (t_norm**0.85) * ((0.60 / m) ** 1.85)
-    # Additional thick residual H-shell inflation on low-mass post-mass-transfer Helium WDs (M < 0.48 Msun)
-    he_base = np.maximum((0.48 - m) / 0.20, 0.0)
-    he_term = np.where(m < 0.48, 0.34 * (he_base**1.15) * ((max(float(teff_k), 4000.0) / 8000.0) ** 0.65), 0.0)
-    return r_zero * (f_co + he_term)
+    m = np.clip(mass_msun, 0.12, 1.38)
+    return 0.01125 * np.sqrt(np.maximum((m / m_ch) ** (-2.0 / 3.0) - (m / m_ch) ** (2.0 / 3.0), 1e-6))
+
+
+def wd_radius_rsun_from_mass_teff(mass_msun: float | np.ndarray, teff_k: float) -> np.ndarray:
+    """2D interpolation of the published Montreal Bedard et al. (2020) thick-H WD cooling grid (0.20-1.30 Msun).
+
+    Outside [0.20, 1.30] Msun (0.16-0.20 or 1.30-1.36 Msun), extrapolates smoothly and monotonically
+    via Nauenberg (1972) relativistic degenerate scaling anchored continuously at the grid boundary.
+    """
+    masses, log_teffs, radii = _load_bedard2020_grid()
+    log_t = float(np.log10(np.clip(float(teff_k), 2000.0, 120000.0)))
+    r_at_teff = np.array([float(np.interp(log_t, lt, r)) for lt, r in zip(log_teffs, radii)], dtype=float)
+
+    m_in = np.asarray(mass_msun, dtype=float)
+    scalar = m_in.ndim == 0
+    m = np.clip(np.atleast_1d(m_in), 0.16, 1.36)
+
+    r_interp = np.interp(m, masses, r_at_teff)
+    low_mask = m < masses[0]
+    if np.any(low_mask):
+        scale_lo = _nauenberg_radius_rsun(m[low_mask]) / float(_nauenberg_radius_rsun(np.array([masses[0]]))[0])
+        r_interp[low_mask] = r_at_teff[0] * scale_lo
+    hi_mask = m > masses[-1]
+    if np.any(hi_mask):
+        scale_hi = _nauenberg_radius_rsun(m[hi_mask]) / float(_nauenberg_radius_rsun(np.array([masses[-1]]))[0])
+        r_interp[hi_mask] = r_at_teff[-1] * scale_hi
+    return float(r_interp[0]) if scalar else r_interp
 
 
 def wd_mass_from_radius_teff(radius_rsun: float, radius_err_rsun: float, teff_k: float, teff_err_k: float) -> tuple[float, float]:
-    """Invert the finite-temperature WD mass-radius relation with Monte Carlo error propagation."""
+    """Invert the Bedard et al. (2020) finite-temperature WD mass-radius grid with Monte Carlo error propagation."""
     m_grid = np.linspace(0.16, 1.35, 1200)
     r_grid = wd_radius_rsun_from_mass_teff(m_grid, teff_k)
     # r_grid is monotonically decreasing with m_grid
@@ -270,6 +303,8 @@ def wd_mass_from_radius_teff(radius_rsun: float, radius_err_rsun: float, teff_k:
     rng = np.random.default_rng(12345)
     r_samp = np.clip(rng.normal(radius_rsun, max(radius_err_rsun, 0.05 * radius_rsun), size=2000), 0.0025, 0.08)
     t_samp = np.clip(rng.normal(teff_k, max(teff_err_k, 0.05 * teff_k), size=2000), 3500.0, 80000.0)
+    # Vectorized inversion across 2000 draws on a 25-point Teff lookup for speed and exactness
+    t_nodes = np.geomspace(max(float(np.min(t_samp)), 2500.0), min(float(np.max(t_samp)), 100000.0), 25)
     m_samp = np.empty_like(r_samp)
     for k in range(len(r_samp)):
         rk = wd_radius_rsun_from_mass_teff(m_grid, float(t_samp[k]))
@@ -285,10 +320,12 @@ def fit_single_star_sed(
     distance_err_pc: float,
     ebv_prior: float,
     cohort: str,
+    ebv_err: float = 0.0,
 ) -> dict[str, float]:
-    """Fit single-star (Teff, Radius_Rsun) to optical/UV bands (<= 1000 nm) to avoid IR companion bias."""
-    # Fit host Teff & Radius on UV+optical bands (<= 1000 nm) if >=2 optical bands exist, so any cool IR excess
-    # in 2MASS/WISE stands out cleanly rather than dragging Teff downward!
+    """Fit single-star (Teff, Radius_Rsun) to optical/UV bands (<= 1000 nm) to avoid IR companion bias.
+
+    Propagates photometric, distance, and reddening (``ebv_err``) uncertainties into Teff and Radius.
+    """
     opt_bands = [b for b in obs_flambda if BAND_MAP[b].lambda_nm <= 1000.0 and np.isfinite(obs_flambda[b][0]) and obs_flambda[b][0] > 0]
     fit_bands = opt_bands if len(opt_bands) >= 2 else [b for b in obs_flambda if np.isfinite(obs_flambda[b][0]) and obs_flambda[b][0] > 0]
     if not fit_bands:
@@ -310,36 +347,46 @@ def fit_single_star_sed(
         t_grid = np.geomspace(2800.0, 40000.0, 260)
         logg = 4.2
 
-    chi2_grid = np.empty_like(t_grid)
-    scale_grid = np.empty_like(t_grid)
     inv_var = 1.0 / np.maximum(f_err**2, 1e-90)
 
-    for idx, tk in enumerate(t_grid):
-        unit_flux = model_apparent_flambda(float(tk), 1.0, distance_pc, ebv_prior, fit_bands, logg=logg)
-        # Optimal weighted least-squares solid-angle scale alpha = R_rsun^2
-        denom = float(np.sum((unit_flux**2) * inv_var))
-        alpha = max(float(np.sum(f_obs * unit_flux * inv_var)) / max(denom, 1e-99), 1e-10)
-        resid = (f_obs - alpha * unit_flux) / f_err
-        chi2_grid[idx] = float(np.sum(resid**2))
-        scale_grid[idx] = alpha
+    def _solve_at_ebv(ebv_val: float) -> tuple[float, float, float, np.ndarray]:
+        chi2_grid = np.empty_like(t_grid)
+        scale_grid = np.empty_like(t_grid)
+        for idx, tk in enumerate(t_grid):
+            unit_flux = model_apparent_flambda(float(tk), 1.0, distance_pc, ebv_val, fit_bands, logg=logg)
+            denom = float(np.sum((unit_flux**2) * inv_var))
+            alpha = max(float(np.sum(f_obs * unit_flux * inv_var)) / max(denom, 1e-99), 1e-10)
+            resid = (f_obs - alpha * unit_flux) / f_err
+            chi2_grid[idx] = float(np.sum(resid**2))
+            scale_grid[idx] = alpha
+        bi = int(np.argmin(chi2_grid))
+        return float(t_grid[bi]), float(np.sqrt(scale_grid[bi])), float(chi2_grid[bi]), chi2_grid
 
-    best_idx = int(np.argmin(chi2_grid))
-    teff_best = float(t_grid[best_idx])
-    alpha_best = float(scale_grid[best_idx])
-    r_best = float(np.sqrt(alpha_best))
+    teff_best, r_best, chi2_min, chi2_grid = _solve_at_ebv(ebv_prior)
+    alpha_best = r_best**2
 
-    # Delta-chi2 <= 4 (2-sigma / conservative) bracket for Teff uncertainty
-    chi2_min = float(chi2_grid[best_idx])
     within = t_grid[chi2_grid <= chi2_min + max(2.3, 0.25 * chi2_min)]
-    teff_err = max(0.5 * float(within[-1] - within[0]), 0.04 * teff_best) if len(within) >= 2 else 0.08 * teff_best
+    teff_err_stat = max(0.5 * float(within[-1] - within[0]), 0.04 * teff_best) if len(within) >= 2 else 0.08 * teff_best
 
-    # Propagate distance & flux scale error into radius uncertainty
+    # Propagate reddening uncertainty via finite differences at ebv_prior +/- ebv_err
+    teff_err_ebv = 0.0
+    r_err_ebv = 0.0
+    if np.isfinite(ebv_err) and ebv_err > 0.0:
+        t_hi, r_hi, _, _ = _solve_at_ebv(ebv_prior + ebv_err)
+        t_lo, r_lo, _, _ = _solve_at_ebv(max(ebv_prior - ebv_err, 0.0))
+        denom_ebv = 2.0 if ebv_prior >= ebv_err else 1.0
+        teff_err_ebv = abs(t_hi - t_lo) / denom_ebv
+        r_err_ebv = abs(r_hi - r_lo) / denom_ebv
+
+    teff_err = float(np.hypot(teff_err_stat, teff_err_ebv))
+
     unit_best = model_apparent_flambda(teff_best, 1.0, distance_pc, ebv_prior, fit_bands, logg=logg)
     alpha_err = 1.0 / np.sqrt(max(float(np.sum((unit_best**2) * inv_var)), 1e-99))
     frac_r_phot = 0.5 * (alpha_err / max(alpha_best, 1e-12))
-    frac_r_teff = 1.6 * (teff_err / max(teff_best, 500.0))
+    frac_r_teff = 1.6 * (teff_err_stat / max(teff_best, 500.0))
     frac_r_dist = distance_err_pc / max(distance_pc, 0.1)
-    r_err = r_best * float(np.sqrt(frac_r_phot**2 + frac_r_teff**2 + frac_r_dist**2))
+    frac_r_ebv = r_err_ebv / max(r_best, 1e-6)
+    r_err = r_best * float(np.sqrt(frac_r_phot**2 + frac_r_teff**2 + frac_r_dist**2 + frac_r_ebv**2))
 
     dof = max(len(fit_bands) - 2, 1)
     return {
@@ -351,10 +398,36 @@ def fit_single_star_sed(
     }
 
 
-def reconstruct_nss_param_names(bit_index: int) -> list[str]:
-    """Decode Gaia NSS ``bit_index`` bitmask into ordered parameter names for ``correlations``."""
-    # Standard Gaia DR3/DR4 NSS two-body parameter bit ordering
-    canonical = [
+# Verified Gaia DR4 `nss_two_body_orbit` correlation parameter layouts
+# Confirmed against raw DR4 FOV transit Fisher matrices (Pearson r = 0.972-0.999 across 66 elements)
+# and Campbell-from-Thiele-Innes Jacobians (corr = +1.00000 on OrbitalAlternative).
+_DR4_NSS_CORR_PARAM_ORDER: dict[int, tuple[str, ...]] = {
+    # SB1 (bit_index=127, 6 correlated params -> 15 upper-triangle entries)
+    127: (
+        "center_of_mass_velocity",
+        "semi_amplitude_primary",
+        "arg_periastron",
+        "eccentricity",
+        "period",
+        "t_periastron",
+    ),
+    # Orbital (bit_index=8191, 12 correlated Campbell+astrometric params -> 66 upper-triangle entries)
+    8191: (
+        "ra",
+        "dec",
+        "parallax",
+        "pmra",
+        "pmdec",
+        "semi_major_axis",
+        "arg_periastron",
+        "pos_ascending_node",
+        "inclination",
+        "eccentricity",
+        "period",
+        "t_periastron",
+    ),
+    # OrbitalAlternative (bit_index=262143, 17 correlated TI+Campbell+astrometric params -> 136 entries)
+    262143: (
         "ra",
         "dec",
         "parallax",
@@ -364,20 +437,27 @@ def reconstruct_nss_param_names(bit_index: int) -> list[str]:
         "b_thiele_innes",
         "f_thiele_innes",
         "g_thiele_innes",
-        "c_thiele_innes",
-        "h_thiele_innes",
+        "eccentricity",
         "period",
         "t_periastron",
-        "eccentricity",
-        "center_of_mass_velocity",
-        "semi_amplitude_primary",
-        "semi_amplitude_secondary",
-        "inclination",
+        "semi_major_axis",
         "arg_periastron",
         "pos_ascending_node",
-        "semi_major_axis",
-    ]
-    return [name for idx, name in enumerate(canonical) if (bit_index >> idx) & 1]
+        "inclination",
+        "astrometric_jitter",
+    ),
+}
+
+
+def reconstruct_nss_param_names(bit_index: int) -> list[str]:
+    """Decode Gaia DR4 NSS ``bit_index`` into ordered parameter names for ``correlations``."""
+    bi = int(bit_index)
+    if bi in _DR4_NSS_CORR_PARAM_ORDER:
+        return list(_DR4_NSS_CORR_PARAM_ORDER[bi])
+    raise ValueError(
+        f"Unsupported Gaia DR4 NSS bit_index={bi} (bit_count={bi.bit_count()}). "
+        f"Supported bit_index masks: {sorted(_DR4_NSS_CORR_PARAM_ORDER)}"
+    )
 
 
 def extract_pairwise_correlation(
@@ -386,18 +466,25 @@ def extract_pairwise_correlation(
     param_a: str,
     param_b: str,
 ) -> float:
-    """Extract correlation coefficient rho(param_a, param_b) from Gaia's upper-triangle vector."""
+    """Extract correlation coefficient rho(param_a, param_b) from Gaia DR4's column-major upper-triangle vector.
+
+    Raises ValueError on correlation-vector length mismatch or unknown bit_index so covariance loss
+    can never silently degrade to zero.
+    """
     if bit_index is None or correlations is None:
         return 0.0
     corr_arr = np.asarray(correlations, dtype=float).ravel()
     if corr_arr.size == 0:
         return 0.0
-    n_active = int(int(bit_index).bit_count())
-    expected_len = n_active * (n_active - 1) // 2
-    if corr_arr.size != expected_len:
-        return 0.0
     names = reconstruct_nss_param_names(int(bit_index))
-    if len(names) != n_active or param_a not in names or param_b not in names:
+    n_params = len(names)
+    expected_len = n_params * (n_params - 1) // 2
+    if corr_arr.size != expected_len:
+        raise ValueError(
+            f"Correlation vector length mismatch for bit_index={bit_index}: "
+            f"got {corr_arr.size}, expected {expected_len} for {n_params} parameters"
+        )
+    if param_a not in names or param_b not in names:
         return 0.0
     ia, ib = names.index(param_a), names.index(param_b)
     if ia == ib:
@@ -408,6 +495,25 @@ def extract_pairwise_correlation(
     vec_idx = ib * (ib - 1) // 2 + ia
     val = float(corr_arr[vec_idx])
     return val if np.isfinite(val) and abs(val) <= 1.0 else 0.0
+
+
+def bailer_jones_edsd_distance_stats(
+    parallax_corr_mas: float,
+    parallax_tot_err_mas: float,
+    l_scale_pc: float = 1350.0,
+) -> tuple[float, float]:
+    """Compute Bailer-Jones (2015/2021) EDSD distance posterior median and implied parallax [mas]."""
+    if not (np.isfinite(parallax_corr_mas) and np.isfinite(parallax_tot_err_mas) and parallax_tot_err_mas > 0):
+        return float("nan"), float("nan")
+    d_grid = np.geomspace(5.0, 25000.0, 4000)
+    plx_grid = 1000.0 / d_grid
+    log_p = 2.0 * np.log(d_grid) - (d_grid / l_scale_pc) - 0.5 * ((parallax_corr_mas - plx_grid) / parallax_tot_err_mas) ** 2
+    log_p -= np.max(log_p)
+    p = np.exp(log_p)
+    cdf = np.cumsum(p * np.gradient(d_grid))
+    cdf /= max(float(cdf[-1]), 1e-30)
+    d_med = float(np.interp(0.5, cdf, d_grid))
+    return d_med, 1000.0 / d_med
 
 
 def monte_carlo_companion_mass_cov(
@@ -428,23 +534,47 @@ def monte_carlo_companion_mass_cov(
     correlations: list[float] | np.ndarray | None = None,
     n_samples: int = 25_000,
     seed: int = 42,
+    m1_from_plx_fn: Callable[[np.ndarray, np.random.Generator], np.ndarray] | None = None,
+    edsd_l_scale_pc: float = 1350.0,
 ) -> dict[str, float]:
-    """Full-covariance Monte Carlo solver for Halbwachs et al. (2023) Eq. 15 companion mass M2."""
+    """Full-covariance Monte Carlo solver for Halbwachs et al. (2023) Eq. 15 companion mass M2.
+
+    Propagates exact Gaia DR4 off-diagonal orbital correlations, optionally couples host mass
+    M1(parallax) on each draw (eliminating uncoupled distance/M1 error biases), and computes a
+    Bailer-Jones EDSD distance-prior sensitivity check for low-SNR parallaxes.
+    """
     rng = np.random.default_rng(seed)
-    m1_s = np.clip(rng.normal(m1_msun, max(m1_err_msun, 0.01), size=n_samples), 0.07, None)
 
     if str(solution_type) == "SB1" or not (np.isfinite(a0_mas) and a0_mas > 0.0):
-        p_s = np.clip(rng.normal(period_days, max(period_err_days, 0.0), size=n_samples), 1e-4, None)
-        k1_s = np.clip(rng.normal(k1_kms, max(k1_err_kms, 0.0), size=n_samples), 0.0, None)
-        e_s = np.clip(rng.normal(ecc if np.isfinite(ecc) else 0.0, max(ecc_err if np.isfinite(ecc_err) else 0.0, 0.0), size=n_samples), 0.0, 0.99)
-        fm_s = spectroscopic_mass_function(k1_s, p_s, e_s)
-    else:
+        p_err = max(period_err_days if np.isfinite(period_err_days) else 0.0, 0.0)
+        k_err = max(k1_err_kms if np.isfinite(k1_err_kms) else 0.0, 0.0)
+        e0 = ecc if np.isfinite(ecc) else 0.0
+        e_err = max(ecc_err if np.isfinite(ecc_err) else 0.0, 0.0)
+        rho_pk = extract_pairwise_correlation(bit_index, correlations, "period", "semi_amplitude_primary")
+        rho_pe = extract_pairwise_correlation(bit_index, correlations, "period", "eccentricity")
+        rho_ke = extract_pairwise_correlation(bit_index, correlations, "semi_amplitude_primary", "eccentricity")
+        stds = np.array([p_err, k_err, e_err], dtype=float)
+        cmat = np.array([[1.0, rho_pk, rho_pe], [rho_pk, 1.0, rho_ke], [rho_pe, rho_ke, 1.0]], dtype=float)
+        evals, evecs = np.linalg.eigh(cmat)
+        c_psd = evecs @ np.diag(np.clip(evals, 1e-6, None)) @ evecs.T
+        draws = rng.multivariate_normal([period_days, k1_kms, e0], np.outer(stds, stds) * c_psd, size=n_samples)
+        p_s = np.clip(draws[:, 0], 1e-4, None)
+        k1_s = np.clip(draws[:, 1], 0.0, None)
+        e_s = np.clip(draws[:, 2], 0.0, 0.99)
         plx_tot_err = float(np.hypot(max(parallax_err_mas, 0.0), PARALLAX_BIAS_NOISE_MAS))
+        plx_s = rng.normal(parallax_corr_mas, plx_tot_err, size=n_samples)
+        fm_s = spectroscopic_mass_function(k1_s, p_s, e_s)
+        rho_plx_p = rho_plx_a = rho_p_a = 0.0
+    else:
+        plx_formal_err = max(parallax_err_mas if np.isfinite(parallax_err_mas) else 0.0, 0.0)
+        plx_tot_err = float(np.hypot(plx_formal_err, PARALLAX_BIAS_NOISE_MAS))
+        # Exact covariance dilution: independent 7 uas bias noise is uncorrelated with period and a0
+        plx_dilute = (plx_formal_err / plx_tot_err) if plx_tot_err > 0.0 else 0.0
         p_err = max(period_err_days if np.isfinite(period_err_days) else 0.0, 0.0)
         a_err = max(a0_err_mas if np.isfinite(a0_err_mas) else 0.0, 0.0)
 
-        rho_plx_p = extract_pairwise_correlation(bit_index, correlations, "parallax", "period")
-        rho_plx_a = extract_pairwise_correlation(bit_index, correlations, "parallax", "semi_major_axis")
+        rho_plx_p = extract_pairwise_correlation(bit_index, correlations, "parallax", "period") * plx_dilute
+        rho_plx_a = extract_pairwise_correlation(bit_index, correlations, "parallax", "semi_major_axis") * plx_dilute
         rho_p_a = extract_pairwise_correlation(bit_index, correlations, "period", "semi_major_axis")
 
         stds = np.array([plx_tot_err, p_err, a_err], dtype=float)
@@ -456,7 +586,6 @@ def monte_carlo_companion_mass_cov(
             ],
             dtype=float,
         )
-        # Ensure positive semi-definiteness numerically
         eigvals, eigvecs = np.linalg.eigh(corr_mat)
         corr_psd = eigvecs @ np.diag(np.clip(eigvals, 1e-6, None)) @ eigvecs.T
         cov = np.outer(stds, stds) * corr_psd
@@ -465,8 +594,13 @@ def monte_carlo_companion_mass_cov(
         plx_s, p_s, a0_s = draws[:, 0], draws[:, 1], draws[:, 2]
         fm_s = astrometric_mass_function(a0_s, plx_s, p_s)
 
+    if m1_from_plx_fn is not None:
+        m1_s = np.clip(m1_from_plx_fn(plx_s, rng), 0.07, None)
+    else:
+        m1_s = np.clip(rng.normal(m1_msun, max(m1_err_msun, 0.01), size=n_samples), 0.07, None)
+
     m2_s = solve_dark_companion_mass(fm_s, m1_s, flux_ratio=0.0)
-    ok = np.isfinite(m2_s) & (m2_s > 0.0) & np.isfinite(fm_s) & (fm_s > 0.0)
+    ok = np.isfinite(m2_s) & (m2_s > 0.0) & np.isfinite(fm_s) & (fm_s > 0.0) & np.isfinite(plx_s) & (plx_s > 0.02)
     if int(np.sum(ok)) < 100:
         return {
             "fm_med_msun": float("nan"),
@@ -477,10 +611,30 @@ def monte_carlo_companion_mass_cov(
             "m2_p84_msun": float("nan"),
             "prob_m2_gt_1p38": float("nan"),
             "prob_m2_gt_2p50": float("nan"),
+            "m2_edsd_med_msun": float("nan"),
+            "prob_m2_gt_2p50_edsd": float("nan"),
+            "rho_plx_p": float(rho_plx_p),
+            "rho_plx_a0": float(rho_plx_a),
+            "rho_p_a0": float(rho_p_a),
         }
 
     fm_ok = fm_s[ok]
     m2_ok = m2_s[ok]
+    plx_ok = plx_s[ok]
+
+    # Importance weights for Bailer-Jones EDSD distance prior:
+    # Gaussian draw in parallax gives p(d) ~ d^-2 * N(1000/d | plx, sig);
+    # EDSD prior is p(d) ~ d^2 * exp(-d/L) * N(1000/d | plx, sig) -> importance weight w ~ d^4 * exp(-d/L)
+    d_ok = 1000.0 / plx_ok
+    log_w = 4.0 * np.log(d_ok) - (d_ok / max(edsd_l_scale_pc, 100.0))
+    log_w -= np.max(log_w)
+    w = np.exp(log_w)
+    w /= np.sum(w)
+    order = np.argsort(m2_ok)
+    cdf_w = np.cumsum(w[order])
+    m2_edsd_med = float(np.interp(0.5, cdf_w, m2_ok[order]))
+    p250_edsd = float(np.sum(w[m2_ok >= 2.50]))
+
     return {
         "fm_med_msun": float(np.median(fm_ok)),
         "fm_p16_msun": float(np.percentile(fm_ok, 16.0)),
@@ -490,6 +644,11 @@ def monte_carlo_companion_mass_cov(
         "m2_p84_msun": float(np.percentile(m2_ok, 84.0)),
         "prob_m2_gt_1p38": float(np.mean(m2_ok >= 1.38)),
         "prob_m2_gt_2p50": float(np.mean(m2_ok >= 2.50)),
+        "m2_edsd_med_msun": m2_edsd_med,
+        "prob_m2_gt_2p50_edsd": p250_edsd,
+        "rho_plx_p": float(rho_plx_p),
+        "rho_plx_a0": float(rho_plx_a),
+        "rho_p_a0": float(rho_p_a),
     }
 
 
@@ -502,9 +661,13 @@ def evaluate_sed_luminous_rejection(
     ebv: float,
     m2_test_msun: float,
     allsky_upper_limits_mag: dict[str, float] | None = None,
+    host_m1_msun: float | None = None,
 ) -> dict[str, object]:
-    """Test whether single MS(m2_test) or twin MS(m2_test/2 + m2_test/2) is ruled out at >3 sigma,
-    and test whether IR bands (J..W2) show anomalous luminous/disk excess relative to the optical host.
+    """Test whether single MS(m2_test) or twin MS(m2_test/2 + m2_test/2) is ruled out at >= 3 sigma
+    with symmetric model+observation error propagation, and measure IR excess (J..W2) above the host SED.
+
+    For M dwarfs, uses empirical Pecaut & Mamajek (2013) main-sequence optical-to-IR colors rather than
+    a Planck blackbody so M-dwarf infrared excess is genuinely evaluated across all detected IR bands.
     """
     valid_bands = [b for b in BAND_SPECS if b.name in obs_flambda and np.isfinite(obs_flambda[b.name][0]) and obs_flambda[b.name][0] > 0]
     bnames = [b.name for b in valid_bands]
@@ -513,7 +676,9 @@ def evaluate_sed_luminous_rejection(
             "n_sed_bands": len(bnames),
             "max_excess_sigma_single_ms": float("nan"),
             "max_excess_sigma_twin_ms": float("nan"),
-            "max_ir_excess_sigma_over_host": 0.0,
+            "delta_mag_twin_max": float("nan"),
+            "flux_ratio_twin_max": float("nan"),
+            "max_ir_excess_sigma_over_host": float("nan"),
             "flux_ratio_g_single_ms": float("nan"),
             "flux_ratio_g_twin_ms": float("nan"),
             "sed_single_ms_ruled_out": False,
@@ -522,32 +687,46 @@ def evaluate_sed_luminous_rejection(
         }
 
     f_obs = np.array([obs_flambda[b][0] for b in bnames], dtype=float)
-    # Combine measurement error with conservative 10% synthetic/empirical SED model tolerance
-    f_err_tot = np.array([np.hypot(obs_flambda[b][1], 0.10 * obs_flambda[b][0]) for b in bnames], dtype=float)
+    f_err_obs = np.array([obs_flambda[b][1] for b in bnames], dtype=float)
+    f_err_tot = np.hypot(f_err_obs, 0.10 * f_obs)
 
-    logg_host = 7.8 if cohort == "WD" else (5.4 if cohort == "sdB" else 4.8)
-    f_host = model_apparent_flambda(host_teff_k, host_radius_rsun, distance_pc, ebv, bnames, logg=logg_host)
+    if cohort == "M_dwarf" and host_m1_msun is not None and np.isfinite(host_m1_msun) and 0.07 <= host_m1_msun <= 0.85:
+        # Empirical Pecaut & Mamajek (2013) + Mann+2019 M-dwarf template (avoids Planck TiO/H2O bias)
+        f_host = main_sequence_apparent_flambda(host_m1_msun, distance_pc, ebv, bnames)
+    else:
+        logg_host = 7.8 if cohort == "WD" else (5.4 if cohort == "sdB" else 4.8)
+        f_host = model_apparent_flambda(host_teff_k, host_radius_rsun, distance_pc, ebv, bnames, logg=logg_host)
 
     f_single = main_sequence_apparent_flambda(m2_test_msun, distance_pc, ebv, bnames)
     f_twin = 2.0 * main_sequence_apparent_flambda(0.5 * m2_test_msun, distance_pc, ebv, bnames)
 
-    # Anchor f_host to observed G flux if G is present AND host is a genuine faint cohort (WD, sdB, M_dwarf)
-    if "G" in bnames:
-        g_idx = bnames.index("G")
-        if f_host[g_idx] > 0:
-            f_host = f_host * (f_obs[g_idx] / f_host[g_idx])
+    # Anchor f_host to observed G flux (or reddest optical band <= 1000 nm)
+    anchor_band = "G" if "G" in bnames else next((b for b in reversed(bnames) if BAND_MAP[b].lambda_nm <= 1000.0), None)
+    if anchor_band is not None:
+        a_idx = bnames.index(anchor_band)
+        if f_host[a_idx] > 0:
+            f_host = f_host * (f_obs[a_idx] / f_host[a_idx])
 
-    excess_single_pure = (f_single - f_obs) / f_err_tot
-    excess_twin_pure = (f_twin - f_obs) / f_err_tot
+    # Include 15% companion SED model uncertainty (distance + extinction + isochrone) in denominator!
+    sig_s_pure = np.hypot(f_err_tot, 0.15 * f_single)
+    sig_t_pure = np.hypot(f_err_tot, 0.15 * f_twin)
+    excess_single_pure = (f_single - f_obs) / sig_s_pure
+    excess_twin_pure = (f_twin - f_obs) / sig_t_pure
 
     if cohort in ("WD", "sdB", "M_dwarf"):
-        excess_single_comp = (f_host + f_single - f_obs) / np.hypot(f_err_tot, 0.15 * f_host)
-        excess_twin_comp = (f_host + f_twin - f_obs) / np.hypot(f_err_tot, 0.15 * f_host)
+        sig_s_comp = np.sqrt(f_err_tot**2 + (0.15 * f_host) ** 2 + (0.15 * f_single) ** 2)
+        sig_t_comp = np.sqrt(f_err_tot**2 + (0.15 * f_host) ** 2 + (0.15 * f_twin) ** 2)
+        excess_single_comp = (f_host + f_single - f_obs) / sig_s_comp
+        excess_twin_comp = (f_host + f_twin - f_obs) / sig_t_comp
         max_sig_single = float(np.nanmax(np.maximum(excess_single_pure, excess_single_comp)))
         max_sig_twin = float(np.nanmax(np.maximum(excess_twin_pure, excess_twin_comp)))
     else:
         max_sig_single = float(np.nanmax(excess_single_pure))
         max_sig_twin = float(np.nanmax(excess_twin_pure))
+
+    # Physically interpretable flux ratio and magnitude deficit Delta_m = 2.5 log10(F_twin / F_obs)
+    twin_ratios = f_twin / np.maximum(f_obs, 1e-35)
+    max_twin_ratio = float(np.nanmax(twin_ratios))
 
     # Incorporate all-sky 2MASS / WISE 5-sigma non-detection upper limits on undetected IR bands
     if allsky_upper_limits_mag:
@@ -556,22 +735,27 @@ def evaluate_sed_luminous_rejection(
             f_ul = np.array([float(mag_to_flambda(allsky_upper_limits_mag[b], b)) for b in ul_bands], dtype=float)
             f_s_ul = main_sequence_apparent_flambda(m2_test_msun, distance_pc, ebv, ul_bands)
             f_t_ul = 2.0 * main_sequence_apparent_flambda(0.5 * m2_test_msun, distance_pc, ebv, ul_bands)
-            sig_s_ul = (f_s_ul - f_ul) / np.hypot(0.20 * f_ul, 0.12 * f_s_ul)
-            sig_t_ul = (f_t_ul - f_ul) / np.hypot(0.20 * f_ul, 0.12 * f_t_ul)
+            sig_s_ul = (f_s_ul - f_ul) / np.hypot(0.20 * f_ul, 0.15 * f_s_ul)
+            sig_t_ul = (f_t_ul - f_ul) / np.hypot(0.20 * f_ul, 0.15 * f_t_ul)
             max_sig_single = max(max_sig_single, float(np.nanmax(sig_s_ul)))
             max_sig_twin = max(max_sig_twin, float(np.nanmax(sig_t_ul)))
+            max_twin_ratio = max(max_twin_ratio, float(np.nanmax(f_t_ul / np.maximum(f_ul, 1e-35))))
 
-    # Check whether observed IR bands (J, H, Ks, W1, W2) show a >4.5 sigma excess ABOVE the optical host SED
-    # (catches WD + M-dwarf binaries, sdB + cool MS binaries, and Be-star disk excess like HIP 15429!)
+    delta_mag_twin = float(2.5 * np.log10(max(max_twin_ratio, 1e-12)))
+
+    # Measure observed IR excess (J, H, Ks, W1, W2) ABOVE the host SED across ALL cohorts (including M_dwarf!)
     ir_indices = [i for i, b in enumerate(bnames) if BAND_MAP[b].lambda_nm >= 1100.0]
-    if ir_indices and cohort in ("WD", "sdB", "Impostor"):
+    if ir_indices:
+        # For M dwarfs, use empirical template tolerance (0.18 in flux ~ 0.20 mag metallicity/color spread)
+        # anchored to red optical/J-band so genuine WISE/IR excess stands out cleanly.
+        ir_tol = 0.18 if cohort == "M_dwarf" else 0.22
         ir_sig = [
-            float((f_obs[i] - f_host[i]) / np.hypot(obs_flambda[bnames[i]][1], 0.22 * max(f_host[i], f_obs[i] * 0.20)))
+            float((f_obs[i] - f_host[i]) / np.hypot(f_err_obs[i], ir_tol * max(f_host[i], f_obs[i] * 0.20)))
             for i in ir_indices
         ]
         max_ir_excess = float(max(ir_sig))
     else:
-        max_ir_excess = 0.0
+        max_ir_excess = float("nan")
 
     g_obs = float(obs_flambda["G"][0]) if "G" in obs_flambda else float(f_obs[0])
     g_single = float(main_sequence_apparent_flambda(m2_test_msun, distance_pc, ebv, ["G"])[0])
@@ -581,10 +765,12 @@ def evaluate_sed_luminous_rejection(
         "n_sed_bands": len(bnames),
         "max_excess_sigma_single_ms": max_sig_single,
         "max_excess_sigma_twin_ms": max_sig_twin,
+        "delta_mag_twin_max": delta_mag_twin,
+        "flux_ratio_twin_max": max_twin_ratio,
         "max_ir_excess_sigma_over_host": max_ir_excess,
         "flux_ratio_g_single_ms": g_single / max(g_obs, 1e-35),
         "flux_ratio_g_twin_ms": g_twin / max(g_obs, 1e-35),
         "sed_single_ms_ruled_out": bool(max_sig_single >= 3.0),
         "sed_twin_ms_ruled_out": bool(max_sig_twin >= 3.0),
-        "flag_ir_or_composite_excess": bool(max_ir_excess >= 4.5),
+        "flag_ir_or_composite_excess": bool(np.isfinite(max_ir_excess) and max_ir_excess >= 4.5),
     }

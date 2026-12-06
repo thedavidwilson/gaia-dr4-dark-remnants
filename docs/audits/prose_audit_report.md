@@ -82,3 +82,27 @@ The `citation-checker` was run again on the revised Markdown manuscript (CrossRe
 **No scientific results changed.** The catalog, data, code, figures, and tests are untouched.
 
 **PDF:** `paper/gaia_dr4_dark_remnants_note.pdf` was recompiled in Overleaf from the final `.tex` (5 pages, 0 errors, 0 warnings) and replaced at the same path. The raw audit outputs are in `docs/audits/citation_audit/`.
+
+
+---
+
+## Peer-Review Remediation & Prose Verification Pass (2026-12-06)
+
+Following the 14-finding independent peer review (`F01`–`F14`), all code, catalogs, figures, manuscripts, and documentation were updated and re-verified:
+
+- **Scientific & Pipeline Fixes (`F01`–`F12`):**
+  - `F01`: Fixed *Gaia* DR4 column-major `correlations` matrix unpacking (`bit_index = 8191, 262143, 127`) with `ValueError` on length mismatch; verified nonzero off-diagonal correlations across 100% of astrometric rows.
+  - `F02`: Enabled genuine M-dwarf IR-excess vetting using empirical Pecaut & Mamajek (2013) colors (returning `NaN` when no IR bands exist); caught M-dwarf composite `553311260832133632` at `10.1σ`.
+  - `F03`: Replaced host Rømer delay with projected/edge-on dark-companion (pulsar) Rømer delays (`romer_pulsar_proj_sec = a2 sin i / c = 5.5–741.1 s`, `romer_pulsar_edgeon_sec = a2 / c = 15.9–791.4 s`) plus `romer_host_proj_sec = a1 sin i / c = 14.7–1,314.5 s`.
+  - `F04`: Added 15% systematic companion-model variance in quadrature and exported model-independent `delta_mag_twin_max` (`+1.39` to `+10.11 mag`, `6.4–7.8σ`).
+  - `F05`: Switched dust fallback to true Galactic latitude `|b|` via `astropy.coordinates.SkyCoord` and propagated `ebv_err` into SED `(Teff, R)`.
+  - `F06`: Standardized on the `0.007 mas` (`7 μas`) DR4 parallax noise floor (Gaia Collaboration, Mazeh et al. 2026, Sect. 2.1) applied in quadrature to exported `parallax_err_mas`, accurately stating DR4 `tentative_parallax_bias` subtraction.
+  - `F07`: Coupled `M1(parallax)` per Monte Carlo draw and added Galactic-disk EDSD distance-prior sensitivity column `m2_edsd_med_msun` (median shift `+0.022 M☉`).
+  - `F08`: Scored all 10/10 Calibration Suite controls with `gemini-decision-1` (`2.05–2.96` positive vs. `0.10–0.18` negative `Reject`).
+  - `F09`: Replaced analytic WD radius approximation (`12.8%` residual) with 2D bilinear interpolation of the published Montreal Bédard et al. (2020) cooling grid (`data/bedard2020_wd_cooling_grid.csv`, `< 2%` accuracy) and empirical Pecaut & Mamajek (2013) M-dwarf colors.
+  - `F10`: Upgraded Phase 2 `JAX` bootstrap to a 2-stage coarse + 3-round `3×3×3` `(f, e, M0)` local zoom up to `e = 0.93` with `0.5 f_top1` subharmonic check, rescuing 9 eccentric/long-period binaries (`45 -> 54` catalog survivors; `48` new in DR4), clarified window-function PDC, and documented the `< 15 d` high-frequency branch.
+  - `F11–F12`: Synchronized all inline summary ranges (`K1_pred = 6.0–68.1 km/s`, `a2 sin i / c = 5.5–741.1 s`, `0.25 ± 0.05 M☉` stripped prior), framed Gold #1/#2 as lower-mass-gap / massive-NS boundary candidates, added `catalog_origin` (`100%` main `nss_two_body_orbit`) and `solution_type` columns, and documented near-baseline periods (`22/54` with `P > 1,000 d`, `8/54` with `P > 1,500 d`).
+- **Prose & Verification (`F13`–`F14`):**
+  - Removed duplicate `.env.example` sentence in `README.md`, renamed `\label{fig:showcase}` -> `\label{fig:cohort_examples}` and `paper_fig2_top_gold_silver_examples.png`.
+  - `scan_prose.py` verified **0 flagged words, 0 flagged phrases** across all 6 manuscripts and documentation files (`paper/gaia_dr4_dark_remnants_note.tex`, `paper/gaia_dr4_dark_remnants_note.md`, `paper/rnaas_short_note.tex`, `README.md`, `docs/METHODOLOGY.md`, `docs/SCIENCE-THEORY.md`).
+  - Added 6 new physics/data/manuscript regression tests: **30/30 `pytest` pass** offline.

@@ -1,10 +1,11 @@
 """Phase 6 Step 2: Render publication-ready multi-panel figures for the Research Note:
 - `figures/paper_fig1_discovery_funnel_and_orbits.png`: 6-stage vetting funnel + Period vs. Dark Companion Mass M2 across cohorts & Gaia BH benchmarks.
-- `figures/paper_fig2_top_gold_silver_showcase.png`: Side-by-side orbital & 15-band UV-IR SED showcase for the #1 M-dwarf, #1 nearby WD, and #1 sdB candidates.
+- `figures/paper_fig2_top_gold_silver_examples.png`: Side-by-side orbital & 15-band UV-IR SED panels for the #1 M-dwarf, #1 nearby WD, and #1 sdB candidates.
 """
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import sys
 
@@ -37,6 +38,15 @@ def make_fig1_funnel_and_orbits() -> None:
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.4, 5.8), dpi=200, gridspec_kw={"width_ratios": [1.0, 1.25]})
 
+    p2_f = json.loads((RESULTS_DIR / "phase2_funnel_counts.json").read_text(encoding="utf-8"))
+    p3_f = json.loads((RESULTS_DIR / "phase3_funnel_counts.json").read_text(encoding="utf-8"))
+    p4_f = json.loads((RESULTS_DIR / "phase4_funnel_counts.json").read_text(encoding="utf-8"))
+    n_p1 = int(p2_f["novel_entered_total"])
+    n_p2 = int(p2_f["novel_survivors_total"])
+    n_p3 = int(p3_f["novel_survivors_total"])
+    n_p4 = int(p4_f["novel_survivors_total"])
+    n_gs = int(cat["final_catalog_tier"].isin(["Gold", "Silver"]).sum())
+
     # --- Panel A: Horizontal Log Selection Funnel ---
     stages = [
         "Gaia DR4 Binary Orbits\n(nss_two_body_orbit)",
@@ -48,7 +58,7 @@ def make_fig1_funnel_and_orbits() -> None:
         "Phase 4 Epoch RVS,\nRubin/ZTF/TESS & X-Ray",
         "Phase 5 Gold + Silver\n(M2 >= 1.38 M☉)",
     ]
-    counts = [5_942_108, 17_172, 861, 116, 56, 51, 45, 28]
+    counts = [5_942_108, 17_172, 861, n_p1, n_p2, n_p3, n_p4, n_gs]
     y_pos = np.arange(len(stages))[::-1]
     colors = ["#94a3b8", "#64748b", "#475569", "#3b82f6", "#0284c7", "#7c3aed", "#2563eb", "#eab308"]
 
@@ -71,9 +81,9 @@ def make_fig1_funnel_and_orbits() -> None:
     ax2.axhline(2.50, color="#b45309", ls="--", lw=1.0, zorder=1)
 
     cohort_styles = {
-        "M_dwarf": ("s", "#dc2626", "Low-Mass M Dwarfs (n=30)"),
-        "WD": ("o", "#2563eb", "White Dwarfs (n=9)"),
-        "sdB": ("D", "#7c3aed", "Hot Subdwarfs sdB (n=6)"),
+        "M_dwarf": ("s", "#dc2626", f"Low-Mass M Dwarfs (n={(cat['cohort'] == 'M_dwarf').sum()})"),
+        "WD": ("o", "#2563eb", f"White Dwarfs (n={(cat['cohort'] == 'WD').sum()})"),
+        "sdB": ("D", "#7c3aed", f"Hot Subdwarfs sdB (n={(cat['cohort'] == 'sdB').sum()})"),
     }
     for coh, (mk, col, lbl) in cohort_styles.items():
         sub = cat[cat["cohort"] == coh]
@@ -115,7 +125,7 @@ def make_fig1_funnel_and_orbits() -> None:
 
     # Highlight Gold Tier halos
     gold = cat[cat["final_catalog_tier"] == "Gold"]
-    ax2.scatter(gold["period_d"], gold["m2_med_msun"], s=145, facecolors="none", edgecolors="#eab308", linewidths=2.0, zorder=6, label="Gold Tier Halo (n=5)")
+    ax2.scatter(gold["period_d"], gold["m2_med_msun"], s=145, facecolors="none", edgecolors="#eab308", linewidths=2.0, zorder=6, label=f"Gold Tier Halo (n={len(gold)})")
 
     # Plot faint-host Gaia BH positive benchmarks for scale
     bhs = cal_sed[cal_sed["source_id"].isin([4967649197068254080, 482419939396318208, 6281177228434199040])]
@@ -143,16 +153,24 @@ def make_fig1_funnel_and_orbits() -> None:
     plt.close(fig)
 
 
-def make_fig2_flagship_showcase() -> None:
+def make_fig2_cohort_examples() -> None:
     p5_df = pd.read_parquet(DATA_DIR / "phase5_triage_catalog.parquet").set_index("source_id")
     transits_all = pd.read_parquet(DATA_DIR / "phase2_transit_astrometry.parquet")
     phot_all = pd.read_parquet(DATA_DIR / "phase3_sed_photometry.parquet").set_index("source_id")
 
-    targets = [
-        (3529448096281322368, "M_dwarf", "Gold #1 M Dwarf (NEW DR4): 3529448096281322368 — M2 = 2.71 [2.08, 3.62] M☉"),
-        (3985781052856829440, "WD", "Silver #1 White Dwarf (NEW DR4, 151 pc): SDSS J1039+1739 — M2 = 1.73 [1.53, 1.99] M☉"),
-        (931348922106072704, "sdB", "Silver #1 Hot Subdwarf (NEW DR4): PG 0812+482 — M2 = 1.43 [1.27, 1.60] M☉"),
+    target_specs = [
+        (3529448096281322368, "M_dwarf", "Gold #1 M Dwarf (NEW DR4): 3529448096281322368"),
+        (3985781052856829440, "WD", "Nearby Silver White Dwarf (NEW DR4, 151 pc): SDSS J1039+1739"),
+        (931348922106072704, "sdB", "Silver #1 Hot Subdwarf (NEW DR4): PG 0812+482"),
     ]
+    targets = []
+    for sid, coh, prefix in target_specs:
+        r0 = p5_df.loc[sid]
+        title = (
+            f"{prefix} — M2 = {float(r0['m2_sed_med_msun']):.2f} "
+            f"[{float(r0['m2_sed_p16_msun']):.2f}, {float(r0['m2_sed_p84_msun']):.2f}] M☉"
+        )
+        targets.append((sid, coh, title))
 
     fig, axes = plt.subplots(3, 2, figsize=(13.4, 10.6), dpi=200)
     for row_idx, (sid, coh, row_title) in enumerate(targets):
@@ -183,15 +201,19 @@ def make_fig2_flagship_showcase() -> None:
         m2_p16 = float(r["m2_sed_p16_msun"])
         logg = 7.8 if coh == "WD" else (5.4 if coh == "sdB" else 4.8)
 
-        lam_grid_nm = np.geomspace(145.0, 4800.0, 220)
-        r_ebv_cont = np.interp(lam_grid_nm, [b.lambda_nm for b in BAND_SPECS], [b.r_ebv for b in BAND_SPECS])
-        dilation = ((r_sed * RSUN_CM) / (dist_pc * PC_CM)) ** 2
-        f_cont = stellar_surface_flambda(t_sed, lam_grid_nm, logg=logg) * dilation * (10.0 ** (-0.4 * ebv * r_ebv_cont))
-        ax_sed.plot(lam_grid_nm / 1000.0, (lam_grid_nm * 10.0) * f_cont, color="#0f172a", lw=1.6, label=f"Host Photosphere ({m1_v:.2f} M☉)")
-
         b_all = [b.name for b in BAND_SPECS]
         lam_um = np.array([b.lambda_nm / 1000.0 for b in BAND_SPECS])
         lam_a = np.array([b.lambda_nm * 10.0 for b in BAND_SPECS])
+        if coh == "M_dwarf":
+            f_host_emp = main_sequence_apparent_flambda(m1_v, dist_pc, ebv, b_all)
+            ax_sed.plot(lam_um, lam_a * f_host_emp, color="#0f172a", lw=1.6, label=f"Empirical M-Dwarf Host ({m1_v:.2f} M☉)")
+        else:
+            lam_grid_nm = np.geomspace(145.0, 4800.0, 220)
+            r_ebv_cont = np.interp(lam_grid_nm, [b.lambda_nm for b in BAND_SPECS], [b.r_ebv for b in BAND_SPECS])
+            dilation = ((r_sed * RSUN_CM) / (dist_pc * PC_CM)) ** 2
+            f_cont = stellar_surface_flambda(t_sed, lam_grid_nm, logg=logg) * dilation * (10.0 ** (-0.4 * ebv * r_ebv_cont))
+            ax_sed.plot(lam_grid_nm / 1000.0, (lam_grid_nm * 10.0) * f_cont, color="#0f172a", lw=1.6, label=f"Host Photosphere ({m1_v:.2f} M☉)")
+
         f_s = main_sequence_apparent_flambda(m2_p16, dist_pc, ebv, b_all)
         f_t = 2.0 * main_sequence_apparent_flambda(0.5 * m2_p16, dist_pc, ebv, b_all)
         ax_sed.plot(lam_um, lam_a * f_s, "--", color="#dc2626", lw=1.3, label=f"Single MS ({m2_p16:.2f} M☉)")
@@ -216,16 +238,19 @@ def make_fig2_flagship_showcase() -> None:
         ax_sed.set_ylabel("$\\lambda F_\\lambda$ [erg s$^{-1}$ cm$^{-2}$]", fontsize=9.0)
         if row_idx == 2:
             ax_sed.set_xlabel("Wavelength $\\lambda$ [$\\mu$m]", fontsize=9.5)
-        ax_sed.set_title(f"15-Band UV–IR SED (Twin-MS Rejected at {float(r['max_excess_sigma_twin_ms']):.0f}σ)", fontsize=9.5, fontweight="bold")
+        dm_twin = float(r.get("delta_mag_twin_max", float("nan")))
+        sig_twin = float(r["max_excess_sigma_twin_ms"])
+        dm_str = f"Δm = +{dm_twin:.1f} mag, " if np.isfinite(dm_twin) else ""
+        ax_sed.set_title(f"15-Band UV–IR SED (Twin-MS {dm_str}{sig_twin:.1f}σ)", fontsize=9.5, fontweight="bold")
         ax_sed.grid(True, which="both", ls=":", alpha=0.45)
         ax_sed.legend(loc="lower left", fontsize=7.2, ncol=2, framealpha=0.92)
 
     fig.tight_layout()
-    fig.savefig(FIG_DIR / "paper_fig2_top_gold_silver_showcase.png")
+    fig.savefig(FIG_DIR / "paper_fig2_top_gold_silver_examples.png")
     plt.close(fig)
 
 
 if __name__ == "__main__":
     make_fig1_funnel_and_orbits()
-    make_fig2_flagship_showcase()
-    print("Generated paper_fig1_discovery_funnel_and_orbits.png and paper_fig2_top_gold_silver_showcase.png!")
+    make_fig2_cohort_examples()
+    print("Generated paper_fig1_discovery_funnel_and_orbits.png and paper_fig2_top_gold_silver_examples.png!")

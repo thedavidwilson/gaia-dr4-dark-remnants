@@ -1,13 +1,13 @@
 {
-  "runtime_seconds": 76.42,
-  "total_vetted_candidates": 45,
+  "runtime_seconds": 167.61,
+  "total_vetted_candidates": 54,
   "tiers": {
-    "Silver": 23,
-    "Uncertain": 17,
+    "Silver": 28,
+    "Uncertain": 21,
     "Gold": 5
   },
   "discovery_status": {
-    "NEW_GaiaDR4_Discovery": 39,
+    "NEW_GaiaDR4_Discovery": 48,
     "Known_GaiaDR3_NSS(Orbital)": 5,
     "GaiaDR4_BHOI_Level2(Gaia-BHOI-099)": 1
   },
@@ -16,16 +16,16 @@
       "M_dwarf": 5
     },
     "Silver": {
-      "M_dwarf": 15,
-      "WD": 7,
+      "M_dwarf": 19,
+      "WD": 8,
       "sdB": 1
     },
     "Uncertain": {
-      "M_dwarf": 10,
-      "sdB": 5,
-      "WD": 2
+      "M_dwarf": 12,
+      "sdB": 6,
+      "WD": 3
     }
   },
-  "calibration_positive_min_score": 2.015,
-  "calibration_negative_max_score": 0.215
+  "calibration_positive_min_score": 2.047,
+  "calibration_negative_max_score": 0.18
 }

@@ -36,7 +36,7 @@ where:
 
 Astrometry has two advantages over radial velocities alone:
 1. A Doppler semi-amplitude depends on $\sin i$, but astrometry maps the full 2D ellipse and so measures the **orbital inclination $i$** directly, removing the $\sin i$ ambiguity.
-2. Once $M_1$ is estimated from the visible star's luminosity and spectrum, solving $M_2^3 / (M_1 + M_2)^2 = f(M)$ gives the **dynamical mass $M_2$** of the unseen companion, with an uncertainty set by those of $a_0$, $\varpi$, $P$, and $M_1$ (implemented in [`src/dark_remnants/physics.py`](../src/dark_remnants/physics.py)).
+2. Once $M_1$ is estimated from the visible star's luminosity and spectrum, solving $M_2^3 / (M_1 + M_2)^2 = f(M)$ gives the **dynamical mass $M_2$** of the unseen companion, with an uncertainty set by the full covariance of $(a_0, \varpi, P)$ and $M_1(\varpi)$ (implemented in [`src/dark_remnants/physics.py`](../src/dark_remnants/physics.py) and [`src/dark_remnants/sed/stellar_models.py`](../src/dark_remnants/sed/stellar_models.py)).
 
 ---
 
@@ -50,8 +50,8 @@ Suppose the visible star is Sun-like ($M_1 = 1.0\,M_\odot$) and its astrometric 
 
 | Faint-Host Cohort | Typical Host Mass $M_1$ | Why Luminous Impostors Cannot Hide | Why Standard *Gaia* Pipelines Miss Them |
 |:---|:---|:---|:---|
-| **Low-Mass M Dwarfs** | $0.15\text{--}0.60\,M_\odot$ | A $0.35\,M_\odot$ M dwarf has $L \sim 0.015\,L_\odot$. Even a $0.75 + 0.75\,M_\odot$ twin main-sequence pair outshines it by **$>30\times$** in optical bands, and a single $1.5\,M_\odot$ F star by **$>300\times$**. | Low-mass red stars are faint ($G \approx 16\text{--}19$) and fall below the bright magnitude limits of many spectroscopic follow-up samples. |
-| **White Dwarfs (WDs)** | $0.35\text{--}1.15\,M_\odot$ | Earth-sized cooling cores ($M_G \approx 10\text{--}15\,\mathrm{mag}$). Any hydrogen-burning star or twin pair totaling $\ge 1.2\,M_\odot$ outshines a WD by **$100\times\text{--}100{,}000\times$** in optical and infrared light. | `gaiadr4.nss_masses` uses main-sequence relations; for inflated low-mass helium WDs (like `Gaia BH21`) it assigns a generic $0.65\,M_\odot$ mass and a `null` companion mass. |
+| **Low-Mass M Dwarfs** | $0.15\text{--}0.60\,M_\odot$ | A $0.35\,M_\odot$ M dwarf has $L \sim 0.015\,L_\odot$. Even a $0.75 + 0.75\,M_\odot$ twin main-sequence pair outshines it by **$>30\times$** in optical bands, and a single $1.5\,M_\odot$ F star by **$>300\times$**. | Low-mass red stars are faint ($G \approx 15\text{--}19$) and fall below the bright magnitude limits of many spectroscopic follow-up samples. |
+| **White Dwarfs (WDs)** | $0.33\text{--}1.23\,M_\odot$ | Earth-sized cooling cores ($M_G \approx 10\text{--}15\,\mathrm{mag}$). Any hydrogen-burning star or twin pair totaling $\ge 1.2\,M_\odot$ outshines a WD by **$100\times\text{--}100{,}000\times$** in optical and infrared light. | `gaiadr4.nss_masses` uses main-sequence relations; for inflated low-mass helium WDs (like `Gaia BH21`) it assigns a generic $0.65\,M_\odot$ mass and a `null` companion mass. |
 | **Hot Subdwarfs (`sdB/sdO`)** | $\sim 0.45\,M_\odot$ (canonical He-burning core) | Very hot ($T_{\mathrm{eff}} \approx 25{,}000\text{--}40{,}000\,\mathrm{K}$) stars whose emission peaks in the far-UV and falls steeply into the near- and mid-infrared (`2MASS`/`WISE`), where a cool F/G/K/M companion would produce a clear infrared excess. | Hot subdwarfs have no entries in `gaiadr4.nss_masses`; this is why `Gaia BH6` and `Gaia BH10` are missing from it. |
 
 The faint hosts also give a larger signal. Because the sky wobble scales as $a_0 \propto M_2 (M_1 + M_2)^{-2/3}$, replacing a $1.0\,M_\odot$ host with a $0.45\,M_\odot$ hot subdwarf or a $0.30\,M_\odot$ M dwarf increases the astrometric signal by about **$20\text{--}25\%$** for a $1.5\,M_\odot$ companion at the same distance and period (about $30\%$ for a $0.15\,M_\odot$ M dwarf).
@@ -62,29 +62,31 @@ The faint hosts also give a larger signal. Because the sky wobble scales as $a_0
 
 The three host classes differ sharply in **orbital eccentricity** ($e = 0$ is a circle; $e \to 1$ is highly elongated); see [`results/phase5_cohort_dossiers.json`](../results/phase5_cohort_dossiers.json). The interpretations below are possibilities to be tested, not conclusions.
 
-1. **Low-Mass M Dwarfs ($n = 30$; median $e = 0.58$, up to $e = 0.88$):**
-   - A wide ($P = 18\text{--}1{,}981\,\mathrm{d}$) binary of a $0.2\text{--}0.55\,M_\odot$ M dwarf and a $1.4\text{--}2.7\,M_\odot$ neutron star or mass-gap black hole is hard to produce with standard common-envelope evolution, which tends to give mergers or day-scale orbits when the progenitor is much more massive than the M dwarf ($q = M_{\mathrm{prog}}/M_1 \gg 1$).
+1. **Low-Mass M Dwarfs ($n = 36$; median $e = 0.60$, up to $e = 0.88$):**
+   - A wide ($P = 18\text{--}2{,}012\,\mathrm{d}$) binary of a $0.18\text{--}0.58\,M_\odot$ M dwarf and a $1.4\text{--}2.7\,M_\odot$ neutron star or mass-gap black hole is hard to produce with standard common-envelope evolution, which tends to give mergers or day-scale orbits when the progenitor is much more massive than the M dwarf ($q = M_{\mathrm{prog}}/M_1 \gg 1$).
    - The eccentricities resemble those of the solar-type *Gaia* DR3 neutron-star candidates of El-Badry et al. (2024). Natal supernova kicks and sudden mass loss (Blaauw kicks) can produce such eccentricities. Possible formation routes include common-envelope ejection late in the progenitor's evolution (Case C/AGB), orbital widening by stellar winds, or dynamical exchange in young star clusters.
-2. **White Dwarfs ($n = 9$; median $e = 0.12$):**
-   - Most fall into two groups. The first contains nearly circular wide systems ($e = 0.06\text{--}0.12$, $P = 681\text{--}951\,\mathrm{d}$; e.g., `GALEX J060042.6-293040` at $83.4\,\mathrm{pc}$ and `SDSS J103912.92+173913.4` at $151\,\mathrm{pc}$), which may have been circularized by tides during a giant phase (or may be hierarchical double-WD triples). The second contains moderately eccentric ($e = 0.38$), shorter-period ($P = 246\text{--}272\,\mathrm{d}$) systems with massive WD hosts (`4480561186576873856`, `2882030708973014016`). If their companions are neutron stars, one possibility is that the WD formed first and transferred enough mass to push its companion above the core-collapse threshold; the neutron star's natal kick would then have left the orbit eccentric.
-3. **Hot Subdwarfs ($n = 6$; median $e = 0.07$, $P = 1{,}004\text{--}1{,}467\,\mathrm{d}$):**
+2. **White Dwarfs ($n = 11$; median $e = 0.15$):**
+   - Most fall into two groups. The first contains nearly circular wide systems ($e = 0.06\text{--}0.15$, $P = 681\text{--}2{,}037\,\mathrm{d}$; e.g., `GALEX J060042.6-293040` at $83.4\,\mathrm{pc}$ and `SDSS J103912.92+173913.4` at $151\,\mathrm{pc}$), which may have been circularized by tides during a giant phase (or may be hierarchical double-WD triples). The second contains eccentric ($e = 0.38\text{--}0.52$) massive-WD systems (`6480059498710590208` at $1{,}672\,\mathrm{d}$, `4480561186576873856` at $246\,\mathrm{d}$, and `2882030708973014016` at $272\,\mathrm{d}$). If their companions are neutron stars, one possibility is that the WD formed first and transferred enough mass to push its companion above the core-collapse threshold; the neutron star's natal kick would then have left the orbit eccentric.
+3. **Hot Subdwarfs ($n = 7$; median $e = 0.11$, $P = 1{,}004\text{--}2{,}080\,\mathrm{d}$):**
    - Hot subdwarfs form when a red giant loses nearly all of its hydrogen envelope close to the tip of the red giant branch, leaving a bare $\sim 0.45\text{--}0.47\,M_\odot$ helium-burning core.
-   - Stable Roche-lobe overflow is the channel usually invoked for wide sdB binaries. The six systems here (the *Gaia* DR3 prototype `BPS BS 16981-0016` of Geier et al. 2023 plus 5 new DR4 systems, the most massive being `PG 0812+482` at $1.43\,M_\odot$) have the long periods and low eccentricities that would be consistent with that channel.
+   - Stable Roche-lobe overflow is the channel usually invoked for wide `sdB` binaries. The seven systems here (the *Gaia* DR3 prototype `BPS BS 16981-0016` of Geier et al. 2023 plus 6 new DR4 systems, the most massive being `PG 0812+482` at $1.43\,M_\odot$) have the long periods and low eccentricities consistent with that channel.
 
 ---
 
-## 5. Honest Astrophysical Degeneracies & How Follow-Up Breaks Them
+## 5. Honest Astrophysical Degeneracies, Completeness Caveats & Follow-Up Tests
 
-Faint hosts exclude luminous main-sequence impostors, but three **dark** alternatives remain. Each is listed here with the observation that would test it:
+Faint hosts exclude luminous main-sequence impostors, but four physical and observational caveats remain:
 
 1. **Close Double-White-Dwarf Inner Binary (Hierarchical Triple):**
    - Two cool, old white dwarfs in a tight inner orbit ($P_{\mathrm{in}} \lesssim \text{few days}$) emit almost no optical or infrared light, yet their combined mass ($0.75 + 0.75 = 1.50\,M_\odot$, or two rare ultra-massive WDs with $1.2 + 1.2 = 2.4\,M_\odot$) looks like a single neutron star or mass-gap black hole to *Gaia*.
-   - **Our Policy:** No super-Chandrasekhar WD-host system is ranked above **Silver** until this possibility is tested. For the 5 **Gold** M-dwarf systems ($M_2 = 2.00\text{--}2.71\,M_\odot$), the same explanation would need two very rare ultra-massive WDs in a tight inner pair.
-   - **Tests:** (a) far-ultraviolet spectroscopy or imaging (`HST/COS` or `WFC3`) to detect or exclude the extra UV emission of two warm WDs; (b) multi-epoch radial velocities (`VLT/X-shooter`, `ESPRESSO`, `Gemini/GHOST`, `MAROON-X`, `Keck/DEIMOS`) to look for non-Keplerian three-body perturbations; and (c) radio pulsar searches (`FAST`, `MeerKAT`, `GBT`).
+   - **Our Policy:** No super-Chandrasekhar WD-host system is ranked above **Silver** until this possibility is tested. For the 5 **Gold** M-dwarf systems ($M_2 = 1.99\text{--}2.71\,M_\odot$), the same explanation would require two very rare ultra-massive WDs in a tight inner pair.
+   - **Tests:** (a) far-ultraviolet spectroscopy or imaging (`HST/COS` or `WFC3`) to detect or exclude the extra UV emission of two warm WDs; (b) multi-epoch radial velocities (`VLT/X-shooter`, `ESPRESSO`, `Gemini/GHOST`, `MAROON-X`, `Keck/DEIMOS`) to look for non-Keplerian three-body perturbations; and (c) radio pulsar searches (`FAST`, `MeerKAT`, `GBT`) targeting projected pulsar Rømer delays $a_2 \sin i / c = 5.5\text{--}741.1\,\mathrm{s}$ (note that the pulsar's own barycentric orbit $a_2 = a_1 (M_1 / M_2)$ is smaller than the host's orbit $a_1$ whenever $M_2 > M_1$).
 2. **Ultra-Massive Single ONeMg White Dwarf ($1.20 \le M_2 < 1.38\,M_\odot$):**
-   - Oxygen-neon-magnesium white dwarfs can approach the $\sim 1.38\,M_\odot$ Chandrasekhar limit. Every candidate with a median mass of $1.20\text{--}1.38\,M_\odot$ is therefore placed in the **Uncertain / Boundary** tier ($17$ systems).
+   - Oxygen-neon-magnesium white dwarfs can approach the $\sim 1.38\,M_\odot$ Chandrasekhar limit. Every candidate with a median mass of $1.20\text{--}1.38\,M_\odot$ is therefore placed in the **Uncertain / Boundary** tier ($21$ systems).
 3. **Hot Subdwarf Mass Prior Sensitivity ($0.45\,M_\odot$ vs. $0.25\,M_\odot$):**
-   - Canonical core-He-burning `sdB` stars cluster near $0.45\text{--}0.47\,M_\odot$, but a low-mass stripped pre-He-WD can be as light as $\sim 0.25\,M_\odot$. The pipeline computes both posteriors (for `PG 0812+482`, $M_2 = 1.43\,M_\odot$ at $0.45\,M_\odot$ vs. $1.21\,M_\odot$ at $0.25\,M_\odot$). One medium-resolution optical spectrum giving $\log g$ and $T_{\mathrm{eff}}$ can distinguish the two cases.
+   - Canonical core-He-burning `sdB` stars cluster near $0.45\text{--}0.47\,M_\odot$, but a low-mass stripped pre-He-WD can be as light as $\sim 0.25 \pm 0.05\,M_\odot$. The pipeline computes both posteriors (for `PG 0812+482`, $M_2 = 1.43\,M_\odot$ at $0.45\,M_\odot$ vs. $1.21\,M_\odot$ at $0.25\,M_\odot$). One medium-resolution optical spectrum giving $\log g$ and $T_{\mathrm{eff}}$ can distinguish the two cases.
+4. **Near-Baseline Period Completeness ($P > 1{,}000\,\mathrm{d}$):**
+   - Twenty-two of the 54 candidates (`40.7%`) have orbital periods $P > 1{,}000\,\mathrm{d}$ and eight (`14.8%`) have $P > 1{,}500\,\mathrm{d}$ (up to $2{,}080.1\,\mathrm{d}$ against *Gaia* DR4's $\sim 2{,}009\,\mathrm{d}$ baseline). Although every candidate comes from the main `gaiadr4.nss_two_body_orbit` table and passes 500× transit bootstrapping, orbits covering fewer than two full cycles have stronger period–eccentricity–parallax correlations and require spectroscopic RV monitoring for definitive confirmation.
 
 ---
 

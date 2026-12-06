@@ -71,3 +71,59 @@ def test_phase2_vetted_catalog_integrity() -> None:
     ]
     assert len(sb1_refuted) >= 2
     assert not sb1_refuted["phase2_orbit_clean"].any()
+
+
+def test_synthetic_high_eccentricity_orbit_recovery() -> None:
+    """F10 regression: verify 2-stage zoom bootstrap accurately recovers e=0.85, P=1200 d orbits."""
+    import jax.numpy as jnp
+    from dark_remnants.astrometry.jax_bootstrap import (
+        JULIAN_YEAR_DAYS,
+        run_bootstrap_astrometry_vetting,
+    )
+
+    rng = np.random.default_rng(7)
+    n_s = 72
+    tau = np.sort(rng.uniform(-2.7, 2.7, n_s))
+    t_days = tau * JULIAN_YEAR_DAYS
+    psi = rng.uniform(0.0, 2.0 * np.pi, n_s)
+    plx_f = np.sin(2.0 * np.pi * tau + 0.3)
+
+    p_true, e_true, m0_true = 1200.0, 0.85, 1.2
+    e_anom = np.asarray(solve_kepler_jax(jnp.asarray(2.0 * np.pi * t_days / p_true + m0_true), jnp.asarray(e_true)))
+    x_orb = np.cos(e_anom) - e_true
+    y_orb = np.sqrt(1.0 - e_true**2) * np.sin(e_anom)
+    a_ti, b_ti, f_ti, g_ti = 1.8, -0.7, 0.9, 1.5
+    a0_true = float(thiele_innes_to_a0_jax(jnp.array(a_ti), jnp.array(b_ti), jnp.array(f_ti), jnp.array(g_ti)))
+
+    w_true = (
+        0.2 * np.sin(psi)
+        - 0.1 * np.cos(psi)
+        + 1.5 * plx_f
+        + 3.0 * tau * np.sin(psi)
+        - 2.0 * tau * np.cos(psi)
+        + (a_ti * x_orb + f_ti * y_orb) * np.cos(psi)
+        + (b_ti * x_orb + g_ti * y_orb) * np.sin(psi)
+    )
+    tr_syn = pd.DataFrame(
+        {
+            "t_yr_rel_2017_5": tau,
+            "scan_angle_rad": psi,
+            "parallax_factor_al": plx_f,
+            "w_al_mas": w_true + rng.normal(0.0, 0.08, n_s),
+            "w_err_mas": np.full(n_s, 0.08),
+        }
+    )
+    res = run_bootstrap_astrometry_vetting(
+        tr_syn,
+        published_period_d=p_true,
+        published_period_err_d=15.0,
+        published_a0_mas=a0_true,
+        published_a0_err_mas=0.12,
+        published_ecc=e_true,
+        n_boot=64,
+        seed=42,
+    )
+    assert bool(res["bootstrap_reliable"]), f"Synthetic e=0.85 orbit failed: {res['bootstrap_fail_reason']}"
+    assert float(res["boot_p_med_d"]) == pytest.approx(p_true, rel=0.03)
+    assert float(res["boot_a0_med_mas"]) == pytest.approx(a0_true, rel=0.10)
+    assert float(res["boot_e_med"]) >= 0.78
