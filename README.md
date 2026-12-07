@@ -7,7 +7,7 @@
 ## Quick Navigation
 
 - **Finished Papers:** [Compiled PDF (`gaia_dr4_dark_remnants_note.pdf`)](paper/gaia_dr4_dark_remnants_note.pdf) | [Markdown Manuscript](paper/gaia_dr4_dark_remnants_note.md) | [OJAp LaTeX](paper/gaia_dr4_dark_remnants_note.tex) | [RNAAS Brief Note LaTeX](paper/rnaas_short_note.tex)
-- **Deep-Dive Guides:** [Science & Astrophysics Theory](docs/SCIENCE-THEORY.md) | [Detailed Pipeline Methodology](docs/METHODOLOGY.md) | [Archival Public-Spectra Audit](docs/ARCHIVAL_SPECTRA_REPORT.md) | [Catalog Column Schema](docs/CATALOG_SCHEMA.md) | [Original Research Plan](docs/RESEARCH-PLAN.md)
+- **Deep-Dive Guides:** [Science & Astrophysics Theory](docs/SCIENCE-THEORY.md) | [Detailed Pipeline Methodology](docs/METHODOLOGY.md) | [Archival Public-Spectra Audit](docs/ARCHIVAL_SPECTRA_REPORT.md) | [**2027A/2027B Observing Follow-Up Package**](docs/OBSERVING_FOLLOWUP_PACKAGE.md) | [Catalog Column Schema](docs/CATALOG_SCHEMA.md) | [Original Research Plan](docs/RESEARCH-PLAN.md)
 - **Interactive & Machine-Readable Data:** [Standalone HTML Catalog Explorer](docs/gaia_dr4_catalog_explorer.html) | [CSV Catalog](results/gaia_dr4_dark_remnants_catalog.csv) | [FITS](results/gaia_dr4_dark_remnants_catalog.fits) | [VOTable](results/gaia_dr4_dark_remnants_catalog.vot) | [Parquet](results/gaia_dr4_dark_remnants_catalog.parquet)
 - **Visual Evidence:** [All 64 Individual 6-Panel Vetting Sheets](figures/vetting_sheets/) | [Cohort Dossiers JSON](results/phase5_cohort_dossiers.json)
 
@@ -156,6 +156,7 @@ Astrometry measures the **total dark mass**. It cannot tell whether that mass is
 | [`docs/SCIENCE-THEORY.md`](docs/SCIENCE-THEORY.md) | **Plain-language + mathematical astrophysics guide:** neutron stars, mass gap, astrometric mass function, faint-host darkroom, binary evolution, and degeneracies |
 | [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) | **End-to-end engineering & statistics guide:** 10-star Calibration Suite table, Phase 0–7 implementation details, JAX bootstrap, SED covariance, multi-survey vetting, archival spectra audit, and AI governance |
 | [`docs/ARCHIVAL_SPECTRA_REPORT.md`](docs/ARCHIVAL_SPECTRA_REPORT.md) | **Phase 7 archival public-spectra & RV audit:** SDSS DR19, ESO, Keck, LAMOST, and MAST sweep across all 54 candidates, orbit confirmations, and FITS inspection |
+| [`docs/OBSERVING_FOLLOWUP_PACKAGE.md`](docs/OBSERVING_FOLLOWUP_PACKAGE.md) | **2027A/2027B collaborator observing packet:** `J2027.5` coordinates, RV extrema/periastron ephemerides, Maunakea/Paranal/LCO visibility windows, radio/HST pitch tables, and `2' × 2'` optical finder charts |
 | [`docs/CATALOG_SCHEMA.md`](docs/CATALOG_SCHEMA.md) | Column-by-column IVOA UCD, unit, and physical definition dictionary for all 56 catalog columns |
 | [`docs/RESEARCH-PLAN.md`](docs/RESEARCH-PLAN.md) | Original multi-phase architectural blueprint and calibration strategy |
 | [`docs/gaia_dr4_schema_summary.json`](docs/gaia_dr4_schema_summary.json) | Live ESA *Gaia* DR4 TAP table/column inventory captured in Phase 0 |
@@ -175,6 +176,8 @@ Astrometry measures the **total dark mass**. It cannot tell whether that mass is
 | [`results/phase5_cohort_dossiers.json`](results/phase5_cohort_dossiers.json) | Structured multi-agent literature and astrophysical dossiers for the `M_dwarf`, `WD`, and `sdB` cohorts |
 | [`results/phase5_triage_summary.csv`](results/phase5_triage_summary.csv) | Full triage breakdown across all 54 vetted candidates |
 | [`results/phase7_archival_spectra_summary.csv`](results/phase7_archival_spectra_summary.csv) | Per-target summary of archival public-spectra hits and phase-folded RV confirmations across all 54 candidates |
+| [`results/followup_2027_ephemerides_all54.csv`](results/followup_2027_ephemerides_all54.csv) | 2027–2028 RV ephemerides, `J2027.5` coordinates, observatory visibility, and exposure guides for all 54 targets (plus [Northern](results/followup_2027_northern_targets.csv) and [Southern](results/followup_2027_southern_targets.csv) target lists) |
+| [`figures/finder_charts/`](figures/finder_charts/) | **12 individual `2' × 2'` optical finder charts** (`J2027.5`, with *Gaia* bright blind-offset stars `S1`/`S2`) and [12-panel mosaic](figures/followup_top12_finder_mosaic.png) |
 | [`figures/vetting_sheets/`](figures/vetting_sheets/) | **64 individual 6-panel diagnostic PNG sheets** (`10` Calibration Suite benchmarks + `54` candidates) |
 
 ### Phase Diagnostic & Benchmark Validation Figures
@@ -186,6 +189,8 @@ Astrometry measures the **total dark mass**. It cannot tell whether that mass is
 | [`figures/paper_fig1_discovery_funnel_and_orbits.png`](figures/paper_fig1_discovery_funnel_and_orbits.png) | Publication Figure 1: vetting funnel + orbital period vs. dark companion mass (`M2`) |
 | [`figures/paper_fig2_top_gold_silver_examples.png`](figures/paper_fig2_top_gold_silver_examples.png) | Publication Figure 2: epoch astrometry and SEDs of representative new `M_dwarf`, `WD`, and `sdB` candidates |
 | [`figures/phase7_archival_rv_confirmation.png`](figures/phase7_archival_rv_confirmation.png) | Publication Figure 3: archival SDSS/LAMOST RV orbit confirmations for `PG 0812+482` and `Gaia DR4 887357148346358656` |
+| [`figures/followup_2027_ephemeris_and_visibility.png`](figures/followup_2027_ephemeris_and_visibility.png) | 2027–2028 RV ephemerides and observatory dark-sky visibility windows for the top 9 priority targets |
+| [`figures/followup_top12_finder_mosaic.png`](figures/followup_top12_finder_mosaic.png) | `2' × 2'` deep optical finder chart mosaic (`J2027.5`) for the top 12 priority targets |
 | [`figures/phase1_cmd_and_mass_overview.png`](figures/phase1_cmd_and_mass_overview.png) | Phase 1 *Gaia* color-magnitude diagram and initial mass-function distribution |
 | [`figures/phase2_appendix_a_benchmark_validation.png`](figures/phase2_appendix_a_benchmark_validation.png) | Phase 2 Calibration Suite separation (positive controls vs. impostors under the 500x JAX bootstrap) |
 | [`figures/phase2_cohort_survivors_summary.png`](figures/phase2_cohort_survivors_summary.png) | Phase 2 survivor summary across `M_dwarf`, `WD`, and `sdB` cohorts |
@@ -198,7 +203,7 @@ Astrometry measures the **total dark mass**. It cannot tell whether that mass is
 ### Source Code, Pipeline Scripts & Offline Data Cache
 
 - **Core Library ([`src/dark_remnants/`](src/dark_remnants/)):** Physics (`physics.py`), cohort selection (`cohorts.py`), calibration (`calibration.py`), ESA TAP/DataLink client (`archive/`), 22-thread `JAX` nonlinear bootstrap (`astrometry/`), 15-band SED & covariance engine (`sed/`), and multi-survey time-domain/RVS vetting (`timedomain/`).
-- **Executable Pipeline Scripts ([`scripts/`](scripts/)):** Numbered Phase 0 through Phase 7 scripts plus [`scripts/generate_readme_graphics.py`](scripts/generate_readme_graphics.py).
+- **Executable Pipeline Scripts ([`scripts/`](scripts/)):** Numbered Phase 0 through Phase 8 scripts plus [`scripts/generate_readme_graphics.py`](scripts/generate_readme_graphics.py).
 - **Offline Data Cache ([`data/`](data/)):** Apache Parquet caches with every intermediate dataset from Phase 0 to Phase 5 plus the Montreal Bédard et al. (2020) cooling table (`data/bedard2020_wd_cooling_grid.csv`), so all calculations can be checked and the full test suite run **offline**.
 - **Automated Test Suite ([`tests/`](tests/)):** 8 test modules (**30 deterministic `pytest` checks**) validating orbital physics, cohort boundaries, calibration separation, JAX bootstrap stability, synthetic `e = 0.85` recovery, DR4 correlation unpacking, Bédard cooling interpolation, Galactic-$b$ dust geometry, pulsar Rømer scaling, triage guardrails, VO catalog schema compliance, and manuscript–catalog numerical consistency.
 
