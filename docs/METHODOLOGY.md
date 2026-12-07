@@ -82,6 +82,11 @@ Every selection cut, statistical threshold, and AI rubric was fixed in advance o
 - **Code:** [`scripts/phase6_export_catalog.py`](../scripts/phase6_export_catalog.py), [`scripts/phase6_make_paper_figures.py`](../scripts/phase6_make_paper_figures.py).
 - **Method:** Computes inclination-corrected host RV semi-amplitudes $K_{1,\mathrm{pred}}$ (`6.0–68.1 km/s`), edge-on $K_{1,\max}$, projected and edge-on dark-companion (pulsar) Rømer delays (`romer_pulsar_proj_sec = a2 sin i / c = 5.5–741.1 s`, `romer_pulsar_edgeon_sec = a2 / c = 15.9–791.4 s`), projected host Rømer delays (`romer_host_proj_sec = a1 sin i / c = 14.7–1,314.5 s`), and sky-projected separations; exports synchronized 54-row × 56-column `FITS`, `VOTable`, `CSV`, and `Parquet` catalogs (`docs/CATALOG_SCHEMA.md`); and compiles the LaTeX manuscript to `0` errors / `0` warnings in Overleaf.
 
+### Phase 7: Archival Public-Spectra & Radial-Velocity Audit
+- **Code:** [`scripts/phase7_archival_spectra_check.py`](../scripts/phase7_archival_spectra_check.py), [`scripts/phase7_plot_archival_confirmations.py`](../scripts/phase7_plot_archival_confirmations.py).
+- **Method:** Queries public spectroscopic archives (`SDSS DR19/MWM` including `boss_net_boss_visit` and `corv_boss_visit`, `ESO ObsCore`, `Keck KOA`, `LAMOST DR7`, `APOGEE DR17`, `GALAH DR3`, `DESI EDR`, and `MAST HST/JWST/FUSE`) across all 54 vetted candidates and phase-folds archival radial velocities against each star's fixed *Gaia* DR4 astrometric orbit (fitting only systemic velocity $\gamma$ and the $180^\circ$ node sign).
+- **Outcome:** `9/54` candidates have archival spectra (`45/54`, including all 5 Gold M dwarfs, have none), independently confirming the *Gaia* DR4 orbits of `PG 0812+482` (`17` epochs, `Δχ² = +72.9`, SDSS-V `log g = 5.59`) and `887357148346358656` (`4` LAMOST epochs, `Δχ² = +22.4`), confirming massive/cool DA WD atmospheres for `4480561186576873856` (`log g = 8.57`) and `SDSS J103912.92+173913.4` (direct FITS inspection of `spec-2593-54175-0120.fits` showing pure Balmer absorption with zero emission or TiO bands), and finding a phase-aligned `-36.5 ± 14.2 km/s` shift on `GALEX J161239.1+091548` (`Δχ² = +4.8`). Full details are in [`docs/ARCHIVAL_SPECTRA_REPORT.md`](ARCHIVAL_SPECTRA_REPORT.md).
+
 ---
 
 ## 3. Automated Testing & AI Governance Summary

@@ -7,7 +7,7 @@
 ## Quick Navigation
 
 - **Finished Papers:** [Compiled PDF (`gaia_dr4_dark_remnants_note.pdf`)](paper/gaia_dr4_dark_remnants_note.pdf) | [Markdown Manuscript](paper/gaia_dr4_dark_remnants_note.md) | [OJAp LaTeX](paper/gaia_dr4_dark_remnants_note.tex) | [RNAAS Brief Note LaTeX](paper/rnaas_short_note.tex)
-- **Deep-Dive Guides:** [Science & Astrophysics Theory](docs/SCIENCE-THEORY.md) | [Detailed Pipeline Methodology](docs/METHODOLOGY.md) | [Catalog Column Schema](docs/CATALOG_SCHEMA.md) | [Original Research Plan](docs/RESEARCH-PLAN.md)
+- **Deep-Dive Guides:** [Science & Astrophysics Theory](docs/SCIENCE-THEORY.md) | [Detailed Pipeline Methodology](docs/METHODOLOGY.md) | [Archival Public-Spectra Audit](docs/ARCHIVAL_SPECTRA_REPORT.md) | [Catalog Column Schema](docs/CATALOG_SCHEMA.md) | [Original Research Plan](docs/RESEARCH-PLAN.md)
 - **Interactive & Machine-Readable Data:** [Standalone HTML Catalog Explorer](docs/gaia_dr4_catalog_explorer.html) | [CSV Catalog](results/gaia_dr4_dark_remnants_catalog.csv) | [FITS](results/gaia_dr4_dark_remnants_catalog.fits) | [VOTable](results/gaia_dr4_dark_remnants_catalog.vot) | [Parquet](results/gaia_dr4_dark_remnants_catalog.parquet)
 - **Visual Evidence:** [All 64 Individual 6-Panel Vetting Sheets](figures/vetting_sheets/) | [Cohort Dossiers JSON](results/phase5_cohort_dossiers.json)
 
@@ -93,6 +93,7 @@ flowchart TD
 - **Phase 4 (Cross-Checks Against Other Surveys, `59 -> 54`):** Checked **1,200 single-epoch *Gaia* RVS radial velocities**, *Gaia* epoch photometry, **Rubin Observatory** alerts (via Pitt-Google BigQuery and Fink), **ZTF**, **TESS**, **eROSITA/XMM/Chandra** X-ray catalogs, and the **ATNF Pulsar Catalogue**. Five remaining faint M dwarfs had spectroscopic orbits unsupported by their own velocity measurements, consistent with low-S/N cross-correlation noise. Removing them left **54 astrometric systems** (`36 M_dwarf`, `11 WD`, `7 sdB`), all from the main `nss_two_body_orbit` table.
 - **Phase 5 (Visual Checks, Novelty Search, and Ranking, `54 -> 5 Gold / 28 Silver / 21 Uncertain`):** Rendered **64 six-panel diagnostic charts** (`10` calibration benchmarks + `54` candidates), searched *Gaia* DR3, SIMBAD, and VizieR (finding no earlier orbit for **48 / 54**, or 88.9%), and scored all 10/10 calibration benchmarks and all 54 candidates with a calibrated `gemini-decision-1` rubric (`2.05–2.96` for all 6 positive controls vs. `0.10–0.18`, `Reject`, for all 4 negative controls). Fixed physical rules take precedence over the rubric score.
 - **Phase 6 (Catalogs, Papers, and Verification):** Exported synchronized 54-row × 56-column IVOA catalogs (`FITS`, `VOTable`, `CSV`, `Parquet`) with predicted host `K1` (`6.0–68.1 km/s`) and projected dark-companion Rømer delays (`a2 sin i / c = 5.5–741.1 s`), generated publication figures, checked citations against primary full-text PDFs, compiled the LaTeX manuscript in Overleaf (**0 errors, 0 warnings**), and ran all **30 automated `pytest` tests** offline.
+- **Phase 7 (Archival Public-Spectra & RV Audit):** Cross-matched all 54 vetted candidates against SDSS DR19/MWM, ESO VLT/La Silla, Keck KOA, LAMOST DR7, APOGEE, GALAH, DESI EDR, and MAST (`HST`/`JWST`/`FUSE`). Nine of 54 targets have archival spectra (`45/54`, including all 5 Gold M dwarfs, have none), confirming the fixed *Gaia* DR4 orbits of `PG 0812+482` (`17` epochs over 21 yr, `Δχ² = +72.9`; SDSS-V `log g = 5.59` confirms a `~0.45 M☉` `sdB`) and `887357148346358656` (`4` LAMOST epochs catching periastron, `Δχ² = +22.4`), plus DA WD atmospheres for `4480561186576873856` (`log g = 8.57`) and `SDSS J103912.92+173913.4` (direct FITS inspection confirms clean Balmer absorption, zero emission, zero TiO bands). See [docs/ARCHIVAL_SPECTRA_REPORT.md](docs/ARCHIVAL_SPECTRA_REPORT.md).
 
 > **Want every equation, ADQL filter, and threshold?** Read [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
 
@@ -103,6 +104,8 @@ flowchart TD
 ![Discovery Funnel and Period vs Companion Mass](figures/paper_fig1_discovery_funnel_and_orbits.png)
 
 ![Epoch Astrometry and SEDs of Representative New Candidates in Each Cohort](figures/paper_fig2_top_gold_silver_examples.png)
+
+![Archival RV Confirmations for PG 0812+482 and Gaia DR4 887357148346358656](figures/phase7_archival_rv_confirmation.png)
 
 ### Highlighted Systems Across All Three Cohorts
 
@@ -127,8 +130,8 @@ Astrometry measures the **total dark mass**. It cannot tell whether that mass is
 - **White Dwarf Cap:** No White Dwarf candidate is ranked above **Silver** until spectroscopy and ultraviolet/optical follow-up rule out an inner pair of cool white dwarfs (for example `~0.8 + 0.8 M☉`, total `1.6 M☉`).
 - **Lower-Mass-Gap Boundary:** Both Gold #1 (`3529448096281322368`, `M2 = 2.71 [2.13, 3.52] M☉`) and Gold #2 (`Gaia-BHOI-099`, `M2 = 2.68 [1.96, 3.60] M☉`) are lower-mass-gap / massive-neutron-star boundary candidates whose 68% credible intervals still overlap the `2.0–2.5 M☉` heavy neutron-star regime (`37.2%` and `41.1%` below `2.50 M☉`).
 - **Long-Period Baseline Sensitivity:** Twenty-two of the 54 candidates (`40.7%`) have `P > 1,000 d` and eight (`14.8%`) have `P > 1,500 d` (up to `2,080.1 d` against DR4's `~2,009 d` span), making radial-velocity follow-up especially important for orbits covering fewer than two full cycles.
-- **Hot Subdwarf Mass Assumption:** For `sdB` stars without a spectroscopic gravity, `M2` assumes the standard core-helium-burning mass (`0.45 ± 0.10 M☉`). Under a stripped proto-WD prior (`0.25 ± 0.05 M☉`), `M2` drops by `~0.2 M☉`.
-- **Follow-Up:** Across all 54 targets, predicted radial-velocity semi-amplitudes span `K1 = 6.0–68.1 km/s` (`6.0–66.4 km/s` for the 33 Gold and Silver targets). A few medium-resolution spectra on 8–10 m telescopes (Keck, VLT, Gemini, Magellan) can test the orbits and look for hidden stellar lines. Radio searches (MeerKAT, FAST, GBT) targeting projected pulsar Rømer delays (`a2 sin i / c = 5.5–741.1 s`) could detect a pulsar directly if one is beamed toward Earth.
+- **Hot Subdwarf Mass Assumption:** For the six `sdB` stars without a spectroscopic gravity, `M2` assumes the standard core-helium-burning mass (`0.45 ± 0.10 M☉`); under a stripped proto-WD prior (`0.25 ± 0.05 M☉`), `M2` drops by `~0.2 M☉`. For the most massive `sdB` system (`PG 0812+482`), 13 SDSS-V MWM BOSS spectra already measure `Teff = 26,423 K` and `log g = 5.59`, confirming a canonical core-helium-burning `sdB` host alongside a 17-epoch RV confirmation of its *Gaia* DR4 orbit (`Δχ² = +72.9`).
+- **Follow-Up:** Across all 54 targets, `45/54` (including all 5 Gold M dwarfs and the top two massive WDs `6480059498710590208` and `GALEX J0600-2930`) have zero archival optical/NIR spectra across SDSS, ESO, Keck, LAMOST, and MAST. Predicted radial-velocity semi-amplitudes span `K1 = 6.0–68.1 km/s` (`6.0–66.4 km/s` for the 33 Gold and Silver targets). A few medium-resolution spectra on 8–10 m telescopes (Keck, VLT, Gemini, Magellan) can test the orbits and look for hidden stellar lines. Radio searches (MeerKAT, FAST, GBT) targeting projected pulsar Rømer delays (`a2 sin i / c = 5.5–741.1 s`) could detect a pulsar directly if one is beamed toward Earth.
 
 ---
 
@@ -151,7 +154,8 @@ Astrometry measures the **total dark mass**. It cannot tell whether that mass is
 | Artifact | Description |
 |---|---|
 | [`docs/SCIENCE-THEORY.md`](docs/SCIENCE-THEORY.md) | **Plain-language + mathematical astrophysics guide:** neutron stars, mass gap, astrometric mass function, faint-host darkroom, binary evolution, and degeneracies |
-| [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) | **End-to-end engineering & statistics guide:** 10-star Calibration Suite table, Phase 0–6 implementation details, JAX bootstrap, SED covariance, multi-survey vetting, and AI governance |
+| [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) | **End-to-end engineering & statistics guide:** 10-star Calibration Suite table, Phase 0–7 implementation details, JAX bootstrap, SED covariance, multi-survey vetting, archival spectra audit, and AI governance |
+| [`docs/ARCHIVAL_SPECTRA_REPORT.md`](docs/ARCHIVAL_SPECTRA_REPORT.md) | **Phase 7 archival public-spectra & RV audit:** SDSS DR19, ESO, Keck, LAMOST, and MAST sweep across all 54 candidates, orbit confirmations, and FITS inspection |
 | [`docs/CATALOG_SCHEMA.md`](docs/CATALOG_SCHEMA.md) | Column-by-column IVOA UCD, unit, and physical definition dictionary for all 56 catalog columns |
 | [`docs/RESEARCH-PLAN.md`](docs/RESEARCH-PLAN.md) | Original multi-phase architectural blueprint and calibration strategy |
 | [`docs/gaia_dr4_schema_summary.json`](docs/gaia_dr4_schema_summary.json) | Live ESA *Gaia* DR4 TAP table/column inventory captured in Phase 0 |
@@ -170,6 +174,7 @@ Astrometry measures the **total dark mass**. It cannot tell whether that mass is
 | [`results/gaia_dr4_dark_remnants_catalog.parquet`](results/gaia_dr4_dark_remnants_catalog.parquet) | Fast columnar Apache Parquet catalog |
 | [`results/phase5_cohort_dossiers.json`](results/phase5_cohort_dossiers.json) | Structured multi-agent literature and astrophysical dossiers for the `M_dwarf`, `WD`, and `sdB` cohorts |
 | [`results/phase5_triage_summary.csv`](results/phase5_triage_summary.csv) | Full triage breakdown across all 54 vetted candidates |
+| [`results/phase7_archival_spectra_summary.csv`](results/phase7_archival_spectra_summary.csv) | Per-target summary of archival public-spectra hits and phase-folded RV confirmations across all 54 candidates |
 | [`figures/vetting_sheets/`](figures/vetting_sheets/) | **64 individual 6-panel diagnostic PNG sheets** (`10` Calibration Suite benchmarks + `54` candidates) |
 
 ### Phase Diagnostic & Benchmark Validation Figures
@@ -180,6 +185,7 @@ Astrometry measures the **total dark mass**. It cannot tell whether that mass is
 | [`figures/readme_pipeline_architecture.png`](figures/readme_pipeline_architecture.png) | Complete six-phase pipeline architecture and candidate retention funnel |
 | [`figures/paper_fig1_discovery_funnel_and_orbits.png`](figures/paper_fig1_discovery_funnel_and_orbits.png) | Publication Figure 1: vetting funnel + orbital period vs. dark companion mass (`M2`) |
 | [`figures/paper_fig2_top_gold_silver_examples.png`](figures/paper_fig2_top_gold_silver_examples.png) | Publication Figure 2: epoch astrometry and SEDs of representative new `M_dwarf`, `WD`, and `sdB` candidates |
+| [`figures/phase7_archival_rv_confirmation.png`](figures/phase7_archival_rv_confirmation.png) | Publication Figure 3: archival SDSS/LAMOST RV orbit confirmations for `PG 0812+482` and `Gaia DR4 887357148346358656` |
 | [`figures/phase1_cmd_and_mass_overview.png`](figures/phase1_cmd_and_mass_overview.png) | Phase 1 *Gaia* color-magnitude diagram and initial mass-function distribution |
 | [`figures/phase2_appendix_a_benchmark_validation.png`](figures/phase2_appendix_a_benchmark_validation.png) | Phase 2 Calibration Suite separation (positive controls vs. impostors under the 500x JAX bootstrap) |
 | [`figures/phase2_cohort_survivors_summary.png`](figures/phase2_cohort_survivors_summary.png) | Phase 2 survivor summary across `M_dwarf`, `WD`, and `sdB` cohorts |
@@ -192,7 +198,7 @@ Astrometry measures the **total dark mass**. It cannot tell whether that mass is
 ### Source Code, Pipeline Scripts & Offline Data Cache
 
 - **Core Library ([`src/dark_remnants/`](src/dark_remnants/)):** Physics (`physics.py`), cohort selection (`cohorts.py`), calibration (`calibration.py`), ESA TAP/DataLink client (`archive/`), 22-thread `JAX` nonlinear bootstrap (`astrometry/`), 15-band SED & covariance engine (`sed/`), and multi-survey time-domain/RVS vetting (`timedomain/`).
-- **Executable Pipeline Scripts ([`scripts/`](scripts/)):** Numbered Phase 0 through Phase 6 scripts plus [`scripts/generate_readme_graphics.py`](scripts/generate_readme_graphics.py).
+- **Executable Pipeline Scripts ([`scripts/`](scripts/)):** Numbered Phase 0 through Phase 7 scripts plus [`scripts/generate_readme_graphics.py`](scripts/generate_readme_graphics.py).
 - **Offline Data Cache ([`data/`](data/)):** Apache Parquet caches with every intermediate dataset from Phase 0 to Phase 5 plus the Montreal Bédard et al. (2020) cooling table (`data/bedard2020_wd_cooling_grid.csv`), so all calculations can be checked and the full test suite run **offline**.
 - **Automated Test Suite ([`tests/`](tests/)):** 8 test modules (**30 deterministic `pytest` checks**) validating orbital physics, cohort boundaries, calibration separation, JAX bootstrap stability, synthetic `e = 0.85` recovery, DR4 correlation unpacking, Bédard cooling interpolation, Galactic-$b$ dust geometry, pulsar Rømer scaling, triage guardrails, VO catalog schema compliance, and manuscript–catalog numerical consistency.
 

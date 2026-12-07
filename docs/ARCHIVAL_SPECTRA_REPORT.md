@@ -39,13 +39,16 @@ Phase-folding archival radial velocities on each star's **fixed** *Gaia* DR4 ast
 ### 4. `Gaia DR4 4480561186576873856` (Rank #10 Silver WD, NEW DR4, `120 pc`, `M2 = 1.57 M☉`)
 - **Massive DA White Dwarf Confirmed (`log g = 8.57`):** Observed by SDSS-V MWM (`mwm_wd`, `MJD 60109`) and fit with the dedicated Balmer-line WD pipeline `corv_boss_visit`, yielding **`Teff = 9,011 K`** and **`log g = 8.57`** (`~0.97 M☉` DA WD), independently corroborating our photometric massive-WD primary (`M1 = 1.06 ± 0.06 M☉`) and providing a first-epoch RV anchor.
 
+### 5. `SDSS J103912.92+173913.4` (`Gaia DR4 3985781052856829440` — Rank #7 Silver WD, NEW DR4, `151 pc`, `M2 = 1.73 M☉`)
+- **Direct FITS Inspection Confirms Cool DA White Dwarf (Pipeline `STAR:CV` Label Resolved):** Direct inspection of the archival SDSS Legacy FITS spectrum (`spec-2593-54175-0120.fits`, `MJD 54175`, `SNR = 7.6`) shows clean Balmer absorption (`Hα` `EW = +5.25 ± 0.74 Å`, `Hγ` `EW = +3.59 ± 1.46 Å`), no Balmer or `He I 5876` emission, and a smooth blue-to-red continuum (`4600 Å = 8.12`, `7100 Å = 5.62`, `7500 Å = 5.13 × 10⁻¹⁷ erg s⁻¹ cm⁻² Å⁻¹`) with no red M-dwarf TiO bands. The automated SDSS `STAR:CV` tag reflects a continuum-plus-absorption template match rather than accretion emission, confirming a clean cool DA white dwarf host.
+
 ---
 
 ## 3. All 9 Archival Matches at a Glance
 
 | Rank | `source_id` | Tier | Cohort | SIMBAD | Archives | Key Finding |
 |---:|---|:---|:---|:---|:---|:---|
-| 7 | `3985781052856829440` | Silver | `WD` | `SDSS J103912.92+173913.4` | SDSS Legacy, LAMOST | 1 SDSS spectrum (`SNR=7.6`, `MJD 54175`) tagged `STAR:CV` (worth inspecting for weak Balmer emission/magnetic features; WISE IR excess is only `+0.69σ`). |
+| 7 | `3985781052856829440` | Silver | `WD` | `SDSS J103912.92+173913.4` | SDSS Legacy, LAMOST | Direct FITS inspection (`spec-2593-54175-0120.fits`, `SNR=7.6`) shows pure Balmer absorption (`Hα EW = +5.25 ± 0.74 Å`), no emission, and no TiO bands — confirming a cool DA WD (`STAR:CV` tag is a continuum-absorption template match; WISE IR excess `+0.69σ`). |
 | 10 | `4480561186576873856` | Silver | `WD` | `Gaia DR3 4480561186576873856` | SDSS-V (`mwm_wd` `corv`) | **`Teff = 9,011 K`, `log g = 8.57`** confirms massive DA WD primary + 1st-epoch RV (`-3 ± 23 km/s`). |
 | 14 | `4431057530958213504` | Silver | `M_dwarf` | — | LAMOST DR7 LRS | 1 high-SNR (`27.6`) epoch (`MJD 57103`, `RV = -71.9 ± 1.6 km/s`) gives a precise 1st-epoch anchor for this bright `G = 15.19`, `P = 18.0 d` binary. |
 | 22 | `4453059858143432960` | Silver | `WD` | `GALEX J161239.1+091548` | SDSS + BOSS | 2 high-SNR WD spectra (`SNR 22–27`), **`ΔRV = -36.5 ± 14.2 km/s`** in phase with *Gaia* DR4 (`Δχ² = +4.8`). |
