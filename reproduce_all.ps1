@@ -37,5 +37,13 @@ Write-Host "=== Phase 6: VO-Compliant Catalog (FITS/VOTable/CSV/Parquet) & Publi
 uv run python scripts/phase6_export_catalog.py
 uv run python scripts/phase6_make_paper_figures.py
 
-Write-Host "=== Running Full Automated Test Suite ==="
+Write-Host "=== Phase 7: Archival Public-Spectra & Radial-Velocity Audit ==="
+uv run python scripts/phase7_archival_spectra_check.py
+uv run python scripts/phase7_plot_archival_confirmations.py
+
+Write-Host "=== Phase 8: 2027A/2027B Collaborator Observing Follow-Up Package & Finder Charts ==="
+uv run python scripts/phase8_build_followup_package.py
+uv run python scripts/phase8_make_finder_charts.py
+
+Write-Host "=== Running Full Automated Test Suite (33 pytest checks) ==="
 uv run pytest -v

@@ -69,7 +69,7 @@ flowchart TD
     G["5 Gold Candidates (M Dwarfs; M2 = 1.99-2.71 Msun)"]
     S["28 Silver Candidates (19 M Dwarfs + 8 White Dwarfs + 1 Hot Subdwarf)"]
     U["21 Uncertain Candidates (12 M Dwarfs + 6 Hot Subdwarfs + 3 White Dwarfs)"]
-    P6["Phase 6: IVOA Catalogs + Overleaf Papers + Full-Text Citation Audit + 30/30 Pytest"]
+    P6["Phase 6: IVOA Catalogs + Overleaf Papers + Full-Text Citation Audit + 33/33 Pytest"]
 
     P0 -. "Locks Thresholds" .-> P2
     P0 -. "Locks Thresholds" .-> P3
@@ -92,7 +92,7 @@ flowchart TD
 - **Phase 3 (Brightness Across 15 Bands and Mass Uncertainties, `65 -> 59`):** Collected ultraviolet-to-infrared photometry from *GALEX*, *Gaia* (including synthetic SDSS bands), *Pan-STARRS*, *SkyMapper*, *2MASS*, and *WISE*. Interpolated the published Montreal Bédard et al. (2020) WD cooling grid and empirical Pecaut & Mamajek (2013) M-dwarf colors, unpacked *Gaia* DR4's column-major `(plx, P, a0)` correlation matrix with distance-coupled `M1(plx)` draws and EDSD distance-prior sensitivity checks, and removed **6 systems** (3 infrared-excess composites including an M dwarf at `10.1σ`, and 3 systems whose revised `M2` fell below `1.20 M☉`).
 - **Phase 4 (Cross-Checks Against Other Surveys, `59 -> 54`):** Checked **1,200 single-epoch *Gaia* RVS radial velocities**, *Gaia* epoch photometry, **Rubin Observatory** alerts (via Pitt-Google BigQuery and Fink), **ZTF**, **TESS**, **eROSITA/XMM/Chandra** X-ray catalogs, and the **ATNF Pulsar Catalogue**. Five remaining faint M dwarfs had spectroscopic orbits unsupported by their own velocity measurements, consistent with low-S/N cross-correlation noise. Removing them left **54 astrometric systems** (`36 M_dwarf`, `11 WD`, `7 sdB`), all from the main `nss_two_body_orbit` table.
 - **Phase 5 (Visual Checks, Novelty Search, and Ranking, `54 -> 5 Gold / 28 Silver / 21 Uncertain`):** Rendered **64 six-panel diagnostic charts** (`10` calibration benchmarks + `54` candidates), searched *Gaia* DR3, SIMBAD, and VizieR (finding no earlier orbit for **48 / 54**, or 88.9%), and scored all 10/10 calibration benchmarks and all 54 candidates with a calibrated `gemini-decision-1` rubric (`2.05–2.96` for all 6 positive controls vs. `0.10–0.18`, `Reject`, for all 4 negative controls). Fixed physical rules take precedence over the rubric score.
-- **Phase 6 (Catalogs, Papers, and Verification):** Exported synchronized 54-row × 56-column IVOA catalogs (`FITS`, `VOTable`, `CSV`, `Parquet`) with predicted host `K1` (`6.0–68.1 km/s`) and projected dark-companion Rømer delays (`a2 sin i / c = 5.5–741.1 s`), generated publication figures, checked citations against primary full-text PDFs, compiled the LaTeX manuscript in Overleaf (**0 errors, 0 warnings**), and ran all **30 automated `pytest` tests** offline.
+- **Phase 6 (Catalogs, Papers, and Verification):** Exported synchronized 54-row × 56-column IVOA catalogs (`FITS`, `VOTable`, `CSV`, `Parquet`) with predicted host `K1` (`6.0–68.1 km/s`) and projected dark-companion Rømer delays (`a2 sin i / c = 5.5–741.1 s`), generated publication figures, checked citations against primary full-text PDFs, compiled the LaTeX manuscript in Overleaf (**0 errors, 0 warnings**), and ran all **33 automated `pytest` tests** offline.
 - **Phase 7 (Archival Public-Spectra & RV Audit):** Cross-matched all 54 vetted candidates against SDSS DR19/MWM, ESO VLT/La Silla, Keck KOA, LAMOST DR7, APOGEE, GALAH, DESI EDR, and MAST (`HST`/`JWST`/`FUSE`). Nine of 54 targets have archival spectra (`45/54`, including all 5 Gold M dwarfs, have none), confirming the fixed *Gaia* DR4 orbits of `PG 0812+482` (`17` epochs over 21 yr, `Δχ² = +72.9`; SDSS-V `log g = 5.59` confirms a `~0.45 M☉` `sdB`) and `887357148346358656` (`4` LAMOST epochs catching periastron, `Δχ² = +22.4`), plus DA WD atmospheres for `4480561186576873856` (`log g = 8.57`) and `SDSS J103912.92+173913.4` (direct FITS inspection confirms clean Balmer absorption, zero emission, zero TiO bands). See [docs/ARCHIVAL_SPECTRA_REPORT.md](docs/ARCHIVAL_SPECTRA_REPORT.md).
 
 > **Want every equation, ADQL filter, and threshold?** Read [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
@@ -202,10 +202,10 @@ Astrometry measures the **total dark mass**. It cannot tell whether that mass is
 
 ### Source Code, Pipeline Scripts & Offline Data Cache
 
-- **Core Library ([`src/dark_remnants/`](src/dark_remnants/)):** Physics (`physics.py`), cohort selection (`cohorts.py`), calibration (`calibration.py`), ESA TAP/DataLink client (`archive/`), 22-thread `JAX` nonlinear bootstrap (`astrometry/`), 15-band SED & covariance engine (`sed/`), and multi-survey time-domain/RVS vetting (`timedomain/`).
+- **Core Library ([`src/dark_remnants/`](src/dark_remnants/)):** `Astropy`-constant orbital physics (`physics.py`), cohort selection (`cohorts.py`), calibration (`calibration.py`), ESA TAP/DataLink + `Astropy`/`Astroquery`/`PyVO` archive clients (`archive/gaia_tap.py`, `archive/astro_clients.py`), 22-thread `JAX` nonlinear bootstrap (`astrometry/`), 15-band SED & covariance engine (`sed/`), and multi-survey time-domain/RVS vetting (`timedomain/`).
 - **Executable Pipeline Scripts ([`scripts/`](scripts/)):** Numbered Phase 0 through Phase 8 scripts plus [`scripts/generate_readme_graphics.py`](scripts/generate_readme_graphics.py).
-- **Offline Data Cache ([`data/`](data/)):** Apache Parquet caches with every intermediate dataset from Phase 0 to Phase 5 plus the Montreal Bédard et al. (2020) cooling table (`data/bedard2020_wd_cooling_grid.csv`), so all calculations can be checked and the full test suite run **offline**.
-- **Automated Test Suite ([`tests/`](tests/)):** 8 test modules (**30 deterministic `pytest` checks**) validating orbital physics, cohort boundaries, calibration separation, JAX bootstrap stability, synthetic `e = 0.85` recovery, DR4 correlation unpacking, Bédard cooling interpolation, Galactic-$b$ dust geometry, pulsar Rømer scaling, triage guardrails, VO catalog schema compliance, and manuscript–catalog numerical consistency.
+- **Offline Data Cache ([`data/`](data/)):** Apache Parquet caches with every intermediate dataset from Phase 0 to Phase 8 plus the Montreal Bédard et al. (2020) cooling table (`data/bedard2020_wd_cooling_grid.csv`), so all calculations can be checked and the full test suite run **offline**.
+- **Automated Test Suite ([`tests/`](tests/)):** 9 test modules (**33 deterministic `pytest` checks**) validating orbital physics, `Astropy` constants and spherical space motion, cohort boundaries, calibration separation, JAX bootstrap stability, synthetic `e = 0.85` recovery, DR4 correlation unpacking, Bédard cooling interpolation, Galactic-$b$ dust geometry, pulsar Rømer scaling, triage guardrails, VO catalog schema compliance, 2027 observing ephemerides/finder charts, and manuscript–catalog numerical consistency.
 
 ---
 
@@ -213,7 +213,7 @@ Astrometry measures the **total dark mass**. It cannot tell whether that mass is
 
 ### Offline Verification
 
-The Parquet cache and cooling tables in [`data/`](data/) are included in the repository, so you can install the locked Python 3.12 environment (`uv`) and run all **30 automated physics, calibration, and catalog tests** without network access or API keys (the tests take about 12 seconds):
+The Parquet cache and cooling tables in [`data/`](data/) are included in the repository, so you can install the locked Python 3.12 environment (`uv`) and run all **33 automated physics, calibration, observing, and catalog tests** without network access or API keys (the tests take about 12 seconds):
 
 ```powershell
 uv sync
@@ -240,7 +240,7 @@ This repository follows the generative-AI disclosure policies of **The Open Jour
 
 - **No LLM Physics:** Every astrometric mass function, `JAX` bootstrap refit, covariance propagation, UV–IR SED fit, and time-domain metric is computed by deterministic, version-controlled Python code (`src/dark_remnants/`).
 - **Triage Only:** A non-generative rubric model (`gemini-decision-1`) was used only as a secondary visual triage aid in Phase 5. It was evaluated on all 10/10 Calibration Suite controls (`2.05–2.96` for all 6 positive controls vs. `0.10–0.18` for all 4 impostors), and fixed physical rules (such as the White Dwarf `Silver` cap) override its scores.
-- **Verification:** All **30 automated `pytest` tests** pass, and references in [`paper/references.bib`](paper/references.bib) were checked against CrossRef, OpenAlex, and primary full texts to prevent citation errors and fabricated references.
+- **Verification:** All **33 automated `pytest` tests** pass, and references in [`paper/references.bib`](paper/references.bib) were checked against CrossRef, OpenAlex, and primary full texts to prevent citation errors and fabricated references.
 - **Writing Assistance:** AI tools helped write the code, documentation, and manuscript drafts; the author reviewed and edited all of it.
 
 ### How to Cite
