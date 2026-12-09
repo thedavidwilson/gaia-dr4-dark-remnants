@@ -8,19 +8,22 @@ within 55" (propagated to J2027.5) for blind slit acquisition on 8-10m spectrogr
 
 from __future__ import annotations
 
-import io
 from pathlib import Path
 import time
-import urllib.parse
-import urllib.request
 import warnings
 
-from astropy.io import fits
 from astropy.wcs import WCS
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import requests
+import pyvo as vo
+
+from dark_remnants.archive.astro_clients import (
+    fetch_hips2fits_cutout,
+    propagate_skycoord,
+    query_vizier_cone,
+    spherical_offset_arcsec,
+)
 
 warnings.filterwarnings("ignore", category=UserWarning)
 
@@ -48,38 +51,18 @@ TOP12_SIDS = [
 
 
 def fetch_hips_cutout(ra_deg: float, dec_deg: float, fov_arcmin: float = 2.0, pix: int = 240) -> tuple[np.ndarray, WCS, str]:
-    """Fetch a 2'x2' FITS cutout (N up, E left) from CDS Aladin HiPS2FITS with deep survey priority."""
+    """Fetch a 2'x2' FITS cutout (N up, E left) via astroquery.hips2fits with deep survey priority."""
     surveys: list[tuple[str, str]] = []
     if dec_deg > -29.5:
         surveys.append(("CDS/P/PanSTARRS/DR1/i", "Pan-STARRS1 i"))
     surveys.append(("CDS/P/DESI-Legacy-Surveys/DR10/i", "Legacy Survey DR10 i"))
     surveys.append(("CDS/P/DSS2/red", "DSS2 Red"))
 
-    fov_deg = fov_arcmin / 60.0
     for hips_id, label in surveys:
-        params = urllib.parse.urlencode(
-            {
-                "hips": hips_id,
-                "width": pix,
-                "height": pix,
-                "fov": f"{fov_deg:.6f}",
-                "projection": "TAN",
-                "coordsys": "icrs",
-                "ra": f"{ra_deg:.6f}",
-                "dec": f"{dec_deg:.6f}",
-                "format": "fits",
-            }
-        )
-        url = f"https://alasky.cds.unistra.fr/hips-image-services/hips2fits?{params}"
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "gaia-dr4-dark-remnants/1.1"})
-            with urllib.request.urlopen(req, timeout=25) as resp:
-                raw = resp.read()
-            with fits.open(io.BytesIO(raw)) as hdul:
-                data = np.asarray(hdul[0].data, dtype=float)
-                if data.ndim == 3:
-                    data = data[0]
-                wcs = WCS(hdul[0].header).celestial
+            data, wcs = fetch_hips2fits_cutout(
+                hips_id=hips_id, ra_deg=ra_deg, dec_deg=dec_deg, fov_arcmin=fov_arcmin, pix=pix
+            )
             finite_frac = float(np.mean(np.isfinite(data)))
             # Verify cutout has real signal (not blank / all-NaN / footprint edge)
             if finite_frac > 0.92 and np.nanstd(data) > 1e-6:
@@ -94,25 +77,18 @@ def fetch_hips_cutout(ra_deg: float, dec_deg: float, fov_arcmin: float = 2.0, pi
 
 
 def query_vizier_gaia_neighbors(ra27: float, dec27: float, sid: int) -> pd.DataFrame:
-    """Fast cone query for nearby bright Gaia stars (within 54\") via Harvard CfA VizieR + GAVO DR3 fallback."""
-    # Primary: Harvard CfA VizieR ASU-TSV (zero-502 US mirror)
-    url = "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv"
-    params = {
-        "-source": "I/355/gaiadr3",
-        "-c": f"{ra27:.6f} {dec27:+.6f}",
-        "-c.rs": "54",
-        "-out": "Source,RA_ICRS,DE_ICRS,pmRA,pmDE,Gmag",
-        "-out.max": "50",
-        "Gmag": "<17.5",
-    }
+    """Cone query for nearby bright Gaia stars (within 54\") via astroquery.vizier + PyVO GAVO fallback."""
     try:
-        resp = requests.get(url, params=params, timeout=20)
-        resp.raise_for_status()
-        lines = [ln for ln in resp.text.splitlines() if ln.strip() and not ln.startswith("#")]
-        if len(lines) >= 3:
-            # ASU-TSV has header, units, dashes, then data rows
-            tsv_str = "\n".join([lines[0]] + lines[3:])
-            df_nb = pd.read_csv(io.StringIO(tsv_str), sep="\t")
+        df_nb = query_vizier_cone(
+            catalog="I/355/gaiadr3",
+            ra_deg=ra27,
+            dec_deg=dec27,
+            radius_arcsec=54.0,
+            columns=["Source", "RA_ICRS", "DE_ICRS", "pmRA", "pmDE", "Gmag"],
+            column_filters={"Gmag": "<17.5"},
+            row_limit=50,
+        )
+        if len(df_nb) > 0:
             df_nb = df_nb.rename(
                 columns={
                     "Source": "source_id",
@@ -126,12 +102,12 @@ def query_vizier_gaia_neighbors(ra27: float, dec27: float, sid: int) -> pd.DataF
             df_nb["source_id"] = pd.to_numeric(df_nb["source_id"], errors="coerce")
             df_nb = df_nb.dropna(subset=["source_id", "ra", "dec", "phot_g_mean_mag"]).copy()
             df_nb["source_id"] = df_nb["source_id"].astype(np.int64)
-            df_nb = df_nb[df_nb["source_id"] != sid].copy()
-            return df_nb
+            return df_nb[df_nb["source_id"] != sid].copy()
     except Exception as exc:
-        print(f"    [warn] CfA VizieR failed ({exc}); trying GAVO Heidelberg TAP...")
+        print(f"    [warn] astroquery.vizier failed ({exc}); trying PyVO GAVO Heidelberg TAP...")
 
-    # Fallback: GAVO Heidelberg TAP (gaia.dr3lite)
+    # Fallback: maintained PyVO TAPService on GAVO Heidelberg (gaia.dr3lite)
+    tap = vo.dal.TAPService("https://dc.g-vo.org/tap")
     adql = (
         "SELECT source_id, ra, dec, pmra, pmdec, phot_g_mean_mag "
         "FROM gaia.dr3lite "
@@ -139,13 +115,7 @@ def query_vizier_gaia_neighbors(ra27: float, dec27: float, sid: int) -> pd.DataF
         "AND phot_g_mean_mag < 17.5 "
         "ORDER BY phot_g_mean_mag ASC"
     )
-    resp = requests.post(
-        "https://dc.g-vo.org/tap/sync",
-        data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": adql},
-        timeout=25,
-    )
-    resp.raise_for_status()
-    df_nb = pd.read_csv(io.StringIO(resp.text))
+    df_nb = tap.search(adql).to_table().to_pandas()
     if len(df_nb) > 0:
         df_nb = df_nb[df_nb["source_id"].astype(np.int64) != sid].copy()
     return df_nb
@@ -166,18 +136,16 @@ def query_offset_stars(df_top: pd.DataFrame) -> pd.DataFrame:
         ra27 = float(row["ra_j2027_5_deg"])
         dec27 = float(row["dec_j2027_5_deg"])
         df_nb = query_vizier_gaia_neighbors(ra27, dec27, sid)
-        cos_d = max(np.cos(np.deg2rad(dec27)), 1e-6)
         cand_list = []
         for _, nb in df_nb.iterrows():
             pmra_nb = float(nb["pmra"]) if pd.notna(nb["pmra"]) else 0.0
             pmdec_nb = float(nb["pmdec"]) if pd.notna(nb["pmdec"]) else 0.0
-            # Gaia DR3 ICRS epoch is J2016.0 -> propagate +11.5 yr to J2027.5
-            ra_nb27 = (float(nb["ra"]) + (pmra_nb * 11.5) / (3_600_000.0 * cos_d)) % 360.0
-            dec_nb27 = float(nb["dec"]) + (pmdec_nb * 11.5) / 3_600_000.0
-            # Offset from Offset Star -> Target in arcseconds (+East, +North)
-            dra_e_arcsec = ((ra27 - ra_nb27 + 180.0) % 360.0 - 180.0) * 3600.0 * cos_d
-            ddec_n_arcsec = (dec27 - dec_nb27) * 3600.0
-            sep_arcsec = float(np.hypot(dra_e_arcsec, ddec_n_arcsec))
+            # Gaia DR3 ICRS epoch is J2016.0 -> propagate via Astropy/ERFA to J2027.5
+            ra_nb27, dec_nb27 = propagate_skycoord(
+                float(nb["ra"]), float(nb["dec"]), pmra_nb, pmdec_nb, epoch_from_yr=2016.0, epoch_to_yr=2027.5
+            )
+            # Exact Astropy tangent-plane offset from Offset Star -> Target (+East, +North)
+            dra_e_arcsec, ddec_n_arcsec, sep_arcsec = spherical_offset_arcsec(ra_nb27, dec_nb27, ra27, dec27)
             if 8.0 <= sep_arcsec <= 52.0:
                 cand_list.append(
                     {

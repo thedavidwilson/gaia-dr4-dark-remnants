@@ -9,36 +9,19 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
-import io
 from pathlib import Path
 import time
 import numpy as np
 import pandas as pd
-import requests
+from dark_remnants.archive.astro_clients import query_simbad_cone, query_vizier_cone
 from dark_remnants.archive.gaia_tap import run_adql, save_parquet
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
-CFA_VIZIER_TSV = "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv"
-
-
-def parse_vizier_tsv(text: str) -> pd.DataFrame:
-    blocks = [ln for ln in text.splitlines() if ln.strip() and not ln.startswith("#")]
-    if len(blocks) < 3:
-        return pd.DataFrame()
-    header = [c.strip() for c in blocks[0].split("\t")]
-    start_idx = 1
-    while start_idx < len(blocks) and (set(blocks[start_idx].replace("\t", "").strip()) <= {"-"} or start_idx == 1):
-        start_idx += 1
-    if start_idx >= len(blocks):
-        return pd.DataFrame(columns=header)
-    body = "\n".join([blocks[0]] + blocks[start_idx:])
-    return pd.read_csv(io.StringIO(body), sep="\t", skipinitialspace=True).copy()
 
 
 def query_simbad_and_vizier_lit(row: dict[str, object]) -> dict[str, object]:
-    """Query SIMBAD mirror / VizieR published compact-object & sdB catalogs for one star."""
-    sess = requests.Session()
+    """Query SIMBAD & VizieR published compact-object / sdB catalogs via astroquery."""
     sid = int(row["source_id"])
     ra, dec = float(row["ra"]), float(row["dec"])
     out: dict[str, object] = {
@@ -49,37 +32,15 @@ def query_simbad_and_vizier_lit(row: dict[str, object]) -> dict[str, object]:
         "in_culpan22_sdb": False,
     }
 
-    # 1. Check SIMBAD via Harvard/CDS TAP or VizieR SIMBAD / Sesame XML resolver (fast HTTPS!)
-    for sim_url in (
-        "https://simbad.cfa.harvard.edu/simbad/sim-coo",
-        "https://simbad.cds.unistra.fr/simbad/sim-coo",
-    ):
-        try:
-            r = sess.get(
-                sim_url,
-                params={
-                    "Coord": f"{ra:.6f} {dec:.6f}",
-                    "Radius": "4",
-                    "Radius.unit": "arcsec",
-                    "output.format": "ASCII",
-                },
-                timeout=(4, 8),
-            )
-            if r.status_code == 200 and "Object " in r.text:
-                for ln in r.text.splitlines():
-                    if ln.startswith("Object "):
-                        # Format: Object <NAME>  ---  <OTYPE>  --- ...
-                        parts = [p.strip() for p in ln.replace("Object ", "", 1).split("---")]
-                        if parts:
-                            out["simbad_main_id"] = parts[0]
-                        if len(parts) >= 2:
-                            out["simbad_otype"] = parts[1]
-                        break
-                break
-        except Exception:
-            continue
+    # 1. Query SIMBAD via maintained astroquery.simbad.Simbad
+    try:
+        main_id, otype = query_simbad_cone(ra, dec, radius_arcsec=4.0)
+        out["simbad_main_id"] = main_id
+        out["simbad_otype"] = otype
+    except Exception:
+        pass
 
-    # 2. Check VizieR published Gaia DR3 NS/BH & sdB catalogs
+    # 2. Check VizieR published Gaia DR3 NS/BH & sdB catalogs via astroquery.vizier.Vizier
     lit_hits: list[str] = []
     for cat_id, label in [
         ("J/MNRAS/518/2991/table1", "Shahaf+2023_DR3_Compact"),
@@ -87,18 +48,12 @@ def query_simbad_and_vizier_lit(row: dict[str, object]) -> dict[str, object]:
         ("J/A+A/662/A40/table1", "Culpan+2022_sdB"),
     ]:
         try:
-            rv = sess.get(
-                CFA_VIZIER_TSV,
-                params={"-source": cat_id, "-c": f"{ra:.6f} {dec:.6f}", "-c.rs": "4.0", "-out.max": "2"},
-                timeout=(5, 9),
-            )
-            if rv.status_code == 200:
-                df_v = parse_vizier_tsv(rv.text)
-                if not df_v.empty:
-                    if label == "Culpan+2022_sdB":
-                        out["in_culpan22_sdb"] = True
-                    else:
-                        lit_hits.append(label)
+            df_v = query_vizier_cone(cat_id, ra, dec, radius_arcsec=4.0, row_limit=2)
+            if not df_v.empty:
+                if label == "Culpan+2022_sdB":
+                    out["in_culpan22_sdb"] = True
+                else:
+                    lit_hits.append(label)
         except Exception:
             pass
 

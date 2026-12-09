@@ -25,6 +25,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from dark_remnants.archive.astro_clients import propagate_skycoord
 from dark_remnants.timedomain.vetting import solve_kepler_numpy
 
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -49,11 +50,15 @@ SITES = {
 def propagate_ra_dec(
     ra_deg: float, dec_deg: float, pmra_masyr: float, pmdec_masyr: float, dt_yr: float
 ) -> tuple[float, float]:
-    """Propagate ICRS coordinates from Gaia DR4 J2017.5 by dt_yr years."""
-    cos_dec = max(np.cos(np.deg2rad(dec_deg)), 1e-6)
-    ra_new = (ra_deg + (pmra_masyr * dt_yr) / (3_600_000.0 * cos_dec)) % 360.0
-    dec_new = float(np.clip(dec_deg + (pmdec_masyr * dt_yr) / 3_600_000.0, -90.0, 90.0))
-    return float(ra_new), dec_new
+    """Propagate ICRS coordinates from Gaia DR4 J2017.5 by dt_yr years via Astropy/ERFA."""
+    return propagate_skycoord(
+        ra_deg=ra_deg,
+        dec_deg=dec_deg,
+        pmra_masyr=pmra_masyr,
+        pmdec_masyr=pmdec_masyr,
+        epoch_from_yr=2017.5,
+        epoch_to_yr=2017.5 + dt_yr,
+    )
 
 
 def true_anomaly_to_mean_anomaly(nu_rad: float, ecc: float) -> float:

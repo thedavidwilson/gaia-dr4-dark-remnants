@@ -6,11 +6,20 @@ Mazeh et al. (2026, arXiv:2612.04279v1, Sect. 2.1) and Halbwachs et al. (2023, E
 
 from __future__ import annotations
 
+import math
+
+import astropy.constants as const
+import astropy.units as u
 import numpy as np
 
-JULIAN_YEAR_DAYS = 365.25
+JULIAN_YEAR_DAYS = float((1.0 * u.yr).to_value(u.day))
 PARALLAX_BIAS_NOISE_MAS = 0.007  # 7 uas Gaussian noise per 2612.04279v1 Sect. 2.1
-SB1_MASS_FUNC_COEFF = 1.03614905e-7  # M_sun / ((km/s)^3 * day)
+# Exact spectroscopic mass-function coefficient: (km/s)^3 * day / (2*pi * G * M_sun)
+SB1_MASS_FUNC_COEFF = float(
+    ((1.0 * (u.km / u.s) ** 3 * 1.0 * u.day) / (2.0 * math.pi * const.G * const.M_sun)).to_value(
+        u.dimensionless_unscaled
+    )
+)
 
 
 def corrected_parallax_mas(

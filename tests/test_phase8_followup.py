@@ -52,3 +52,23 @@ def test_phase8_observing_figures_and_finder_charts_exist() -> None:
     offsets = pd.read_csv(RESULTS_DIR / "followup_top12_offset_stars.csv")
     assert len(offsets) >= 12
     assert offsets["sep_arcsec"].between(8.0, 52.0).all()
+
+
+def test_rule1_astropy_and_astroquery_library_reuse() -> None:
+    """Verify coordinate transforms, spherical offsets, and physical constants come from Astropy."""
+    from dark_remnants.archive.astro_clients import (
+        angular_separation_arcsec,
+        propagate_skycoord,
+        spherical_offset_arcsec,
+    )
+    from dark_remnants.physics import JULIAN_YEAR_DAYS, SB1_MASS_FUNC_COEFF
+
+    assert np.isclose(JULIAN_YEAR_DAYS, 365.25, atol=1e-9)
+    assert np.isclose(SB1_MASS_FUNC_COEFF, 1.0361490666e-7, rtol=1e-6)
+
+    # Exact spherical proper-motion propagation on far-South Gold #2 (Dec = -64.87 deg)
+    ra27, dec27 = propagate_skycoord(94.483277, -64.873597, 36.820069, 38.816089, 2017.5, 2027.5)
+    dra_e, ddec_n, sep = spherical_offset_arcsec(94.483277, -64.873597, ra27, dec27)
+    assert np.isclose(dra_e, 0.3682, atol=0.002)
+    assert np.isclose(ddec_n, 0.3882, atol=0.002)
+    assert np.isclose(sep, angular_separation_arcsec(94.483277, -64.873597, ra27, dec27), atol=1e-4)

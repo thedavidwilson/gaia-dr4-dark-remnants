@@ -29,6 +29,11 @@ from google.cloud import bigquery
 import numpy as np
 import pandas as pd
 import requests
+from dark_remnants.archive.astro_clients import (
+    angular_separation_arcsec,
+    propagate_skycoord,
+    query_vizier_cone,
+)
 from dark_remnants.archive.gaia_tap import run_adql, save_parquet
 
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -47,47 +52,28 @@ def _sf(val: object) -> float:
 
 
 def propagate_coords(ra_deg: float, dec_deg: float, pmra_masyr: float, pmdec_masyr: float, dt_yr: float) -> tuple[float, float]:
-    pmra = 0.0 if not np.isfinite(pmra_masyr) else float(pmra_masyr)
-    pmdec = 0.0 if not np.isfinite(pmdec_masyr) else float(pmdec_masyr)
-    cos_dec = max(float(np.cos(np.deg2rad(dec_deg))), 1e-4)
-    dra_deg = (pmra * dt_yr / 3_600_000.0) / cos_dec
-    ddec_deg = pmdec * dt_yr / 3_600_000.0
-    return (ra_deg + dra_deg) % 360.0, float(np.clip(dec_deg + ddec_deg, -89.9999, 89.9999))
+    """Propagate ICRS (ra, dec) by dt_yr years via Astropy/ERFA space motion."""
+    return propagate_skycoord(ra_deg, dec_deg, pmra_masyr, pmdec_masyr, epoch_from_yr=2017.5, epoch_to_yr=2017.5 + dt_yr)
 
 
 def ang_sep_arcsec(ra1: float, dec1: float, ra2: float, dec2: float) -> float:
-    ddec = (dec2 - dec1) * 3600.0
-    dra = ((ra2 - ra1 + 180.0) % 360.0 - 180.0) * np.cos(np.deg2rad(0.5 * (dec1 + dec2))) * 3600.0
-    return float(np.hypot(dra, ddec))
-
-
-def parse_vizier_tsv(text: str) -> pd.DataFrame:
-    blocks = [ln for ln in text.splitlines() if ln.strip() and not ln.startswith("#")]
-    if len(blocks) < 3:
-        return pd.DataFrame()
-    header = [c.strip() for c in blocks[0].split("\t")]
-    start_idx = 1
-    while start_idx < len(blocks) and (set(blocks[start_idx].replace("\t", "").strip()) <= {"-"} or start_idx == 1):
-        start_idx += 1
-    if start_idx >= len(blocks):
-        return pd.DataFrame(columns=header)
-    body = "\n".join([blocks[0]] + blocks[start_idx:])
-    return pd.read_csv(io.StringIO(body), sep="\t", skipinitialspace=True).copy()
+    """Great-circle angular separation in arcseconds via Astropy SkyCoord."""
+    return angular_separation_arcsec(ra1, dec1, ra2, dec2)
 
 
 def query_cfa_cone(sess: requests.Session, catalog: str, ra_deg: float, dec_deg: float, radius_arcsec: float) -> pd.DataFrame:
-    params = {
-        "-source": catalog,
-        "-c": f"{ra_deg:.7f} {dec_deg:.7f}",
-        "-c.rs": f"{radius_arcsec:.2f}",
-        "-out.max": "10",
-        "-out.all": "1",
-    }
+    """Query VizieR via maintained astroquery.vizier.Vizier (Harvard CfA mirror)."""
+    del sess  # retained in signature for backwards compatibility
     for attempt in range(3):
         try:
-            r = sess.get(CFA_VIZIER_TSV, params=params, timeout=(6, 14))
-            if r.status_code == 200:
-                return parse_vizier_tsv(r.text)
+            return query_vizier_cone(
+                catalog=catalog,
+                ra_deg=ra_deg,
+                dec_deg=dec_deg,
+                radius_arcsec=radius_arcsec,
+                columns=["**"],
+                row_limit=10,
+            )
         except Exception:
             time.sleep(0.8 * (attempt + 1))
     return pd.DataFrame()
