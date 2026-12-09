@@ -7,7 +7,7 @@
 ## Quick Navigation
 
 - **Finished Papers:** [Compiled PDF (`gaia_dr4_dark_remnants_note.pdf`)](paper/gaia_dr4_dark_remnants_note.pdf) | [Markdown Manuscript](paper/gaia_dr4_dark_remnants_note.md) | [OJAp LaTeX](paper/gaia_dr4_dark_remnants_note.tex) | [RNAAS Brief Note LaTeX](paper/rnaas_short_note.tex)
-- **Deep-Dive Guides:** [Science & Astrophysics Theory](docs/SCIENCE-THEORY.md) | [Detailed Pipeline Methodology](docs/METHODOLOGY.md) | [Archival Public-Spectra Audit](docs/ARCHIVAL_SPECTRA_REPORT.md) | [**2027A/2027B Observing Follow-Up Package**](docs/OBSERVING_FOLLOWUP_PACKAGE.md) | [Catalog Column Schema](docs/CATALOG_SCHEMA.md) | [Original Research Plan](docs/RESEARCH-PLAN.md)
+- **Deep-Dive Guides:** [Science & Astrophysics Theory](docs/SCIENCE-THEORY.md) | [Detailed Pipeline Methodology](docs/METHODOLOGY.md) | [Archival Public-Spectra Audit](docs/ARCHIVAL_SPECTRA_REPORT.md) | [**2027A/2027B Observing Follow-Up Package**](docs/OBSERVING_FOLLOWUP_PACKAGE.md) | [Catalog Column Schema](docs/CATALOG_SCHEMA.md) | [Acronyms & Glossary](docs/acronyms.md) | [Original Research Plan](docs/RESEARCH-PLAN.md)
 - **Interactive & Machine-Readable Data:** [Standalone HTML Catalog Explorer](docs/gaia_dr4_catalog_explorer.html) | [CSV Catalog](results/gaia_dr4_dark_remnants_catalog.csv) | [FITS](results/gaia_dr4_dark_remnants_catalog.fits) | [VOTable](results/gaia_dr4_dark_remnants_catalog.vot) | [Parquet](results/gaia_dr4_dark_remnants_catalog.parquet)
 - **Visual Evidence:** [All 64 Individual 6-Panel Vetting Sheets](figures/vetting_sheets/) | [Cohort Dossiers JSON](results/phase5_cohort_dossiers.json)
 
@@ -158,6 +158,7 @@ Astrometry measures the **total dark mass**. It cannot tell whether that mass is
 | [`docs/ARCHIVAL_SPECTRA_REPORT.md`](docs/ARCHIVAL_SPECTRA_REPORT.md) | **Phase 7 archival public-spectra & RV audit:** SDSS DR19, ESO, Keck, LAMOST, and MAST sweep across all 54 candidates, orbit confirmations, and FITS inspection |
 | [`docs/OBSERVING_FOLLOWUP_PACKAGE.md`](docs/OBSERVING_FOLLOWUP_PACKAGE.md) | **2027A/2027B collaborator observing packet:** `J2027.5` coordinates, RV extrema/periastron ephemerides, Maunakea/Paranal/LCO visibility windows, radio/HST pitch tables, and `2' × 2'` optical finder charts |
 | [`docs/CATALOG_SCHEMA.md`](docs/CATALOG_SCHEMA.md) | Column-by-column IVOA UCD, unit, and physical definition dictionary for all 56 catalog columns |
+| [`docs/acronyms.md`](docs/acronyms.md) | Alphabetical plain-English glossary of every astronomy, survey, instrument, statistical, and software acronym used in the repo and papers |
 | [`docs/RESEARCH-PLAN.md`](docs/RESEARCH-PLAN.md) | Original multi-phase architectural blueprint and calibration strategy |
 | [`docs/gaia_dr4_schema_summary.json`](docs/gaia_dr4_schema_summary.json) | Live ESA *Gaia* DR4 TAP table/column inventory captured in Phase 0 |
 | [`AGENTS.md`](AGENTS.md) | Project rules, scientific integrity standards, and reproducibility guardrails |

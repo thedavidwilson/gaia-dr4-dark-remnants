@@ -1,5 +1,7 @@
 # Archival Public-Spectra & Radial-Velocity Audit (All 54 Vetted Gaia DR4 Candidates)
 
+[← Back to Project Overview](../README.md) · [Science & Theory](SCIENCE-THEORY.md) · [Methodology](METHODOLOGY.md) · [2027 Observing Package](OBSERVING_FOLLOWUP_PACKAGE.md) · [Acronyms](acronyms.md)
+
 **Date:** December 6, 2026  
 **Script:** [`scripts/phase7_archival_spectra_check.py`](../scripts/phase7_archival_spectra_check.py)  
 **Outputs:** [`results/phase7_archival_spectra_summary.csv`](../results/phase7_archival_spectra_summary.csv), [`data/phase7_archival_spectra_hits.parquet`](../data/phase7_archival_spectra_hits.parquet), [`figures/phase7_archival_rv_confirmation.png`](../figures/phase7_archival_rv_confirmation.png)

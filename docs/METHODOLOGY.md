@@ -1,5 +1,7 @@
 # Detailed Pipeline Methodology, Calibration & Validation
 
+[← Back to Project Overview](../README.md) · [Science & Theory](SCIENCE-THEORY.md) · [Archival Spectra](ARCHIVAL_SPECTRA_REPORT.md) · [2027 Observing Package](OBSERVING_FOLLOWUP_PACKAGE.md) · [Acronyms](acronyms.md)
+
 This document describes each engineering, statistical, and astrophysical step in the six-phase **Gaia DR4 Dark Remnants (Track A)** vetting pipeline, with links to the corresponding modules, scripts, and automated tests.
 
 ---

@@ -1,5 +1,7 @@
 # Science & Astrophysics Theory: Hunting Dormant Compact Remnants Around Faint Stars
 
+[← Back to Project Overview](../README.md) · [Methodology](METHODOLOGY.md) · [Archival Spectra](ARCHIVAL_SPECTRA_REPORT.md) · [2027 Observing Package](OBSERVING_FOLLOWUP_PACKAGE.md) · [Acronyms](acronyms.md)
+
 This guide explains the astrophysics behind **Gaia DR4 Dark Remnants (Track A)** in plain language, alongside the equations and evolutionary arguments the pipeline relies on.
 
 ---

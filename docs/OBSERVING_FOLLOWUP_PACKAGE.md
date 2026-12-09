@@ -1,5 +1,7 @@
 # 2027A/2027B Collaborator Observing Follow-Up Package
 
+[← Back to Project Overview](../README.md) · [Science & Theory](SCIENCE-THEORY.md) · [Methodology](METHODOLOGY.md) · [Archival Spectra](ARCHIVAL_SPECTRA_REPORT.md) · [Acronyms](acronyms.md)
+
 **Project:** Hunting Dormant Neutron Stars and Lower-Mass-Gap Black Hole Candidates Around Faint Hosts in ESA *Gaia* DR4  
 **Date:** December 6, 2026  
 **Scripts:** [`scripts/phase8_build_followup_package.py`](../scripts/phase8_build_followup_package.py), [`scripts/phase8_make_finder_charts.py`](../scripts/phase8_make_finder_charts.py)  
