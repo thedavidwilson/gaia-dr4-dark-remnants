@@ -1,6 +1,6 @@
 [project]
 name = "gaia-dr4-dark-remnants"
-version = "1.1.0"
+version = "1.1.1"
 description = "Hunting dormant neutron stars and lower-mass-gap black holes around white dwarfs, hot subdwarfs, and M dwarfs in ESA Gaia DR4"
 readme = "README.md"
 requires-python = ">=3.12"
