@@ -5,7 +5,7 @@ type: dataset
 authors:
   - given-names: David
     family-names: Wilson
-date-released: "2026-12-06"
+date-released: "2026-12-11"
 version: "1.1.0"
 license: CC-BY-4.0
 license-url: "https://creativecommons.org/licenses/by/4.0/"
@@ -19,7 +19,10 @@ keywords:
   - "hot subdwarfs"
   - "M dwarfs"
 abstract: >-
-  Machine-readable IVOA-compliant catalog (FITS, VOTable, CSV, Parquet) and
-  22-thread JAX + multi-survey vetting pipeline for 54 dormant neutron-star and
-  lower-mass-gap black-hole candidates orbiting white dwarfs, hot subdwarfs
-  (sdB), and low-mass M dwarfs identified in ESA Gaia Data Release 4.
+  Machine-readable IVOA-compliant catalog (FITS, VOTable, CSV, Parquet),
+  22-thread JAX + Astropy/Astroquery vetting pipeline, archival SDSS/LAMOST
+  spectroscopic confirmations (PG 0812+482, Gaia DR4 887357148346358656,
+  4480561186576873856, and SDSS J103912.92+173913.4), and 2027A/2027B
+  observing follow-up package for 54 dormant neutron-star and lower-mass-gap
+  black-hole candidates orbiting white dwarfs, hot subdwarfs (sdB), and
+  low-mass M dwarfs identified in ESA Gaia Data Release 4.

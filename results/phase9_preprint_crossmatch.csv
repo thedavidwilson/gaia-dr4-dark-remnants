@@ -1,0 +1,55 @@
+catalog_rank,source_id,final_catalog_tier,cohort,discovery_status_dr3,distance_pc,m2_med_msun,simbad_main_id,arxiv_hits,zenodo_text_hits,zenodo_table_hits,skydex_other_hits,skydex_self_hits,any_external_featured,any_external_table_only
+1,3529448096281322368,Gold,M_dwarf,NEW_GaiaDR4_Discovery,819.1,2.71,,,,zenodo:24886963 (Srivastava 2026-12-06),,skydex:gaia-dr4-3529448096281322368 (David Wilson 2026-12-09),False,True
+2,5476577876477650944,Gold,M_dwarf,GaiaDR4_BHOI_Level2(Gaia-BHOI-099),210.2,2.677,,arXiv:2612.04279 (Gaia Collaboration 2026-12-02),,,,,True,False
+3,900892175138865280,Gold,M_dwarf,NEW_GaiaDR4_Discovery,884.7,2.484,,,,,,,False,False
+4,2820326936759269760,Gold,M_dwarf,NEW_GaiaDR4_Discovery,457.2,2.007,,,,,,,False,False
+5,3953192181044704896,Gold,M_dwarf,NEW_GaiaDR4_Discovery,866.8,1.993,,,,,,,False,False
+6,6480059498710590208,Silver,WD,NEW_GaiaDR4_Discovery,208.6,1.896,Gaia DR3 6480059498710590208,,,,,,False,False
+7,3985781052856829440,Silver,WD,NEW_GaiaDR4_Discovery,150.7,1.726,SDSS J103912.92+173913.4,,zenodo:24886963 (Srivastava 2026-12-06); zenodo:24962371 (Pinho 2026-12-08),zenodo:24886963 (Srivastava 2026-12-06),,,True,False
+8,4653340226178841600,Silver,M_dwarf,NEW_GaiaDR4_Discovery,427.2,1.614,,,,,,,False,False
+9,2909342818326298112,Silver,WD,Known_GaiaDR3_NSS(Orbital),83.4,1.573,GALEX J060042.6-293040,arXiv:2611.36976 (Nelemans et al. 2026-11-27),zenodo:24886963 (Srivastava 2026-12-06); zenodo:24962371 (Pinho 2026-12-08),zenodo:24886963 (Srivastava 2026-12-06); zenodo:24962371 (Pinho 2026-12-08); zenodo:25017468 (Russell 2026-12-09),,,True,False
+10,4480561186576873856,Silver,WD,NEW_GaiaDR4_Discovery,120.1,1.572,Gaia DR3 4480561186576873856,,,,,,False,False
+11,4048287567348219776,Silver,M_dwarf,NEW_GaiaDR4_Discovery,659.5,1.564,,,,,,,False,False
+12,45715567475322496,Silver,M_dwarf,NEW_GaiaDR4_Discovery,165.7,1.539,,,,,skydex:gaia-dr4-45715567475322496 (Nikhil Vinay Sharma 2026-12-11),,True,False
+13,2882030708973014016,Silver,WD,NEW_GaiaDR4_Discovery,129.0,1.536,Gaia DR3 2882030708973014016,,,,,,False,False
+14,4431057530958213504,Silver,M_dwarf,NEW_GaiaDR4_Discovery,193.9,1.503,,,,,,,False,False
+15,4726258776470152576,Silver,M_dwarf,NEW_GaiaDR4_Discovery,695.9,1.5,,,,,,,False,False
+16,3366871523859398784,Silver,M_dwarf,NEW_GaiaDR4_Discovery,657.7,1.496,,,,,,,False,False
+17,5528370646580077696,Silver,M_dwarf,NEW_GaiaDR4_Discovery,484.6,1.483,,,,,,,False,False
+18,5936478095454535552,Silver,M_dwarf,NEW_GaiaDR4_Discovery,582.5,1.476,,,,,,,False,False
+19,6432302833928230912,Silver,WD,NEW_GaiaDR4_Discovery,454.3,1.474,Gaia DR3 6432302833928230912,,,,,,False,False
+20,16762089125252736,Silver,M_dwarf,NEW_GaiaDR4_Discovery,292.5,1.465,,,,,skydex:gaia-dr4-16762089125252736 (Nikhil Vinay Sharma 2026-12-11),,True,False
+21,4806584418775430400,Silver,M_dwarf,NEW_GaiaDR4_Discovery,678.7,1.458,,,,,,,False,False
+22,4453059858143432960,Silver,WD,NEW_GaiaDR4_Discovery,332.2,1.449,GALEX J161239.1+091548,,,zenodo:24886963 (Srivastava 2026-12-06),,,False,True
+23,5056681090271987840,Silver,M_dwarf,NEW_GaiaDR4_Discovery,320.4,1.446,,,,,,,False,False
+24,2858635674218727552,Silver,WD,NEW_GaiaDR4_Discovery,316.5,1.436,Gaia DR3 2858635674218727552,,,,,,False,False
+25,4235236812161147392,Silver,M_dwarf,NEW_GaiaDR4_Discovery,431.3,1.434,,,,,,,False,False
+26,6024479089129559296,Silver,M_dwarf,NEW_GaiaDR4_Discovery,269.2,1.429,,,,,,,False,False
+27,887357148346358656,Silver,M_dwarf,NEW_GaiaDR4_Discovery,294.1,1.428,,,,,,,False,False
+28,931348922106072704,Silver,sdB,NEW_GaiaDR4_Discovery,1300.0,1.428,PG 0812+482,,,,,,False,False
+29,6417299379296056064,Silver,M_dwarf,NEW_GaiaDR4_Discovery,552.9,1.423,,,,,,,False,False
+30,4377521279011223936,Silver,M_dwarf,NEW_GaiaDR4_Discovery,497.5,1.415,,,,,,,False,False
+31,2852194430161948544,Silver,M_dwarf,NEW_GaiaDR4_Discovery,434.9,1.405,,,,,,,False,False
+32,6315509680873667328,Silver,M_dwarf,NEW_GaiaDR4_Discovery,390.4,1.396,,,,,,,False,False
+33,1794416071886883328,Silver,M_dwarf,NEW_GaiaDR4_Discovery,429.4,1.392,,,,,,,False,False
+34,2065034878810977664,Uncertain,M_dwarf,NEW_GaiaDR4_Discovery,458.6,1.368,,,,,,,False,False
+35,2104775798879083392,Uncertain,M_dwarf,NEW_GaiaDR4_Discovery,799.4,1.367,,,,,,,False,False
+36,494399938916053248,Uncertain,M_dwarf,NEW_GaiaDR4_Discovery,615.8,1.356,,,,,,,False,False
+37,1742432880112513664,Uncertain,M_dwarf,NEW_GaiaDR4_Discovery,665.4,1.353,,,,,,,False,False
+38,332248057157474176,Uncertain,WD,Known_GaiaDR3_NSS(Orbital),87.3,1.342,Gaia DR3 332248057157474176,arXiv:2611.36976 (Nelemans et al. 2026-11-27),,,,,True,False
+39,4128534564505282816,Uncertain,sdB,NEW_GaiaDR4_Discovery,918.3,1.342,Gaia DR3 4128534564505282816,,,,,,False,False
+40,5616450049179571712,Uncertain,M_dwarf,NEW_GaiaDR4_Discovery,598.6,1.329,,,,,,,False,False
+41,3431656505612377856,Uncertain,WD,NEW_GaiaDR4_Discovery,96.7,1.327,Gaia DR3 3431656505612377856,,zenodo:24962371 (Pinho 2026-12-08),,,,True,False
+42,3120657648832037504,Uncertain,M_dwarf,NEW_GaiaDR4_Discovery,227.3,1.308,,,,,,,False,False
+43,5342704677904582912,Uncertain,sdB,NEW_GaiaDR4_Discovery,1833.4,1.297,,,,,,,False,False
+44,5886439875337716864,Uncertain,M_dwarf,NEW_GaiaDR4_Discovery,164.9,1.288,,,,,,,False,False
+45,4744087975990080896,Uncertain,M_dwarf,Known_GaiaDR3_NSS(Orbital),467.5,1.276,2MASS J02165103-5321418,,zenodo:24886963 (Srivastava 2026-12-06),,,,True,False
+46,5676802452882094336,Uncertain,M_dwarf,NEW_GaiaDR4_Discovery,291.2,1.274,,,,,,,False,False
+47,4290083162271065344,Uncertain,M_dwarf,NEW_GaiaDR4_Discovery,606.4,1.265,,,,,,,False,False
+48,252329740960393984,Uncertain,sdB,NEW_GaiaDR4_Discovery,590.6,1.256,RL 105,,,,,,False,False
+49,6458289756891994240,Uncertain,sdB,NEW_GaiaDR4_Discovery,849.1,1.254,EC 21292-5934,,,,,,False,False
+50,575883165101784064,Uncertain,M_dwarf,NEW_GaiaDR4_Discovery,750.2,1.248,,,,,,,False,False
+51,988173469736683136,Uncertain,M_dwarf,Known_GaiaDR3_NSS(Orbital),341.4,1.244,UCAC4 730-045415,,,,,,False,False
+52,3649963989549165440,Uncertain,sdB,Known_GaiaDR3_NSS(Orbital),728.6,1.239,BPS BS 16981-0016,,zenodo:24886963 (Srivastava 2026-12-06),,,,True,False
+53,6066406014450892288,Uncertain,sdB,NEW_GaiaDR4_Discovery,1873.9,1.237,,,,,,,False,False
+54,3418150890754354304,Uncertain,WD,NEW_GaiaDR4_Discovery,58.0,1.236,GALEX J052702.5+263818,,,zenodo:24886963 (Srivastava 2026-12-06); zenodo:25017468 (Russell 2026-12-09); zenodo:25082242 (Mathur 2026-12-11 Table 6),,,False,True

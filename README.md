@@ -7,9 +7,10 @@
 ## Quick Navigation
 
 - **Finished Papers:** [Compiled PDF (`gaia_dr4_dark_remnants_note.pdf`)](paper/gaia_dr4_dark_remnants_note.pdf) | [Markdown Manuscript](paper/gaia_dr4_dark_remnants_note.md) | [OJAp LaTeX](paper/gaia_dr4_dark_remnants_note.tex) | [RNAAS Brief Note LaTeX](paper/rnaas_short_note.tex)
-- **Deep-Dive Guides:** [Science & Astrophysics Theory](docs/SCIENCE-THEORY.md) | [Detailed Pipeline Methodology](docs/METHODOLOGY.md) | [Archival Public-Spectra Audit](docs/ARCHIVAL_SPECTRA_REPORT.md) | [**2027A/2027B Observing Follow-Up Package**](docs/OBSERVING_FOLLOWUP_PACKAGE.md) | [Catalog Column Schema](docs/CATALOG_SCHEMA.md) | [Acronyms & Glossary](docs/acronyms.md) | [Original Research Plan](docs/RESEARCH-PLAN.md)
+- **Deep-Dive Guides:** [Science & Astrophysics Theory](docs/SCIENCE-THEORY.md) | [Detailed Pipeline Methodology](docs/METHODOLOGY.md) | [Archival Public-Spectra Audit](docs/ARCHIVAL_SPECTRA_REPORT.md) | [**2027A/2027B Observing Follow-Up Package**](docs/OBSERVING_FOLLOWUP_PACKAGE.md) | [Dec 2026 Preprint Cross-Match](docs/PREPRINT_WAVE_CROSSMATCH.md) | [Catalog Column Schema](docs/CATALOG_SCHEMA.md) | [Acronyms & Glossary](docs/acronyms.md) | [Original Research Plan](docs/RESEARCH-PLAN.md)
 - **Interactive & Machine-Readable Data:** [Standalone HTML Catalog Explorer](docs/gaia_dr4_catalog_explorer.html) | [CSV Catalog](results/gaia_dr4_dark_remnants_catalog.csv) | [FITS](results/gaia_dr4_dark_remnants_catalog.fits) | [VOTable](results/gaia_dr4_dark_remnants_catalog.vot) | [Parquet](results/gaia_dr4_dark_remnants_catalog.parquet)
 - **Visual Evidence:** [All 64 Individual 6-Panel Vetting Sheets](figures/vetting_sheets/) | [Cohort Dossiers JSON](results/phase5_cohort_dossiers.json)
+- **Skydex Submissions:** [`Gaia DR4 3529448096281322368` (Gold #1, Live on Skydex)](https://skydex.org/gaia-dr4-3529448096281322368) ([PR #53](https://github.com/macrogrants/skydex/pull/53))
 
 ---
 
@@ -145,7 +146,7 @@ Astrometry measures the **total dark mass**. It cannot tell whether that mass is
 | [`paper/gaia_dr4_dark_remnants_note.md`](paper/gaia_dr4_dark_remnants_note.md) | Full Markdown version of the Research Note (easiest to read directly on GitHub) |
 | [`paper/gaia_dr4_dark_remnants_note.tex`](paper/gaia_dr4_dark_remnants_note.tex) | Full LaTeX manuscript formatted for *The Open Journal of Astrophysics* (OJAp) |
 | [`paper/rnaas_short_note.tex`](paper/rnaas_short_note.tex) | Concise brief-communication version formatted for *Research Notes of the AAS* (RNAAS; abstract under 150 words, under 1,500 words in total, 1 figure) |
-| [`paper/references.bib`](paper/references.bib) | Verified BibTeX bibliography (`11` peer-reviewed references with DOIs) |
+| [`paper/references.bib`](paper/references.bib) | Verified BibTeX bibliography (`12` peer-reviewed & arXiv references with DOIs/arXiv IDs) |
 | [`paper/overleaf_ojap_bundle.zip`](paper/overleaf_ojap_bundle.zip) | Ready-to-upload Overleaf archive for OJAp (`tex` + `bib` + figures) |
 | [`paper/overleaf_rnaas_bundle.zip`](paper/overleaf_rnaas_bundle.zip) | Ready-to-upload Overleaf archive for RNAAS (`tex` + `bib` + figure) |
 
@@ -157,6 +158,7 @@ Astrometry measures the **total dark mass**. It cannot tell whether that mass is
 | [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) | **End-to-end engineering & statistics guide:** 10-star Calibration Suite table, Phase 0–7 implementation details, JAX bootstrap, SED covariance, multi-survey vetting, archival spectra audit, and AI governance |
 | [`docs/ARCHIVAL_SPECTRA_REPORT.md`](docs/ARCHIVAL_SPECTRA_REPORT.md) | **Phase 7 archival public-spectra & RV audit:** SDSS DR19, ESO, Keck, LAMOST, and MAST sweep across all 54 candidates, orbit confirmations, and FITS inspection |
 | [`docs/OBSERVING_FOLLOWUP_PACKAGE.md`](docs/OBSERVING_FOLLOWUP_PACKAGE.md) | **2027A/2027B collaborator observing packet:** `J2027.5` coordinates, RV extrema/periastron ephemerides, Maunakea/Paranal/LCO visibility windows, radio/HST pitch tables, and `2' × 2'` optical finder charts |
+| [`docs/PREPRINT_WAVE_CROSSMATCH.md`](docs/PREPRINT_WAVE_CROSSMATCH.md) | **Dec 2026 preprint-wave prior-art audit:** Cross-match of all 54 targets against 39 arXiv, Zenodo, and Skydex DR4 listings (`42/54` completely unclaimed) |
 | [`docs/CATALOG_SCHEMA.md`](docs/CATALOG_SCHEMA.md) | Column-by-column IVOA UCD, unit, and physical definition dictionary for all 56 catalog columns |
 | [`docs/acronyms.md`](docs/acronyms.md) | Alphabetical plain-English glossary of every astronomy, survey, instrument, statistical, and software acronym used in the repo and papers |
 | [`docs/RESEARCH-PLAN.md`](docs/RESEARCH-PLAN.md) | Original multi-phase architectural blueprint and calibration strategy |
